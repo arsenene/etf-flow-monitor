@@ -1,0 +1,49 @@
+SELECT DATE_TRUNC('month', f.bas_dd) AS month, b.manager, SUM(f.net_flow) AS net_flow
+FROM v_etf_flow_daily f
+JOIN dim_etf e        ON e.isu_cd = f.isu_cd
+LEFT JOIN dim_brand b ON b.brand  = e.brand
+WHERE e.sub_category IN ('머니마켓','CD금리','KOFR')
+  AND f.bas_dd >= DATE '2026-01-01'
+GROUP BY 1, 2
+
+GroupAggregate  (cost=271003.03..271148.04 rows=5273 width=72) (actual time=6482.500..6484.091 rows=121 loops=1)
+  Group Key: (date_trunc('month'::text, (f.bas_dd)::timestamp with time zone)), b.manager
+  Buffers: shared hit=15433 read=2887, temp read=13111 written=13135
+  ->  Sort  (cost=271003.03..271016.21 rows=5273 width=72) (actual time=6482.474..6482.692 rows=6082 loops=1)
+        Sort Key: (date_trunc('month'::text, (f.bas_dd)::timestamp with time zone)), b.manager
+        Sort Method: quicksort  Memory: 510kB
+        Buffers: shared hit=15433 read=2887, temp read=13111 written=13135
+        ->  Hash Left Join  (cost=219443.19..270677.04 rows=5273 width=72) (actual time=5006.336..6479.001 rows=6082 loops=1)
+              Hash Cond: (e.brand = b.brand)
+              Buffers: shared hit=15433 read=2887, temp read=13111 written=13135
+              ->  Hash Join  (cost=219418.57..270612.12 rows=5273 width=41) (actual time=5006.267..6475.460 rows=6082 loops=1)
+                    Hash Cond: (f.isu_cd = e.isu_cd)
+                    Buffers: shared hit=15432 read=2887, temp read=13111 written=13135
+                    ->  Subquery Scan on f  (cost=219326.95..269850.25 rows=254564 width=43) (actual time=4981.571..6443.047 rows=251438 loops=1)
+                          Filter: (f.bas_dd >= '2026-01-01'::date)
+                          Rows Removed by Filter: 1011645
+                          Buffers: shared hit=15360 read=2887, temp read=13111 written=13135
+                          ->  WindowAgg  (cost=219326.95..254061.72 rows=1263083 width=139) (actual time=4981.306..6343.751 rows=1263083 loops=1)
+                                Buffers: shared hit=15360 read=2887, temp read=13111 written=13135
+                                ->  Sort  (cost=219326.93..222484.64 rows=1263083 width=27) (actual time=4981.283..5243.693 rows=1263083 loops=1)
+                                      Sort Key: d.isu_cd, d.bas_dd
+                                      Sort Method: external merge  Disk: 52472kB
+                                      Buffers: shared hit=15360 read=2887, temp read=13111 written=13135
+                                      ->  Seq Scan on fact_etf_daily d  (cost=0.00..30877.83 rows=1263083 width=27) (actual time=0.041..267.167 rows=1263083 loops=1)
+                                            Buffers: shared hit=15360 read=2887
+                    ->  Hash  (cost=91.25..91.25 rows=29 width=12) (actual time=0.219..0.219 rows=29 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                          Buffers: shared hit=72
+                          ->  Seq Scan on dim_etf e  (cost=0.00..91.25 rows=29 width=12) (actual time=0.049..0.211 rows=29 loops=1)
+                                Filter: (sub_category = ANY ('{머니마켓,CD금리,KOFR}'::text[]))
+                                Rows Removed by Filter: 1371
+                                Buffers: shared hit=72
+              ->  Hash  (cost=16.50..16.50 rows=650 width=64) (actual time=0.046..0.047 rows=18 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                    Buffers: shared hit=1
+                    ->  Seq Scan on dim_brand b  (cost=0.00..16.50 rows=650 width=64) (actual time=0.030..0.032 rows=18 loops=1)
+                          Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=7
+Planning Time: 0.406 ms
+Execution Time: 6495.378 ms

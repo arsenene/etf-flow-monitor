@@ -1,0 +1,1429 @@
+query,term,dt,value
+brand,RISE 파킹형,2023-01-02,0.0
+brand,KODEX 파킹형,2023-01-02,0.0
+brand,TIGER 파킹형,2023-01-02,0.0
+category,MMF,2023-01-02,1.34042
+category,파킹통장,2023-01-02,24.63
+category,파킹형 ETF,2023-01-02,0.00422
+category,CMA,2023-01-02,19.19134
+brand,KODEX 파킹형,2023-01-09,0.0
+category,CMA,2023-01-09,19.47042
+brand,RISE 파킹형,2023-01-09,0.0
+category,파킹형 ETF,2023-01-09,0.03382
+category,파킹통장,2023-01-09,27.3024
+category,MMF,2023-01-09,1.43091
+brand,TIGER 파킹형,2023-01-09,0.0
+brand,RISE 파킹형,2023-01-16,0.0
+brand,KODEX 파킹형,2023-01-16,2.1645
+category,파킹통장,2023-01-16,28.93459
+category,파킹형 ETF,2023-01-16,0.00422
+brand,TIGER 파킹형,2023-01-16,0.0
+category,MMF,2023-01-16,1.25585
+category,CMA,2023-01-16,18.17905
+brand,TIGER 파킹형,2023-01-23,0.0
+category,파킹형 ETF,2023-01-23,0.0
+brand,RISE 파킹형,2023-01-23,0.0
+category,MMF,2023-01-23,1.2457
+category,CMA,2023-01-23,18.15283
+brand,KODEX 파킹형,2023-01-23,0.0
+category,파킹통장,2023-01-23,25.48838
+category,파킹통장,2023-01-30,23.03756
+brand,RISE 파킹형,2023-01-30,0.0
+brand,TIGER 파킹형,2023-01-30,0.0
+category,파킹형 ETF,2023-01-30,0.04651
+category,MMF,2023-01-30,1.64149
+brand,KODEX 파킹형,2023-01-30,0.0
+category,CMA,2023-01-30,17.77903
+brand,TIGER 파킹형,2023-02-06,0.0
+category,파킹통장,2023-02-06,19.33934
+category,파킹형 ETF,2023-02-06,0.0
+category,CMA,2023-02-06,15.64027
+brand,KODEX 파킹형,2023-02-06,0.0
+category,MMF,2023-02-06,2.5616
+brand,RISE 파킹형,2023-02-06,0.0
+category,파킹통장,2023-02-13,16.49696
+brand,RISE 파킹형,2023-02-13,0.0
+category,CMA,2023-02-13,14.82502
+category,파킹형 ETF,2023-02-13,0.0
+category,MMF,2023-02-13,2.26646
+brand,TIGER 파킹형,2023-02-13,0.0
+brand,KODEX 파킹형,2023-02-13,0.0
+brand,RISE 파킹형,2023-02-20,0.0
+category,파킹통장,2023-02-20,17.28684
+brand,KODEX 파킹형,2023-02-20,0.0
+category,파킹형 ETF,2023-02-20,0.0
+category,MMF,2023-02-20,1.62457
+category,CMA,2023-02-20,16.06481
+brand,TIGER 파킹형,2023-02-20,0.0
+category,파킹형 ETF,2023-02-27,0.00507
+category,CMA,2023-02-27,14.87323
+brand,KODEX 파킹형,2023-02-27,0.0
+category,파킹통장,2023-02-27,16.4589
+category,MMF,2023-02-27,1.52901
+brand,TIGER 파킹형,2023-02-27,0.0
+brand,RISE 파킹형,2023-02-27,0.0
+category,파킹형 ETF,2023-03-06,0.0186
+category,MMF,2023-03-06,1.50026
+brand,KODEX 파킹형,2023-03-06,0.0
+category,CMA,2023-03-06,13.63259
+brand,RISE 파킹형,2023-03-06,0.0
+brand,TIGER 파킹형,2023-03-06,0.0
+category,파킹통장,2023-03-06,13.88884
+category,MMF,2023-03-13,2.46181
+brand,KODEX 파킹형,2023-03-13,0.0
+brand,TIGER 파킹형,2023-03-13,0.0
+category,파킹통장,2023-03-13,12.15685
+brand,RISE 파킹형,2023-03-13,0.0
+category,CMA,2023-03-13,13.46599
+category,파킹형 ETF,2023-03-13,0.05158
+brand,RISE 파킹형,2023-03-20,0.0
+brand,KODEX 파킹형,2023-03-20,0.0
+category,파킹형 ETF,2023-03-20,0.03467
+brand,TIGER 파킹형,2023-03-20,0.0
+category,파킹통장,2023-03-20,13.24188
+category,MMF,2023-03-20,2.16666
+category,CMA,2023-03-20,14.94004
+brand,TIGER 파킹형,2023-03-27,0.0
+brand,RISE 파킹형,2023-03-27,0.0
+category,CMA,2023-03-27,14.46814
+category,MMF,2023-03-27,6.40106
+brand,KODEX 파킹형,2023-03-27,2.5974
+category,파킹형 ETF,2023-03-27,0.0
+category,파킹통장,2023-03-27,13.06513
+category,파킹형 ETF,2023-04-03,0.01014
+brand,KODEX 파킹형,2023-04-03,6.4935
+brand,RISE 파킹형,2023-04-03,0.0
+category,파킹통장,2023-04-03,10.98049
+brand,TIGER 파킹형,2023-04-03,0.0
+category,CMA,2023-04-03,14.36835
+category,MMF,2023-04-03,3.09524
+category,CMA,2023-04-10,15.57346
+category,파킹통장,2023-04-10,11.95812
+brand,KODEX 파킹형,2023-04-10,2.5974
+brand,TIGER 파킹형,2023-04-10,0.0
+category,파킹형 ETF,2023-04-10,0.00845
+brand,RISE 파킹형,2023-04-10,0.0
+category,MMF,2023-04-10,2.58359
+category,파킹통장,2023-04-17,11.6562
+brand,KODEX 파킹형,2023-04-17,0.0
+category,MMF,2023-04-17,2.35356
+category,파킹형 ETF,2023-04-17,0.0
+brand,TIGER 파킹형,2023-04-17,0.0
+category,CMA,2023-04-17,14.64912
+brand,RISE 파킹형,2023-04-17,0.0
+category,파킹형 ETF,2023-04-24,0.01099
+brand,TIGER 파킹형,2023-04-24,0.0
+category,CMA,2023-04-24,14.67195
+brand,KODEX 파킹형,2023-04-24,0.0
+category,MMF,2023-04-24,1.836
+category,파킹통장,2023-04-24,11.12849
+brand,RISE 파킹형,2023-04-24,0.0
+category,파킹형 ETF,2023-05-01,0.0
+category,파킹통장,2023-05-01,9.02694
+category,MMF,2023-05-01,1.50449
+brand,RISE 파킹형,2023-05-01,0.0
+category,CMA,2023-05-01,12.53403
+brand,KODEX 파킹형,2023-05-01,0.0
+brand,TIGER 파킹형,2023-05-01,0.0
+category,MMF,2023-05-08,2.08294
+category,파킹형 ETF,2023-05-08,0.04143
+brand,TIGER 파킹형,2023-05-08,0.0
+category,파킹통장,2023-05-08,8.93476
+category,CMA,2023-05-08,12.65666
+brand,RISE 파킹형,2023-05-08,0.0
+brand,KODEX 파킹형,2023-05-08,0.0
+category,CMA,2023-05-15,12.67865
+category,MMF,2023-05-15,1.89435
+category,파킹형 ETF,2023-05-15,0.02198
+brand,KODEX 파킹형,2023-05-15,2.1645
+brand,RISE 파킹형,2023-05-15,0.0
+category,파킹통장,2023-05-15,10.26673
+brand,TIGER 파킹형,2023-05-15,0.0
+category,CMA,2023-05-22,13.06851
+brand,KODEX 파킹형,2023-05-22,0.0
+category,MMF,2023-05-22,1.86644
+category,파킹통장,2023-05-22,10.65152
+category,파킹형 ETF,2023-05-22,0.03044
+brand,RISE 파킹형,2023-05-22,0.0
+brand,TIGER 파킹형,2023-05-22,0.0
+category,CMA,2023-05-29,12.50951
+brand,KODEX 파킹형,2023-05-29,0.0
+category,MMF,2023-05-29,1.78018
+category,파킹통장,2023-05-29,10.59993
+brand,RISE 파킹형,2023-05-29,0.0
+category,파킹형 ETF,2023-05-29,0.01775
+brand,TIGER 파킹형,2023-05-29,0.0
+category,파킹형 ETF,2023-06-05,0.07864
+category,파킹통장,2023-06-05,10.7344
+brand,TIGER 파킹형,2023-06-05,0.0
+brand,KODEX 파킹형,2023-06-05,23.80952
+category,CMA,2023-06-05,11.98687
+brand,RISE 파킹형,2023-06-05,0.0
+category,MMF,2023-06-05,1.83092
+brand,TIGER 파킹형,2023-06-12,3.4632
+category,CMA,2023-06-12,15.71807
+category,파킹통장,2023-06-12,12.48752
+brand,KODEX 파킹형,2023-06-12,2.1645
+brand,RISE 파킹형,2023-06-12,0.0
+category,MMF,2023-06-12,1.67532
+category,파킹형 ETF,2023-06-12,0.04313
+category,파킹통장,2023-06-19,13.07105
+brand,TIGER 파킹형,2023-06-19,0.0
+category,파킹형 ETF,2023-06-19,0.02367
+category,CMA,2023-06-19,15.24279
+brand,KODEX 파킹형,2023-06-19,0.0
+brand,RISE 파킹형,2023-06-19,0.0
+category,MMF,2023-06-19,1.52986
+brand,RISE 파킹형,2023-06-26,0.0
+category,MMF,2023-06-26,1.47235
+category,파킹형 ETF,2023-06-26,0.05158
+category,파킹통장,2023-06-26,15.67072
+brand,TIGER 파킹형,2023-06-26,2.5974
+category,CMA,2023-06-26,14.70324
+brand,KODEX 파킹형,2023-06-26,4.329
+category,MMF,2023-07-03,1.44106
+brand,RISE 파킹형,2023-07-03,0.0
+brand,KODEX 파킹형,2023-07-03,0.0
+category,CMA,2023-07-03,16.2627
+category,파킹형 ETF,2023-07-03,0.00507
+category,파킹통장,2023-07-03,15.2115
+brand,TIGER 파킹형,2023-07-03,2.1645
+category,파킹통장,2023-07-10,12.69302
+category,파킹형 ETF,2023-07-10,0.04143
+brand,RISE 파킹형,2023-07-10,0.0
+brand,TIGER 파킹형,2023-07-10,0.0
+brand,KODEX 파킹형,2023-07-10,0.0
+category,CMA,2023-07-10,14.74383
+category,MMF,2023-07-10,1.5992
+brand,RISE 파킹형,2023-07-17,0.0
+brand,KODEX 파킹형,2023-07-17,0.0
+category,MMF,2023-07-17,1.75566
+category,파킹형 ETF,2023-07-17,0.0
+category,CMA,2023-07-17,13.33829
+brand,TIGER 파킹형,2023-07-17,0.0
+category,파킹통장,2023-07-17,11.27395
+brand,TIGER 파킹형,2023-07-24,0.0
+brand,RISE 파킹형,2023-07-24,0.0
+brand,KODEX 파킹형,2023-07-24,0.0
+category,파킹통장,2023-07-24,11.13103
+category,MMF,2023-07-24,1.62796
+category,파킹형 ETF,2023-07-24,0.00845
+category,CMA,2023-07-24,13.43047
+category,파킹형 ETF,2023-07-31,0.04482
+category,MMF,2023-07-31,1.65164
+brand,RISE 파킹형,2023-07-31,0.0
+brand,KODEX 파킹형,2023-07-31,0.0
+brand,TIGER 파킹형,2023-07-31,0.0
+category,파킹통장,2023-07-31,11.02024
+category,CMA,2023-07-31,13.65543
+category,파킹통장,2023-08-07,10.58471
+category,MMF,2023-08-07,1.97977
+brand,RISE 파킹형,2023-08-07,0.0
+brand,KODEX 파킹형,2023-08-07,2.1645
+category,파킹형 ETF,2023-08-07,0.01691
+category,CMA,2023-08-07,14.07574
+brand,TIGER 파킹형,2023-08-07,0.0
+brand,TIGER 파킹형,2023-08-14,0.0
+brand,RISE 파킹형,2023-08-14,0.0
+category,CMA,2023-08-14,13.4051
+category,MMF,2023-08-14,1.61189
+category,파킹통장,2023-08-14,9.6147
+brand,KODEX 파킹형,2023-08-14,5.1948
+category,파킹형 ETF,2023-08-14,0.08287
+brand,RISE 파킹형,2023-08-21,0.0
+category,파킹통장,2023-08-21,10.77414
+category,CMA,2023-08-21,14.40048
+brand,KODEX 파킹형,2023-08-21,7.3593
+category,파킹형 ETF,2023-08-21,0.03551
+category,MMF,2023-08-21,3.3684
+brand,TIGER 파킹형,2023-08-21,0.0
+brand,TIGER 파킹형,2023-08-28,0.0
+category,MMF,2023-08-28,1.86813
+category,파킹통장,2023-08-28,12.9535
+category,파킹형 ETF,2023-08-28,0.06427
+category,CMA,2023-08-28,14.8005
+brand,KODEX 파킹형,2023-08-28,6.9264
+brand,RISE 파킹형,2023-08-28,0.0
+brand,TIGER 파킹형,2023-09-04,0.0
+category,MMF,2023-09-04,1.66517
+category,파킹형 ETF,2023-09-04,0.10571
+brand,RISE 파킹형,2023-09-04,0.0
+category,CMA,2023-09-04,14.5434
+brand,KODEX 파킹형,2023-09-04,4.329
+category,파킹통장,2023-09-04,11.48537
+brand,RISE 파킹형,2023-09-11,0.0
+category,MMF,2023-09-11,1.64318
+brand,KODEX 파킹형,2023-09-11,2.5974
+category,파킹통장,2023-09-11,10.10182
+brand,TIGER 파킹형,2023-09-11,2.1645
+category,파킹형 ETF,2023-09-11,0.09556
+category,CMA,2023-09-11,13.3848
+brand,TIGER 파킹형,2023-09-18,0.0
+brand,RISE 파킹형,2023-09-18,0.0
+category,파킹형 ETF,2023-09-18,0.15391
+category,MMF,2023-09-18,1.74382
+category,CMA,2023-09-18,14.05628
+brand,KODEX 파킹형,2023-09-18,4.329
+category,파킹통장,2023-09-18,10.26504
+brand,TIGER 파킹형,2023-09-25,0.0
+category,CMA,2023-09-25,14.76244
+category,파킹형 ETF,2023-09-25,0.11163
+brand,RISE 파킹형,2023-09-25,0.0
+category,파킹통장,2023-09-25,12.12556
+category,MMF,2023-09-25,1.2753
+brand,KODEX 파킹형,2023-09-25,0.0
+category,파킹통장,2023-10-02,12.4427
+brand,KODEX 파킹형,2023-10-02,0.0
+category,파킹형 ETF,2023-10-02,0.12854
+category,CMA,2023-10-02,19.27422
+brand,RISE 파킹형,2023-10-02,0.0
+category,MMF,2023-10-02,1.50279
+brand,TIGER 파킹형,2023-10-02,0.0
+brand,KODEX 파킹형,2023-10-09,2.1645
+category,MMF,2023-10-09,1.60681
+brand,TIGER 파킹형,2023-10-09,0.0
+category,CMA,2023-10-09,19.16513
+category,파킹형 ETF,2023-10-09,0.15645
+brand,RISE 파킹형,2023-10-09,0.0
+category,파킹통장,2023-10-09,12.38688
+brand,RISE 파킹형,2023-10-16,0.0
+brand,KODEX 파킹형,2023-10-16,0.0
+category,파킹형 ETF,2023-10-16,0.24102
+category,파킹통장,2023-10-16,14.83517
+category,MMF,2023-10-16,2.03304
+brand,TIGER 파킹형,2023-10-16,3.0303
+category,CMA,2023-10-16,22.42781
+category,파킹형 ETF,2023-10-23,0.16575
+category,CMA,2023-10-23,20.0438
+brand,KODEX 파킹형,2023-10-23,2.1645
+category,MMF,2023-10-23,2.0525
+brand,RISE 파킹형,2023-10-23,0.0
+brand,TIGER 파킹형,2023-10-23,2.1645
+category,파킹통장,2023-10-23,17.56507
+brand,TIGER 파킹형,2023-10-30,0.0
+category,파킹형 ETF,2023-10-30,0.10063
+brand,RISE 파킹형,2023-10-30,0.0
+category,MMF,2023-10-30,1.98569
+category,CMA,2023-10-30,21.12037
+brand,KODEX 파킹형,2023-10-30,0.0
+category,파킹통장,2023-10-30,14.96879
+category,파킹형 ETF,2023-11-06,0.09725
+category,파킹통장,2023-11-06,11.67819
+category,CMA,2023-11-06,17.08641
+brand,KODEX 파킹형,2023-11-06,0.0
+brand,RISE 파킹형,2023-11-06,0.0
+brand,TIGER 파킹형,2023-11-06,0.0
+category,MMF,2023-11-06,1.64487
+category,파킹형 ETF,2023-11-13,0.18097
+brand,KODEX 파킹형,2023-11-13,0.0
+category,CMA,2023-11-13,16.78788
+category,파킹통장,2023-11-13,11.36359
+brand,RISE 파킹형,2023-11-13,0.0
+brand,TIGER 파킹형,2023-11-13,0.0
+category,MMF,2023-11-13,1.69054
+category,파킹통장,2023-11-20,26.88632
+brand,RISE 파킹형,2023-11-20,0.0
+brand,TIGER 파킹형,2023-11-20,2.5974
+category,MMF,2023-11-20,1.7269
+category,파킹형 ETF,2023-11-20,0.20212
+brand,KODEX 파킹형,2023-11-20,2.1645
+category,CMA,2023-11-20,18.38032
+brand,RISE 파킹형,2023-11-27,0.0
+category,CMA,2023-11-27,21.58381
+brand,KODEX 파킹형,2023-11-27,0.0
+brand,TIGER 파킹형,2023-11-27,0.0
+category,파킹통장,2023-11-27,45.15163
+category,파킹형 ETF,2023-11-27,0.36364
+category,MMF,2023-11-27,3.14429
+category,파킹형 ETF,2023-12-04,0.2351
+category,파킹통장,2023-12-04,41.15995
+category,CMA,2023-12-04,19.81377
+brand,KODEX 파킹형,2023-12-04,0.0
+brand,RISE 파킹형,2023-12-04,0.0
+brand,TIGER 파킹형,2023-12-04,0.0
+category,MMF,2023-12-04,2.10239
+brand,KODEX 파킹형,2023-12-11,0.0
+category,MMF,2023-12-11,1.97131
+brand,TIGER 파킹형,2023-12-11,0.0
+category,파킹형 ETF,2023-12-11,0.33404
+category,파킹통장,2023-12-11,44.04208
+brand,RISE 파킹형,2023-12-11,0.0
+category,CMA,2023-12-11,19.66409
+category,파킹형 ETF,2023-12-18,0.25709
+category,파킹통장,2023-12-18,42.80905
+category,CMA,2023-12-18,18.90719
+brand,TIGER 파킹형,2023-12-18,2.1645
+category,MMF,2023-12-18,1.6584
+brand,KODEX 파킹형,2023-12-18,0.0
+brand,RISE 파킹형,2023-12-18,0.0
+brand,KODEX 파킹형,2023-12-25,7.3593
+category,파킹통장,2023-12-25,49.03675
+brand,RISE 파킹형,2023-12-25,0.0
+brand,TIGER 파킹형,2023-12-25,2.1645
+category,파킹형 ETF,2023-12-25,0.36618
+category,CMA,2023-12-25,22.14112
+category,MMF,2023-12-25,1.63557
+category,CMA,2024-01-01,26.0643
+brand,KODEX 파킹형,2024-01-01,2.5974
+category,MMF,2024-01-01,1.94932
+brand,TIGER 파킹형,2024-01-01,0.0
+brand,RISE 파킹형,2024-01-01,0.0
+category,파킹통장,2024-01-01,63.32476
+category,파킹형 ETF,2024-01-01,0.3814
+category,파킹형 ETF,2024-01-08,0.34673
+category,CMA,2024-01-08,24.63508
+brand,TIGER 파킹형,2024-01-08,0.0
+category,파킹통장,2024-01-08,62.71248
+category,MMF,2024-01-08,2.01359
+brand,RISE 파킹형,2024-01-08,0.0
+brand,KODEX 파킹형,2024-01-08,4.7619
+category,MMF,2024-01-15,2.2081
+brand,RISE 파킹형,2024-01-15,0.0
+category,CMA,2024-01-15,23.69889
+category,파킹형 ETF,2024-01-15,0.46513
+brand,KODEX 파킹형,2024-01-15,6.9264
+category,파킹통장,2024-01-15,58.68782
+brand,TIGER 파킹형,2024-01-15,0.0
+category,CMA,2024-01-22,26.08798
+category,파킹통장,2024-01-22,65.30199
+brand,KODEX 파킹형,2024-01-22,2.1645
+category,파킹형 ETF,2024-01-22,0.42284
+brand,RISE 파킹형,2024-01-22,0.0
+brand,TIGER 파킹형,2024-01-22,4.7619
+category,MMF,2024-01-22,2.05757
+brand,TIGER 파킹형,2024-01-29,4.329
+category,CMA,2024-01-29,27.29817
+category,파킹형 ETF,2024-01-29,0.69177
+brand,RISE 파킹형,2024-01-29,0.0
+brand,KODEX 파킹형,2024-01-29,4.329
+category,파킹통장,2024-01-29,72.7458
+category,MMF,2024-01-29,1.98315
+category,MMF,2024-02-05,1.90873
+category,파킹통장,2024-02-05,56.39937
+category,CMA,2024-02-05,22.92255
+category,파킹형 ETF,2024-02-05,0.52602
+brand,RISE 파킹형,2024-02-05,0.0
+brand,KODEX 파킹형,2024-02-05,0.0
+brand,TIGER 파킹형,2024-02-05,7.3593
+category,MMF,2024-02-12,1.97977
+category,CMA,2024-02-12,26.20638
+category,파킹형 ETF,2024-02-12,0.61904
+brand,KODEX 파킹형,2024-02-12,11.68831
+category,파킹통장,2024-02-12,66.5866
+brand,TIGER 파킹형,2024-02-12,5.1948
+brand,RISE 파킹형,2024-02-12,0.0
+brand,TIGER 파킹형,2024-02-19,0.0
+category,파킹통장,2024-02-19,100.0
+category,CMA,2024-02-19,33.84469
+brand,RISE 파킹형,2024-02-19,0.0
+category,MMF,2024-02-19,2.17935
+brand,KODEX 파킹형,2024-02-19,16.88311
+category,파킹형 ETF,2024-02-19,0.79495
+category,MMF,2024-02-26,1.98907
+brand,KODEX 파킹형,2024-02-26,5.6277
+category,파킹통장,2024-02-26,90.27112
+category,파킹형 ETF,2024-02-26,0.56661
+brand,TIGER 파킹형,2024-02-26,2.1645
+brand,RISE 파킹형,2024-02-26,0.0
+category,CMA,2024-02-26,30.24711
+brand,KODEX 파킹형,2024-03-04,4.329
+category,CMA,2024-03-04,26.13111
+category,MMF,2024-03-04,2.02459
+category,파킹통장,2024-03-04,63.03807
+brand,TIGER 파킹형,2024-03-04,0.0
+brand,RISE 파킹형,2024-03-04,0.0
+category,파킹형 ETF,2024-03-04,0.64949
+category,CMA,2024-03-11,21.63371
+brand,RISE 파킹형,2024-03-11,0.0
+category,MMF,2024-03-11,1.97892
+category,파킹형 ETF,2024-03-11,0.76619
+brand,TIGER 파킹형,2024-03-11,4.7619
+category,파킹통장,2024-03-11,47.19905
+brand,KODEX 파킹형,2024-03-11,2.5974
+brand,TIGER 파킹형,2024-03-18,4.7619
+category,CMA,2024-03-18,22.1665
+brand,RISE 파킹형,2024-03-18,0.0
+category,파킹통장,2024-03-18,50.24186
+category,MMF,2024-03-18,1.97723
+brand,KODEX 파킹형,2024-03-18,2.5974
+category,파킹형 ETF,2024-03-18,0.89559
+category,CMA,2024-03-25,25.84273
+category,파킹형 ETF,2024-03-25,1.07741
+category,MMF,2024-03-25,2.02459
+brand,RISE 파킹형,2024-03-25,0.0
+brand,KODEX 파킹형,2024-03-25,18.18181
+category,파킹통장,2024-03-25,54.69698
+brand,TIGER 파킹형,2024-03-25,14.71861
+category,파킹통장,2024-04-01,40.47832
+brand,TIGER 파킹형,2024-04-01,2.1645
+category,파킹형 ETF,2024-04-01,1.01314
+category,CMA,2024-04-01,20.8988
+brand,KODEX 파킹형,2024-04-01,16.01731
+brand,RISE 파킹형,2024-04-01,0.0
+category,MMF,2024-04-01,1.7954
+brand,RISE 파킹형,2024-04-08,0.0
+brand,TIGER 파킹형,2024-04-08,2.1645
+category,MMF,2024-04-08,1.73621
+category,CMA,2024-04-08,19.36555
+brand,KODEX 파킹형,2024-04-08,2.5974
+category,파킹통장,2024-04-08,36.69891
+category,파킹형 ETF,2024-04-08,0.9607
+category,CMA,2024-04-15,20.25438
+brand,KODEX 파킹형,2024-04-15,4.7619
+category,MMF,2024-04-15,2.13199
+brand,TIGER 파킹형,2024-04-15,2.1645
+category,파킹통장,2024-04-15,37.5463
+brand,RISE 파킹형,2024-04-15,0.0
+category,파킹형 ETF,2024-04-15,0.696
+brand,RISE 파킹형,2024-04-22,0.0
+brand,TIGER 파킹형,2024-04-22,0.0
+brand,KODEX 파킹형,2024-04-22,13.85281
+category,파킹통장,2024-04-22,38.60764
+category,CMA,2024-04-22,20.81846
+category,MMF,2024-04-22,2.14129
+category,파킹형 ETF,2024-04-22,0.62919
+brand,KODEX 파킹형,2024-04-29,12.12121
+brand,TIGER 파킹형,2024-04-29,3.4632
+brand,RISE 파킹형,2024-04-29,0.0
+category,파킹통장,2024-04-29,40.95022
+category,MMF,2024-04-29,1.6195
+category,CMA,2024-04-29,20.91994
+category,파킹형 ETF,2024-04-29,0.9421
+category,MMF,2024-05-06,1.85207
+category,파킹통장,2024-05-06,40.11383
+brand,TIGER 파킹형,2024-05-06,5.6277
+category,파킹형 ETF,2024-05-06,0.91165
+brand,KODEX 파킹형,2024-05-06,5.1948
+category,CMA,2024-05-06,21.43412
+brand,RISE 파킹형,2024-05-06,0.0
+brand,KODEX 파킹형,2024-05-13,6.4935
+category,파킹형 ETF,2024-05-13,0.96493
+category,파킹통장,2024-05-13,34.42484
+category,MMF,2024-05-13,1.78695
+brand,TIGER 파킹형,2024-05-13,0.0
+brand,RISE 파킹형,2024-05-13,0.0
+category,CMA,2024-05-13,19.12453
+brand,KODEX 파킹형,2024-05-20,8.658
+category,MMF,2024-05-20,2.00683
+brand,RISE 파킹형,2024-05-20,0.0
+category,파킹형 ETF,2024-05-20,1.16705
+brand,TIGER 파킹형,2024-05-20,9.0909
+category,CMA,2024-05-20,19.61334
+category,파킹통장,2024-05-20,34.85868
+category,파킹형 ETF,2024-05-27,0.73998
+category,CMA,2024-05-27,20.3085
+category,파킹통장,2024-05-27,39.26221
+brand,KODEX 파킹형,2024-05-27,2.1645
+brand,TIGER 파킹형,2024-05-27,2.5974
+brand,RISE 파킹형,2024-05-27,0.0
+category,MMF,2024-05-27,1.99837
+brand,TIGER 파킹형,2024-06-03,3.0303
+brand,RISE 파킹형,2024-06-03,0.0
+category,파킹형 ETF,2024-06-03,0.80763
+brand,KODEX 파킹형,2024-06-03,5.6277
+category,파킹통장,2024-06-03,33.17067
+category,CMA,2024-06-03,17.47881
+category,MMF,2024-06-03,1.79879
+brand,KODEX 파킹형,2024-06-10,2.1645
+category,파킹통장,2024-06-10,32.61421
+category,파킹형 ETF,2024-06-10,0.99453
+category,MMF,2024-06-10,1.84615
+category,CMA,2024-06-10,17.95409
+brand,RISE 파킹형,2024-06-10,0.0
+brand,TIGER 파킹형,2024-06-10,6.9264
+category,CMA,2024-06-17,17.52279
+category,파킹형 ETF,2024-06-17,0.70277
+brand,TIGER 파킹형,2024-06-17,6.4935
+category,파킹통장,2024-06-17,33.11317
+brand,RISE 파킹형,2024-06-17,0.0
+brand,KODEX 파킹형,2024-06-17,5.1948
+category,MMF,2024-06-17,1.73536
+brand,RISE 파킹형,2024-06-24,0.0
+category,파킹통장,2024-06-24,41.40605
+category,CMA,2024-06-24,45.3529
+brand,TIGER 파킹형,2024-06-24,0.0
+category,MMF,2024-06-24,1.95101
+brand,KODEX 파킹형,2024-06-24,4.7619
+category,파킹형 ETF,2024-06-24,0.65456
+category,파킹형 ETF,2024-07-01,0.70869
+category,MMF,2024-07-01,2.11592
+category,CMA,2024-07-01,29.79804
+brand,RISE 파킹형,2024-07-01,0.0
+category,파킹통장,2024-07-01,38.95607
+brand,TIGER 파킹형,2024-07-01,2.1645
+brand,KODEX 파킹형,2024-07-01,0.0
+category,파킹형 ETF,2024-07-08,1.01145
+brand,RISE 파킹형,2024-07-08,0.0
+category,CMA,2024-07-08,26.37383
+category,MMF,2024-07-08,1.6787
+brand,KODEX 파킹형,2024-07-08,5.1948
+brand,TIGER 파킹형,2024-07-08,4.329
+category,파킹통장,2024-07-08,39.23769
+category,파킹통장,2024-07-15,37.32219
+category,CMA,2024-07-15,25.27442
+brand,TIGER 파킹형,2024-07-15,0.0
+brand,KODEX 파킹형,2024-07-15,8.2251
+category,MMF,2024-07-15,1.72859
+brand,RISE 파킹형,2024-07-15,7.7922
+category,파킹형 ETF,2024-07-15,0.93956
+brand,KODEX 파킹형,2024-07-22,0.0
+brand,TIGER 파킹형,2024-07-22,0.0
+category,파킹형 ETF,2024-07-22,0.98523
+category,CMA,2024-07-22,24.53951
+brand,RISE 파킹형,2024-07-22,0.0
+category,파킹통장,2024-07-22,37.6334
+category,MMF,2024-07-22,1.6398
+brand,RISE 파킹형,2024-07-29,0.0
+category,파킹통장,2024-07-29,35.7475
+category,MMF,2024-07-29,1.50956
+brand,KODEX 파킹형,2024-07-29,12.98701
+category,CMA,2024-07-29,22.235
+brand,TIGER 파킹형,2024-07-29,0.0
+category,파킹형 ETF,2024-07-29,0.92857
+brand,TIGER 파킹형,2024-08-05,2.1645
+category,파킹형 ETF,2024-08-05,0.99369
+category,CMA,2024-08-05,21.43751
+brand,KODEX 파킹형,2024-08-05,15.58441
+category,파킹통장,2024-08-05,35.37286
+category,MMF,2024-08-05,1.79625
+brand,RISE 파킹형,2024-08-05,2.5974
+category,CMA,2024-08-12,21.03665
+category,파킹형 ETF,2024-08-12,1.25754
+category,파킹통장,2024-08-12,41.08045
+brand,RISE 파킹형,2024-08-12,0.0
+brand,TIGER 파킹형,2024-08-12,0.0
+category,MMF,2024-08-12,1.35733
+brand,KODEX 파킹형,2024-08-12,4.7619
+category,CMA,2024-08-19,25.21861
+brand,KODEX 파킹형,2024-08-19,9.5238
+category,파킹형 ETF,2024-08-19,1.07403
+brand,RISE 파킹형,2024-08-19,0.0
+category,MMF,2024-08-19,1.95186
+category,파킹통장,2024-08-19,53.04534
+brand,TIGER 파킹형,2024-08-19,6.4935
+brand,KODEX 파킹형,2024-08-26,5.1948
+category,파킹형 ETF,2024-08-26,0.87698
+category,MMF,2024-08-26,1.70999
+category,CMA,2024-08-26,25.32263
+brand,TIGER 파킹형,2024-08-26,0.0
+category,파킹통장,2024-08-26,47.08911
+brand,RISE 파킹형,2024-08-26,0.0
+brand,RISE 파킹형,2024-09-02,0.0
+category,파킹통장,2024-09-02,41.49484
+category,CMA,2024-09-02,21.36139
+brand,TIGER 파킹형,2024-09-02,7.3593
+category,파킹형 ETF,2024-09-02,0.86937
+brand,KODEX 파킹형,2024-09-02,0.0
+category,MMF,2024-09-02,1.51886
+brand,RISE 파킹형,2024-09-09,0.0
+category,MMF,2024-09-09,1.62711
+category,파킹형 ETF,2024-09-09,1.12308
+category,CMA,2024-09-09,20.32457
+brand,TIGER 파킹형,2024-09-09,0.0
+brand,KODEX 파킹형,2024-09-09,5.1948
+category,파킹통장,2024-09-09,37.663
+brand,TIGER 파킹형,2024-09-16,0.0
+category,MMF,2024-09-16,1.30744
+brand,KODEX 파킹형,2024-09-16,10.82251
+category,파킹통장,2024-09-16,37.0837
+brand,RISE 파킹형,2024-09-16,0.0
+category,파킹형 ETF,2024-09-16,0.5497
+category,CMA,2024-09-16,19.0129
+brand,TIGER 파킹형,2024-09-23,2.1645
+category,MMF,2024-09-23,1.57383
+brand,KODEX 파킹형,2024-09-23,7.3593
+category,파킹통장,2024-09-23,38.69052
+category,CMA,2024-09-23,21.49924
+category,파킹형 ETF,2024-09-23,0.64949
+brand,RISE 파킹형,2024-09-23,0.0
+brand,KODEX 파킹형,2024-09-30,4.329
+category,파킹통장,2024-09-30,40.10452
+brand,TIGER 파킹형,2024-09-30,2.5974
+category,파킹형 ETF,2024-09-30,0.60213
+category,MMF,2024-09-30,1.3345
+category,CMA,2024-09-30,20.52247
+brand,RISE 파킹형,2024-09-30,0.0
+category,파킹형 ETF,2024-10-07,0.85753
+category,파킹통장,2024-10-07,35.51071
+brand,RISE 파킹형,2024-10-07,0.0
+category,MMF,2024-10-07,1.60681
+category,CMA,2024-10-07,20.82945
+brand,KODEX 파킹형,2024-10-07,4.7619
+brand,TIGER 파킹형,2024-10-07,0.0
+category,파킹통장,2024-10-14,38.03257
+brand,TIGER 파킹형,2024-10-14,0.0
+category,파킹형 ETF,2024-10-14,1.00299
+category,CMA,2024-10-14,23.97205
+category,MMF,2024-10-14,1.64487
+brand,KODEX 파킹형,2024-10-14,9.0909
+brand,RISE 파킹형,2024-10-14,0.0
+brand,TIGER 파킹형,2024-10-21,2.5974
+category,CMA,2024-10-21,21.98383
+category,파킹통장,2024-10-21,36.42152
+brand,KODEX 파킹형,2024-10-21,2.5974
+brand,RISE 파킹형,2024-10-21,0.0
+category,MMF,2024-10-21,1.69223
+category,파킹형 ETF,2024-10-21,0.97001
+category,MMF,2024-10-28,1.66178
+category,CMA,2024-10-28,21.82653
+brand,TIGER 파킹형,2024-10-28,0.0
+category,파킹형 ETF,2024-10-28,0.79579
+brand,RISE 파킹형,2024-10-28,0.0
+category,파킹통장,2024-10-28,40.76332
+brand,KODEX 파킹형,2024-10-28,6.4935
+brand,TIGER 파킹형,2024-11-04,2.1645
+brand,KODEX 파킹형,2024-11-04,2.5974
+category,MMF,2024-11-04,1.44021
+category,파킹통장,2024-11-04,36.68115
+brand,RISE 파킹형,2024-11-04,0.0
+category,CMA,2024-11-04,20.33303
+category,파킹형 ETF,2024-11-04,0.75689
+brand,TIGER 파킹형,2024-11-11,2.1645
+category,파킹형 ETF,2024-11-11,0.84484
+brand,RISE 파킹형,2024-11-11,2.1645
+category,파킹통장,2024-11-11,31.77443
+brand,KODEX 파킹형,2024-11-11,0.0
+category,MMF,2024-11-11,1.67447
+category,CMA,2024-11-11,19.14398
+category,MMF,2024-11-18,1.70238
+category,CMA,2024-11-18,18.14268
+category,파킹형 ETF,2024-11-18,0.81271
+brand,RISE 파킹형,2024-11-18,0.0
+category,파킹통장,2024-11-18,29.85893
+brand,TIGER 파킹형,2024-11-18,0.0
+brand,KODEX 파킹형,2024-11-18,4.7619
+brand,TIGER 파킹형,2024-11-25,5.1948
+category,파킹형 ETF,2024-11-25,0.88713
+category,MMF,2024-11-25,1.57383
+category,CMA,2024-11-25,20.06833
+brand,KODEX 파킹형,2024-11-25,11.25541
+brand,RISE 파킹형,2024-11-25,0.0
+category,파킹통장,2024-11-25,34.31659
+category,파킹통장,2024-12-02,33.44214
+brand,RISE 파킹형,2024-12-02,0.0
+category,CMA,2024-12-02,19.76895
+category,MMF,2024-12-02,1.47658
+brand,KODEX 파킹형,2024-12-02,5.1948
+brand,TIGER 파킹형,2024-12-02,4.7619
+category,파킹형 ETF,2024-12-02,0.74843
+category,CMA,2024-12-09,18.46574
+category,파킹형 ETF,2024-12-09,0.89474
+brand,TIGER 파킹형,2024-12-09,9.5238
+brand,RISE 파킹형,2024-12-09,0.0
+category,파킹통장,2024-12-09,33.6375
+brand,KODEX 파킹형,2024-12-09,12.12121
+category,MMF,2024-12-09,1.68293
+category,파킹형 ETF,2024-12-16,0.96493
+brand,KODEX 파킹형,2024-12-16,8.658
+brand,TIGER 파킹형,2024-12-16,27.70562
+brand,RISE 파킹형,2024-12-16,0.0
+category,파킹통장,2024-12-16,34.72506
+category,CMA,2024-12-16,18.82769
+category,MMF,2024-12-16,1.5713
+brand,TIGER 파킹형,2024-12-23,19.04761
+category,파킹통장,2024-12-23,37.94293
+brand,KODEX 파킹형,2024-12-23,8.2251
+category,파킹형 ETF,2024-12-23,0.91081
+brand,RISE 파킹형,2024-12-23,0.0
+category,MMF,2024-12-23,1.76834
+category,CMA,2024-12-23,20.00575
+category,MMF,2024-12-30,1.66178
+category,CMA,2024-12-30,25.62708
+category,파킹통장,2024-12-30,52.72144
+brand,TIGER 파킹형,2024-12-30,12.12121
+brand,RISE 파킹형,2024-12-30,2.1645
+category,파킹형 ETF,2024-12-30,1.23386
+brand,KODEX 파킹형,2024-12-30,25.54112
+category,파킹통장,2025-01-06,46.58762
+brand,KODEX 파킹형,2025-01-06,9.9567
+brand,TIGER 파킹형,2025-01-06,12.55411
+category,CMA,2025-01-06,24.74248
+category,MMF,2025-01-06,1.82162
+category,파킹형 ETF,2025-01-06,1.13492
+brand,RISE 파킹형,2025-01-06,6.4935
+category,CMA,2025-01-13,23.35639
+brand,TIGER 파킹형,2025-01-13,2.1645
+category,파킹통장,2025-01-13,47.53649
+category,MMF,2025-01-13,1.79118
+brand,KODEX 파킹형,2025-01-13,14.71861
+category,파킹형 ETF,2025-01-13,0.95056
+brand,RISE 파킹형,2025-01-13,20.77922
+category,파킹형 ETF,2025-01-20,0.90658
+category,파킹통장,2025-01-20,55.02934
+brand,TIGER 파킹형,2025-01-20,11.25541
+brand,KODEX 파킹형,2025-01-20,8.658
+brand,RISE 파킹형,2025-01-20,0.0
+category,CMA,2025-01-20,27.33876
+category,MMF,2025-01-20,1.63641
+category,CMA,2025-01-27,28.07875
+brand,RISE 파킹형,2025-01-27,4.329
+category,파킹형 ETF,2025-01-27,0.67909
+category,파킹통장,2025-01-27,57.45733
+category,MMF,2025-01-27,1.29052
+brand,KODEX 파킹형,2025-01-27,0.0
+brand,TIGER 파킹형,2025-01-27,10.82251
+category,MMF,2025-02-03,1.88674
+category,파킹통장,2025-02-03,56.33678
+category,파킹형 ETF,2025-02-03,2.62419
+category,CMA,2025-02-03,26.96074
+brand,RISE 파킹형,2025-02-03,3.4632
+brand,TIGER 파킹형,2025-02-03,16.45021
+brand,KODEX 파킹형,2025-02-03,13.85281
+category,MMF,2025-02-10,1.66855
+brand,TIGER 파킹형,2025-02-10,0.0
+category,CMA,2025-02-10,24.13612
+brand,KODEX 파킹형,2025-02-10,12.12121
+category,파킹통장,2025-02-10,45.42648
+category,파킹형 ETF,2025-02-10,1.30406
+brand,RISE 파킹형,2025-02-10,0.0
+category,파킹형 ETF,2025-02-17,1.11716
+brand,TIGER 파킹형,2025-02-17,0.0
+category,MMF,2025-02-17,1.67278
+brand,RISE 파킹형,2025-02-17,2.1645
+category,파킹통장,2025-02-17,47.69548
+category,CMA,2025-02-17,24.80929
+brand,KODEX 파킹형,2025-02-17,9.5238
+category,CMA,2025-02-24,28.16501
+category,파킹형 ETF,2025-02-24,1.01737
+category,MMF,2025-02-24,1.75989
+brand,KODEX 파킹형,2025-02-24,8.2251
+brand,TIGER 파킹형,2025-02-24,4.329
+category,파킹통장,2025-02-24,58.73433
+brand,RISE 파킹형,2025-02-24,2.5974
+category,파킹통장,2025-03-03,48.67987
+category,파킹형 ETF,2025-03-03,0.94971
+brand,RISE 파킹형,2025-03-03,0.0
+brand,KODEX 파킹형,2025-03-03,6.4935
+brand,TIGER 파킹형,2025-03-03,0.0
+category,MMF,2025-03-03,1.52563
+category,CMA,2025-03-03,24.36023
+brand,KODEX 파킹형,2025-03-10,10.82251
+category,MMF,2025-03-10,1.77257
+category,CMA,2025-03-10,20.72374
+brand,RISE 파킹형,2025-03-10,4.329
+category,파킹형 ETF,2025-03-10,0.79918
+brand,TIGER 파킹형,2025-03-10,2.1645
+category,파킹통장,2025-03-10,43.42979
+category,MMF,2025-03-17,1.6195
+brand,KODEX 파킹형,2025-03-17,5.6277
+category,CMA,2025-03-17,19.56345
+brand,RISE 파킹형,2025-03-17,0.0
+category,파킹형 ETF,2025-03-17,0.63342
+category,파킹통장,2025-03-17,41.70542
+brand,TIGER 파킹형,2025-03-17,5.6277
+category,CMA,2025-03-24,19.66493
+category,파킹통장,2025-03-24,43.06953
+brand,RISE 파킹형,2025-03-24,0.0
+brand,KODEX 파킹형,2025-03-24,8.658
+category,MMF,2025-03-24,1.64572
+brand,TIGER 파킹형,2025-03-24,4.329
+category,파킹형 ETF,2025-03-24,0.69854
+brand,KODEX 파킹형,2025-03-31,5.1948
+brand,RISE 파킹형,2025-03-31,0.0
+brand,TIGER 파킹형,2025-03-31,0.0
+category,CMA,2025-03-31,18.84545
+category,파킹통장,2025-03-31,39.4415
+category,파킹형 ETF,2025-03-31,0.54716
+category,MMF,2025-03-31,1.58736
+category,파킹형 ETF,2025-04-07,0.57507
+brand,KODEX 파킹형,2025-04-07,11.25541
+category,CMA,2025-04-07,17.39762
+brand,RISE 파킹형,2025-04-07,2.1645
+category,파킹통장,2025-04-07,35.49295
+category,MMF,2025-04-07,1.87659
+brand,TIGER 파킹형,2025-04-07,4.329
+category,CMA,2025-04-14,17.15322
+brand,KODEX 파킹형,2025-04-14,2.1645
+brand,TIGER 파킹형,2025-04-14,5.1948
+category,MMF,2025-04-14,2.7003
+category,파킹통장,2025-04-14,41.21915
+category,파킹형 ETF,2025-04-14,0.71545
+brand,RISE 파킹형,2025-04-14,0.0
+brand,RISE 파킹형,2025-04-21,5.6277
+category,파킹형 ETF,2025-04-21,0.48373
+category,CMA,2025-04-21,16.49188
+brand,KODEX 파킹형,2025-04-21,2.5974
+category,파킹통장,2025-04-21,39.2047
+brand,TIGER 파킹형,2025-04-21,30.73593
+category,MMF,2025-04-21,1.76919
+category,MMF,2025-04-28,1.20173
+category,CMA,2025-04-28,15.6352
+brand,TIGER 파킹형,2025-04-28,5.6277
+category,파킹형 ETF,2025-04-28,0.46936
+category,파킹통장,2025-04-28,32.77066
+brand,KODEX 파킹형,2025-04-28,2.1645
+brand,RISE 파킹형,2025-04-28,0.0
+category,CMA,2025-05-05,15.02968
+brand,RISE 파킹형,2025-05-05,0.0
+category,MMF,2025-05-05,1.30744
+category,파킹형 ETF,2025-05-05,0.40424
+brand,TIGER 파킹형,2025-05-05,6.0606
+brand,KODEX 파킹형,2025-05-05,26.40692
+category,파킹통장,2025-05-05,32.0366
+category,CMA,2025-05-12,16.73714
+category,파킹통장,2025-05-12,34.50095
+brand,TIGER 파킹형,2025-05-12,4.329
+brand,KODEX 파킹형,2025-05-12,44.58874
+category,MMF,2025-05-12,2.16497
+category,파킹형 ETF,2025-05-12,0.66556
+brand,RISE 파킹형,2025-05-12,0.0
+category,파킹형 ETF,2025-05-19,0.47528
+brand,KODEX 파킹형,2025-05-19,20.77922
+category,CMA,2025-05-19,16.37095
+brand,RISE 파킹형,2025-05-19,0.0
+brand,TIGER 파킹형,2025-05-19,5.1948
+category,파킹통장,2025-05-19,39.02203
+category,MMF,2025-05-19,1.53239
+brand,RISE 파킹형,2025-05-26,0.0
+category,파킹형 ETF,2025-05-26,0.4499
+category,파킹통장,2025-05-26,36.79701
+brand,TIGER 파킹형,2025-05-26,4.329
+category,CMA,2025-05-26,16.25847
+brand,KODEX 파킹형,2025-05-26,37.66233
+category,MMF,2025-05-26,1.36579
+category,CMA,2025-06-02,15.18106
+category,파킹통장,2025-06-02,33.95125
+brand,RISE 파킹형,2025-06-02,0.0
+category,파킹형 ETF,2025-06-02,0.38986
+brand,KODEX 파킹형,2025-06-02,25.97402
+brand,TIGER 파킹형,2025-06-02,0.0
+category,MMF,2025-06-02,1.14337
+brand,KODEX 파킹형,2025-06-09,27.27272
+category,파킹형 ETF,2025-06-09,0.57591
+brand,TIGER 파킹형,2025-06-09,3.0303
+brand,RISE 파킹형,2025-06-09,2.1645
+category,파킹통장,2025-06-09,36.59066
+category,CMA,2025-06-09,17.30544
+category,MMF,2025-06-09,1.4233
+brand,RISE 파킹형,2025-06-16,0.0
+category,CMA,2025-06-16,16.55785
+category,MMF,2025-06-16,1.3455
+brand,KODEX 파킹형,2025-06-16,13.85281
+category,파킹형 ETF,2025-06-16,0.51418
+brand,TIGER 파킹형,2025-06-16,9.9567
+category,파킹통장,2025-06-16,32.53387
+category,파킹형 ETF,2025-06-23,0.57676
+brand,TIGER 파킹형,2025-06-23,3.0303
+category,CMA,2025-06-23,18.34057
+brand,KODEX 파킹형,2025-06-23,12.12121
+brand,RISE 파킹형,2025-06-23,0.0
+category,파킹통장,2025-06-23,36.03335
+category,MMF,2025-06-23,3.77856
+category,CMA,2025-06-30,17.42215
+brand,KODEX 파킹형,2025-06-30,22.94372
+category,파킹통장,2025-06-30,34.9238
+category,MMF,2025-06-30,2.8669
+category,파킹형 ETF,2025-06-30,0.57168
+brand,RISE 파킹형,2025-06-30,3.4632
+brand,TIGER 파킹형,2025-06-30,6.9264
+category,MMF,2025-07-07,2.43052
+brand,RISE 파킹형,2025-07-07,8.2251
+category,파킹형 ETF,2025-07-07,0.65795
+brand,KODEX 파킹형,2025-07-07,20.34632
+category,CMA,2025-07-07,15.44491
+category,파킹통장,2025-07-07,30.70294
+brand,TIGER 파킹형,2025-07-07,0.0
+brand,KODEX 파킹형,2025-07-14,8.658
+brand,RISE 파킹형,2025-07-14,9.9567
+category,파킹형 ETF,2025-07-14,0.63596
+category,MMF,2025-07-14,2.82292
+category,파킹통장,2025-07-14,28.78067
+category,CMA,2025-07-14,15.13032
+brand,TIGER 파킹형,2025-07-14,4.7619
+brand,TIGER 파킹형,2025-07-21,8.658
+brand,RISE 파킹형,2025-07-21,18.61471
+category,파킹통장,2025-07-21,30.53887
+category,파킹형 ETF,2025-07-21,0.75858
+category,MMF,2025-07-21,2.13622
+brand,KODEX 파킹형,2025-07-21,4.7619
+category,CMA,2025-07-21,15.80772
+brand,TIGER 파킹형,2025-07-28,0.0
+brand,KODEX 파킹형,2025-07-28,49.78354
+category,CMA,2025-07-28,16.1054
+category,MMF,2025-07-28,1.69477
+category,파킹통장,2025-07-28,33.13854
+brand,RISE 파킹형,2025-07-28,15.15151
+category,파킹형 ETF,2025-07-28,0.72645
+category,MMF,2025-08-04,2.21487
+category,파킹통장,2025-08-04,33.14699
+brand,KODEX 파킹형,2025-08-04,13.85281
+category,파킹형 ETF,2025-08-04,0.76197
+brand,RISE 파킹형,2025-08-04,10.38961
+brand,TIGER 파킹형,2025-08-04,5.6277
+category,CMA,2025-08-04,16.84454
+brand,TIGER 파킹형,2025-08-11,2.1645
+category,CMA,2025-08-11,15.64704
+category,MMF,2025-08-11,1.67024
+brand,RISE 파킹형,2025-08-11,16.01731
+brand,KODEX 파킹형,2025-08-11,0.0
+category,파킹형 ETF,2025-08-11,0.69008
+category,파킹통장,2025-08-11,30.98371
+brand,TIGER 파킹형,2025-08-18,9.0909
+category,파킹통장,2025-08-18,32.42477
+category,MMF,2025-08-18,1.84361
+category,파킹형 ETF,2025-08-18,0.93449
+brand,RISE 파킹형,2025-08-18,14.28571
+category,CMA,2025-08-18,16.52487
+brand,KODEX 파킹형,2025-08-18,14.71861
+brand,TIGER 파킹형,2025-08-25,2.1645
+brand,RISE 파킹형,2025-08-25,0.0
+category,파킹통장,2025-08-25,36.66508
+category,CMA,2025-08-25,17.7562
+brand,KODEX 파킹형,2025-08-25,24.24242
+category,파킹형 ETF,2025-08-25,0.71545
+category,MMF,2025-08-25,1.60851
+category,CMA,2025-09-01,16.92657
+brand,RISE 파킹형,2025-09-01,2.5974
+brand,TIGER 파킹형,2025-09-01,2.1645
+category,파킹통장,2025-09-01,37.7814
+brand,KODEX 파킹형,2025-09-01,20.34632
+category,MMF,2025-09-01,2.18442
+category,파킹형 ETF,2025-09-01,0.54885
+brand,KODEX 파킹형,2025-09-08,7.7922
+category,MMF,2025-09-08,2.26561
+category,파킹형 ETF,2025-09-08,0.48289
+brand,RISE 파킹형,2025-09-08,0.0
+brand,TIGER 파킹형,2025-09-08,0.0
+category,CMA,2025-09-08,15.38064
+category,파킹통장,2025-09-08,33.0861
+category,CMA,2025-09-15,16.12316
+category,파킹통장,2025-09-15,31.85731
+category,파킹형 ETF,2025-09-15,0.49895
+category,MMF,2025-09-15,1.91211
+brand,KODEX 파킹형,2025-09-15,14.28571
+brand,TIGER 파킹형,2025-09-15,4.7619
+brand,RISE 파킹형,2025-09-15,6.9264
+category,파킹형 ETF,2025-09-22,0.55054
+brand,TIGER 파킹형,2025-09-22,0.0
+category,MMF,2025-09-22,1.82331
+category,CMA,2025-09-22,15.46267
+brand,RISE 파킹형,2025-09-22,2.1645
+category,파킹통장,2025-09-22,32.56685
+brand,KODEX 파킹형,2025-09-22,19.04761
+category,파킹형 ETF,2025-09-29,0.56154
+category,파킹통장,2025-09-29,31.23234
+brand,TIGER 파킹형,2025-09-29,0.0
+category,CMA,2025-09-29,15.26055
+brand,KODEX 파킹형,2025-09-29,51.94805
+category,MMF,2025-09-29,1.68039
+brand,RISE 파킹형,2025-09-29,0.0
+brand,KODEX 파킹형,2025-10-06,25.10822
+category,파킹형 ETF,2025-10-06,0.39324
+brand,RISE 파킹형,2025-10-06,0.0
+category,MMF,2025-10-06,1.49857
+brand,TIGER 파킹형,2025-10-06,0.0
+category,파킹통장,2025-10-06,35.10985
+category,CMA,2025-10-06,16.55277
+category,MMF,2025-10-13,2.35103
+category,파킹통장,2025-10-13,39.69521
+brand,RISE 파킹형,2025-10-13,0.0
+category,파킹형 ETF,2025-10-13,0.78903
+category,CMA,2025-10-13,18.52578
+brand,KODEX 파킹형,2025-10-13,58.00865
+brand,TIGER 파킹형,2025-10-13,0.0
+category,CMA,2025-10-20,17.67924
+brand,KODEX 파킹형,2025-10-20,58.44155
+brand,RISE 파킹형,2025-10-20,0.0
+category,MMF,2025-10-20,2.15567
+category,파킹형 ETF,2025-10-20,0.73321
+category,파킹통장,2025-10-20,38.11799
+brand,TIGER 파킹형,2025-10-20,6.4935
+category,MMF,2025-10-27,2.19965
+brand,RISE 파킹형,2025-10-27,2.1645
+category,파킹형 ETF,2025-10-27,0.77719
+brand,KODEX 파킹형,2025-10-27,75.75757
+category,CMA,2025-10-27,18.37609
+brand,TIGER 파킹형,2025-10-27,10.38961
+category,파킹통장,2025-10-27,38.05202
+category,파킹형 ETF,2025-11-03,0.74421
+brand,TIGER 파킹형,2025-11-03,4.329
+brand,RISE 파킹형,2025-11-03,5.1948
+category,MMF,2025-11-03,2.5819
+category,CMA,2025-11-03,16.98154
+brand,KODEX 파킹형,2025-11-03,64.50216
+category,파킹통장,2025-11-03,34.28107
+category,MMF,2025-11-10,2.10408
+category,파킹형 ETF,2025-11-10,0.6867
+brand,KODEX 파킹형,2025-11-10,43.72294
+category,파킹통장,2025-11-10,31.79135
+brand,RISE 파킹형,2025-11-10,5.1948
+brand,TIGER 파킹형,2025-11-10,2.1645
+category,CMA,2025-11-10,16.21027
+category,파킹통장,2025-11-17,29.77267
+category,파킹형 ETF,2025-11-17,0.53447
+brand,TIGER 파킹형,2025-11-17,0.0
+brand,KODEX 파킹형,2025-11-17,36.79653
+brand,RISE 파킹형,2025-11-17,0.0
+category,MMF,2025-11-17,2.00006
+category,CMA,2025-11-17,15.44576
+category,MMF,2025-11-24,1.93325
+category,파킹형 ETF,2025-11-24,0.55815
+brand,KODEX 파킹형,2025-11-24,28.57142
+category,CMA,2025-11-24,16.08849
+brand,RISE 파킹형,2025-11-24,0.0
+brand,TIGER 파킹형,2025-11-24,32.46753
+category,파킹통장,2025-11-24,33.07426
+brand,KODEX 파킹형,2025-12-01,21.21212
+category,파킹통장,2025-12-01,30.92535
+category,MMF,2025-12-01,1.74889
+category,파킹형 ETF,2025-12-01,0.61904
+brand,RISE 파킹형,2025-12-01,0.0
+brand,TIGER 파킹형,2025-12-01,4.7619
+category,CMA,2025-12-01,16.1443
+category,파킹통장,2025-12-08,31.73722
+brand,TIGER 파킹형,2025-12-08,9.0909
+category,MMF,2025-12-08,1.98907
+category,CMA,2025-12-08,16.52487
+brand,RISE 파킹형,2025-12-08,16.88311
+brand,KODEX 파킹형,2025-12-08,100.0
+category,파킹형 ETF,2025-12-08,0.69854
+brand,RISE 파킹형,2025-12-15,6.9264
+brand,TIGER 파킹형,2025-12-15,4.7619
+category,파킹형 ETF,2025-12-15,0.68501
+category,CMA,2025-12-15,17.3435
+category,파킹통장,2025-12-15,32.70216
+brand,KODEX 파킹형,2025-12-15,61.03896
+category,MMF,2025-12-15,2.27576
+brand,TIGER 파킹형,2025-12-22,2.5974
+category,파킹통장,2025-12-22,36.73528
+category,MMF,2025-12-22,1.98146
+category,파킹형 ETF,2025-12-22,0.80932
+category,CMA,2025-12-22,18.19089
+brand,RISE 파킹형,2025-12-22,0.0
+brand,KODEX 파킹형,2025-12-22,48.91774
+category,MMF,2025-12-29,2.1396
+category,CMA,2025-12-29,21.84513
+brand,TIGER 파킹형,2025-12-29,10.82251
+category,파킹통장,2025-12-29,46.6688
+brand,KODEX 파킹형,2025-12-29,55.84415
+category,파킹형 ETF,2025-12-29,0.78311
+brand,RISE 파킹형,2025-12-29,0.0
+category,파킹통장,2026-01-05,46.67388
+brand,TIGER 파킹형,2026-01-05,7.7922
+category,CMA,2026-01-05,22.83206
+brand,KODEX 파킹형,2026-01-05,81.81818
+category,파킹형 ETF,2026-01-05,0.89305
+brand,RISE 파킹형,2026-01-05,0.0
+category,MMF,2026-01-05,2.19034
+brand,KODEX 파킹형,2026-01-12,94.80519
+category,MMF,2026-01-12,2.07448
+category,파킹통장,2026-01-12,42.09613
+category,파킹형 ETF,2026-01-12,0.91673
+brand,TIGER 파킹형,2026-01-12,0.0
+brand,RISE 파킹형,2026-01-12,0.0
+category,CMA,2026-01-12,22.03964
+brand,TIGER 파킹형,2026-01-19,2.5974
+brand,KODEX 파킹형,2026-01-19,63.63636
+category,MMF,2026-01-19,2.12861
+category,CMA,2026-01-19,36.11115
+category,파킹통장,2026-01-19,50.00591
+brand,RISE 파킹형,2026-01-19,0.0
+category,파킹형 ETF,2026-01-19,0.7755
+brand,RISE 파킹형,2026-01-26,4.329
+category,파킹통장,2026-01-26,50.05835
+brand,TIGER 파킹형,2026-01-26,0.0
+category,MMF,2026-01-26,2.11508
+brand,KODEX 파킹형,2026-01-26,59.30735
+category,CMA,2026-01-26,30.81457
+category,파킹형 ETF,2026-01-26,0.71545
+brand,KODEX 파킹형,2026-02-02,55.41125
+category,파킹형 ETF,2026-02-02,0.57845
+brand,RISE 파킹형,2026-02-02,0.0
+category,CMA,2026-02-02,24.55389
+brand,TIGER 파킹형,2026-02-02,0.0
+category,MMF,2026-02-02,1.93325
+category,파킹통장,2026-02-02,40.53075
+brand,TIGER 파킹형,2026-02-09,0.0
+category,MMF,2026-02-09,1.54846
+brand,RISE 파킹형,2026-02-09,0.0
+category,파킹형 ETF,2026-02-09,0.54801
+brand,KODEX 파킹형,2026-02-09,31.16883
+category,CMA,2026-02-09,21.18464
+category,파킹통장,2026-02-09,36.89765
+category,파킹형 ETF,2026-02-16,0.44483
+brand,KODEX 파킹형,2026-02-16,17.31601
+category,CMA,2026-02-16,21.0747
+brand,RISE 파킹형,2026-02-16,0.0
+category,파킹통장,2026-02-16,36.65578
+brand,TIGER 파킹형,2026-02-16,2.1645
+category,MMF,2026-02-16,1.38101
+category,CMA,2026-02-23,24.13104
+brand,TIGER 파킹형,2026-02-23,0.0
+category,파킹통장,2026-02-23,44.84718
+category,파킹형 ETF,2026-02-23,0.65033
+category,MMF,2026-02-23,1.62711
+brand,KODEX 파킹형,2026-02-23,47.18614
+brand,RISE 파킹형,2026-02-23,0.0
+category,CMA,2026-03-02,19.46958
+brand,KODEX 파킹형,2026-03-02,19.91341
+category,MMF,2026-03-02,1.51717
+brand,RISE 파킹형,2026-03-02,0.0
+category,파킹통장,2026-03-02,35.87859
+brand,TIGER 파킹형,2026-03-02,5.1948
+category,파킹형 ETF,2026-03-02,0.51756
+category,CMA,2026-03-09,18.09109
+brand,TIGER 파킹형,2026-03-09,6.4935
+brand,KODEX 파킹형,2026-03-09,38.52813
+category,파킹형 ETF,2026-03-09,0.54631
+brand,RISE 파킹형,2026-03-09,0.0
+category,파킹통장,2026-03-09,33.91658
+category,MMF,2026-03-09,1.51294
+brand,RISE 파킹형,2026-03-16,0.0
+category,CMA,2026-03-16,17.36549
+brand,KODEX 파킹형,2026-03-16,22.94372
+category,MMF,2026-03-16,1.43429
+category,파킹형 ETF,2026-03-16,0.51418
+category,파킹통장,2026-03-16,31.54779
+brand,TIGER 파킹형,2026-03-16,4.7619
+brand,RISE 파킹형,2026-03-23,0.0
+brand,TIGER 파킹형,2026-03-23,5.6277
+brand,KODEX 파킹형,2026-03-23,31.16883
+category,MMF,2026-03-23,1.59413
+category,CMA,2026-03-23,16.73883
+category,파킹형 ETF,2026-03-23,0.53363
+category,파킹통장,2026-03-23,33.7948
+category,파킹통장,2026-03-30,31.39979
+brand,TIGER 파킹형,2026-03-30,2.1645
+brand,RISE 파킹형,2026-03-30,0.0
+category,MMF,2026-03-30,1.26093
+category,CMA,2026-03-30,14.76159
+brand,KODEX 파킹형,2026-03-30,38.96103
+category,파킹형 ETF,2026-03-30,0.48796
+category,CMA,2026-04-06,13.2478
+category,파킹통장,2026-04-06,26.4677
+brand,TIGER 파킹형,2026-04-06,0.0
+brand,RISE 파킹형,2026-04-06,0.0
+category,MMF,2026-04-06,1.86391
+category,파킹형 ETF,2026-04-06,0.3721
+brand,KODEX 파킹형,2026-04-06,26.40692
+category,MMF,2026-04-13,1.29137
+brand,TIGER 파킹형,2026-04-13,0.0
+category,CMA,2026-04-13,12.81565
+category,파킹통장,2026-04-13,28.43901
+category,파킹형 ETF,2026-04-13,0.38648
+brand,RISE 파킹형,2026-04-13,0.0
+brand,KODEX 파킹형,2026-04-13,31.60173
+category,파킹통장,2026-04-20,29.42763
+category,CMA,2026-04-20,13.7975
+category,파킹형 ETF,2026-04-20,0.54631
+category,MMF,2026-04-20,1.41146
+brand,KODEX 파킹형,2026-04-20,29.00432
+brand,RISE 파킹형,2026-04-20,0.0
+brand,TIGER 파킹형,2026-04-20,0.0
+category,파킹형 ETF,2026-04-27,0.49895
+brand,RISE 파킹형,2026-04-27,0.0
+category,파킹통장,2026-04-27,25.51629
+category,MMF,2026-04-27,1.19834
+brand,TIGER 파킹형,2026-04-27,0.0
+brand,KODEX 파킹형,2026-04-27,26.83982
+category,CMA,2026-04-27,12.11288
+brand,KODEX 파킹형,2026-05-04,7.7922
+category,MMF,2026-05-04,1.48165
+brand,RISE 파킹형,2026-05-04,0.0
+category,파킹형 ETF,2026-05-04,0.48204
+category,파킹통장,2026-05-04,26.16663
+category,CMA,2026-05-04,14.08842
+brand,TIGER 파킹형,2026-05-04,0.0
+category,MMF,2026-05-11,1.35733
+category,CMA,2026-05-11,12.80466
+category,파킹통장,2026-05-11,23.36146
+brand,RISE 파킹형,2026-05-11,0.0
+brand,TIGER 파킹형,2026-05-11,2.5974
+category,파킹형 ETF,2026-05-11,0.50487
+brand,KODEX 파킹형,2026-05-11,31.16883
+category,파킹형 ETF,2026-05-18,0.63596
+brand,TIGER 파킹형,2026-05-18,5.1948
+category,CMA,2026-05-18,13.08627
+brand,KODEX 파킹형,2026-05-18,34.63203
+brand,RISE 파킹형,2026-05-18,0.0
+category,파킹통장,2026-05-18,22.72973
+category,MMF,2026-05-18,1.25416
+category,파킹통장,2026-05-25,22.76356
+brand,TIGER 파킹형,2026-05-25,2.1645
+brand,RISE 파킹형,2026-05-25,0.0
+category,CMA,2026-05-25,14.17468
+category,MMF,2026-05-25,1.15352
+category,파킹형 ETF,2026-05-25,0.97424
+brand,KODEX 파킹형,2026-05-25,41.55844
+brand,KODEX 파킹형,2026-06-01,49.35064
+category,CMA,2026-06-01,11.9801
+brand,TIGER 파킹형,2026-06-01,2.1645
+category,MMF,2026-06-01,0.98269
+category,파킹통장,2026-06-01,19.85606
+category,파킹형 ETF,2026-06-01,0.50065
+brand,RISE 파킹형,2026-06-01,0.0
+category,MMF,2026-06-08,0.96409
+category,파킹통장,2026-06-08,20.08862
+brand,TIGER 파킹형,2026-06-08,0.0
+brand,KODEX 파킹형,2026-06-08,44.15584
+brand,RISE 파킹형,2026-06-08,0.0
+category,파킹형 ETF,2026-06-08,0.42284
+category,CMA,2026-06-08,11.03208
+category,파킹형 ETF,2026-06-15,0.57338
+brand,KODEX 파킹형,2026-06-15,37.66233
+brand,RISE 파킹형,2026-06-15,0.0
+category,CMA,2026-06-15,11.55387
+category,MMF,2026-06-15,0.90151
+brand,TIGER 파킹형,2026-06-15,0.0
+category,파킹통장,2026-06-15,22.14874
+category,CMA,2026-06-22,12.05622
+brand,TIGER 파킹형,2026-06-22,0.0
+category,파킹형 ETF,2026-06-22,0.35603
+brand,RISE 파킹형,2026-06-22,0.0
+brand,KODEX 파킹형,2026-06-22,28.57142
+category,MMF,2026-06-22,0.86514
+category,파킹통장,2026-06-22,23.83082
+brand,RISE 파킹형,2026-06-29,0.0
+category,CMA,2026-06-29,12.00548
+category,파킹형 ETF,2026-06-29,0.42538
+brand,KODEX 파킹형,2026-06-29,35.93073
+brand,TIGER 파킹형,2026-06-29,0.0
+category,파킹통장,2026-06-29,24.80253
+category,MMF,2026-06-29,0.79918
+category,파킹형 ETF,2026-07-06,0.50657
+brand,KODEX 파킹형,2026-07-06,26.40692
+category,MMF,2026-07-06,0.70023
+brand,TIGER 파킹형,2026-07-06,0.0
+brand,RISE 파킹형,2026-07-06,0.0
+category,CMA,2026-07-06,10.30055
+category,파킹통장,2026-07-06,20.10131
+category,파킹통장,2026-07-13,19.52201
+brand,KODEX 파킹형,2026-07-13,40.25974
+category,파킹형 ETF,2026-07-13,0.42115
+category,CMA,2026-07-13,9.99949
+brand,TIGER 파킹형,2026-07-13,9.0909
+category,MMF,2026-07-13,0.66725
+brand,RISE 파킹형,2026-07-13,0.0
+category,MMF,2026-07-20,0.81863
+category,파킹통장,2026-07-20,24.40928
+brand,TIGER 파킹형,2026-07-20,0.0
+brand,RISE 파킹형,2026-07-20,0.0
+category,CMA,2026-07-20,11.95304
+category,파킹형 ETF,2026-07-20,0.33996
+brand,KODEX 파킹형,2026-07-20,16.88311
+brand,KODEX 파킹형,2026-07-27,16.88311
+brand,TIGER 파킹형,2026-07-27,2.1645
+brand,RISE 파킹형,2026-07-27,0.0
+category,MMF,2026-07-27,0.85668
+category,파킹통장,2026-07-27,29.16885
+category,파킹형 ETF,2026-07-27,0.31375
+category,CMA,2026-07-27,13.31207
+category,CMA,2026-08-03,12.01309
+category,MMF,2026-08-03,0.96747
+brand,RISE 파킹형,2026-08-03,0.0
+category,파킹형 ETF,2026-08-03,0.36534
+category,파킹통장,2026-08-03,26.32055
+brand,KODEX 파킹형,2026-08-03,24.24242
+brand,TIGER 파킹형,2026-08-03,3.0303
+category,CMA,2026-08-10,11.66212
+brand,RISE 파킹형,2026-08-10,0.0
+category,MMF,2026-08-10,0.87952
+category,파킹통장,2026-08-10,25.55519
+category,파킹형 ETF,2026-08-10,0.30191
+brand,KODEX 파킹형,2026-08-10,14.71861
+brand,TIGER 파킹형,2026-08-10,3.0303
+category,파킹형 ETF,2026-08-17,0.27231
+category,CMA,2026-08-17,10.26842
+category,MMF,2026-08-17,0.91926
+brand,RISE 파킹형,2026-08-17,0.0
+category,파킹통장,2026-08-17,23.82321
+brand,KODEX 파킹형,2026-08-17,17.31601
+brand,TIGER 파킹형,2026-08-17,2.5974
+category,파킹통장,2026-08-24,27.18908
+brand,TIGER 파킹형,2026-08-24,0.0
+category,파킹형 ETF,2026-08-24,0.60382
+brand,KODEX 파킹형,2026-08-24,19.48051
+category,MMF,2026-08-24,0.7552
+brand,RISE 파킹형,2026-08-24,0.0
+category,CMA,2026-08-24,12.01562
+brand,TIGER 파킹형,2026-08-31,0.0
+brand,RISE 파킹형,2026-08-31,0.0
+category,CMA,2026-08-31,10.73355
+category,파킹형 ETF,2026-08-31,0.41523
+category,파킹통장,2026-08-31,25.13742
+category,MMF,2026-08-31,0.76197
+brand,KODEX 파킹형,2026-08-31,5.1948
+category,파킹통장,2026-09-07,21.02312
+brand,KODEX 파킹형,2026-09-07,9.0909
+category,CMA,2026-09-07,9.34661
+brand,TIGER 파킹형,2026-09-07,4.7619
+category,MMF,2026-09-07,0.70869
+category,파킹형 ETF,2026-09-07,0.60974
+brand,RISE 파킹형,2026-09-07,0.0
+category,CMA,2026-09-14,9.46416
+category,파킹형 ETF,2026-09-14,0.36111
+brand,KODEX 파킹형,2026-09-14,9.0909
+brand,RISE 파킹형,2026-09-14,0.0
+category,파킹통장,2026-09-14,23.0401
+category,MMF,2026-09-14,0.69008
+brand,TIGER 파킹형,2026-09-14,3.8961
+brand,KODEX 파킹형,2026-09-21,3.0303
+category,파킹형 ETF,2026-09-21,0.22664
+category,파킹통장,2026-09-21,24.50822
+brand,TIGER 파킹형,2026-09-21,0.0
+brand,RISE 파킹형,2026-09-21,0.0
+category,MMF,2026-09-21,0.52433
+category,CMA,2026-09-21,9.33646
+category,파킹통장,2026-09-28,27.19584
+category,파킹형 ETF,2026-09-28,0.27485
+category,CMA,2026-09-28,10.52889
+brand,RISE 파킹형,2026-09-28,0.0
+brand,TIGER 파킹형,2026-09-28,0.0
+category,MMF,2026-09-28,0.9607
+brand,KODEX 파킹형,2026-09-28,13.85281
+brand,TIGER 파킹형,2026-10-05,0.0
+category,파킹통장,2026-10-05,21.65316
+category,MMF,2026-10-05,0.79918
+category,파킹형 ETF,2026-10-05,0.30106
+brand,KODEX 파킹형,2026-10-05,24.67532
+category,CMA,2026-10-05,8.46963
+brand,RISE 파킹형,2026-10-05,0.0
+brand,TIGER 파킹형,2026-10-12,0.0
+category,파킹통장,2026-10-12,20.12753
+brand,KODEX 파킹형,2026-10-12,25.54112
+category,파킹형 ETF,2026-10-12,0.5793
+category,CMA,2026-10-12,9.05485
+category,MMF,2026-10-12,0.86852
+brand,RISE 파킹형,2026-10-12,0.0
+brand,RISE 파킹형,2026-10-19,0.0
+brand,TIGER 파킹형,2026-10-19,0.0
+category,파킹통장,2026-10-19,20.12583
+category,MMF,2026-10-19,0.86852
+category,파킹형 ETF,2026-10-19,0.32559
+category,CMA,2026-10-19,8.21592
+brand,KODEX 파킹형,2026-10-19,16.88311
+category,MMF,2026-10-26,0.71545
+category,파킹형 ETF,2026-10-26,0.33996
+brand,RISE 파킹형,2026-10-26,0.0
+category,CMA,2026-10-26,7.70596
+brand,KODEX 파킹형,2026-10-26,16.45021
+category,파킹통장,2026-10-26,18.60274
+brand,TIGER 파킹형,2026-10-26,0.0
+category,MMF,2026-11-02,0.81778
+category,파킹통장,2026-11-02,20.14275
+brand,TIGER 파킹형,2026-11-02,0.0
+brand,KODEX 파킹형,2026-11-02,9.5238
+category,CMA,2026-11-02,7.34739
+category,파킹형 ETF,2026-11-02,0.18605
+brand,RISE 파킹형,2026-11-02,0.0
+category,파킹통장,2026-11-09,18.30421
+category,MMF,2026-11-09,0.71545
+category,파킹형 ETF,2026-11-09,0.17505
+category,CMA,2026-11-09,7.00065
+brand,KODEX 파킹형,2026-11-09,11.25541
+brand,RISE 파킹형,2026-11-09,0.0
+brand,TIGER 파킹형,2026-11-09,0.0
+brand,TIGER 파킹형,2026-11-16,0.0
+category,파킹통장,2026-11-16,19.69115
+category,CMA,2026-11-16,7.30933
+brand,KODEX 파킹형,2026-11-16,14.28571
+brand,RISE 파킹형,2026-11-16,0.0
+category,파킹형 ETF,2026-11-16,0.20804
+category,MMF,2026-11-16,0.75858
+brand,TIGER 파킹형,2026-11-23,12.98701
+category,CMA,2026-11-23,9.01172
+category,파킹형 ETF,2026-11-23,0.31882
+brand,RISE 파킹형,2026-11-23,0.0
+category,MMF,2026-11-23,0.73321
+brand,KODEX 파킹형,2026-11-23,20.77922
+category,파킹통장,2026-11-23,20.54107

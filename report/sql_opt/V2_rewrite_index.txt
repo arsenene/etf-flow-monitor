@@ -1,0 +1,70 @@
+WITH target AS (
+    SELECT e.isu_cd, b.manager
+    FROM dim_etf e LEFT JOIN dim_brand b ON b.brand = e.brand
+    WHERE e.sub_category IN ('머니마켓','CD금리','KOFR')
+),
+d AS (
+    SELECT d.bas_dd, d.isu_cd,
+           (d.list_shrs - LAG(d.list_shrs) OVER (PARTITION BY d.isu_cd ORDER BY d.bas_dd)) * d.nav AS net_flow
+    FROM fact_etf_daily d
+    WHERE d.isu_cd IN (SELECT isu_cd FROM target)
+      AND d.bas_dd >= DATE '2026-01-01' - 10
+)
+SELECT DATE_TRUNC('month', d.bas_dd) AS month, t.manager, SUM(d.net_flow) AS net_flow
+FROM d JOIN target t ON t.isu_cd = d.isu_cd
+WHERE d.bas_dd >= DATE '2026-01-01'
+GROUP BY 1, 2
+
+GroupAggregate  (cost=1080.84..1081.44 rows=22 width=72) (actual time=22.485..24.064 rows=121 loops=1)
+  Group Key: (date_trunc('month'::text, (d.bas_dd)::timestamp with time zone)), t.manager
+  Buffers: shared hit=199
+  CTE target
+    ->  Hash Left Join  (cost=24.62..115.95 rows=29 width=39) (actual time=0.124..0.380 rows=29 loops=1)
+          Hash Cond: (e.brand = b.brand)
+          Buffers: shared hit=73
+          ->  Seq Scan on dim_etf e  (cost=0.00..91.25 rows=29 width=12) (actual time=0.097..0.339 rows=29 loops=1)
+                Filter: (sub_category = ANY ('{머니마켓,CD금리,KOFR}'::text[]))
+                Rows Removed by Filter: 1371
+                Buffers: shared hit=72
+          ->  Hash  (cost=16.50..16.50 rows=650 width=64) (actual time=0.020..0.021 rows=18 loops=1)
+                Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                Buffers: shared hit=1
+                ->  Seq Scan on dim_brand b  (cost=0.00..16.50 rows=650 width=64) (actual time=0.010..0.013 rows=18 loops=1)
+                      Buffers: shared hit=1
+  ->  Sort  (cost=964.88..964.94 rows=22 width=72) (actual time=22.460..22.711 rows=6082 loops=1)
+        Sort Key: (date_trunc('month'::text, (d.bas_dd)::timestamp with time zone)), t.manager
+        Sort Method: quicksort  Memory: 510kB
+        Buffers: shared hit=199
+        ->  Merge Join  (cost=744.86..964.39 rows=22 width=72) (actual time=10.013..19.503 rows=6082 loops=1)
+              Merge Cond: (d.isu_cd = t.isu_cd)
+              Buffers: shared hit=199
+              ->  Subquery Scan on d  (cost=743.58..960.00 rows=1055 width=43) (actual time=9.939..16.021 rows=6082 loops=1)
+                    Filter: (d.bas_dd >= '2026-01-01'::date)
+                    Rows Removed by Filter: 162
+                    Buffers: shared hit=199
+                    ->  WindowAgg  (cost=743.58..892.36 rows=5411 width=43) (actual time=9.930..15.477 rows=6244 loops=1)
+                          Buffers: shared hit=199
+                          ->  Sort  (cost=743.56..757.08 rows=5411 width=27) (actual time=9.921..10.187 rows=6244 loops=1)
+                                Sort Key: d_1.isu_cd, d_1.bas_dd
+                                Sort Method: quicksort  Memory: 533kB
+                                Buffers: shared hit=199
+                                ->  Nested Loop  (cost=1.08..408.03 rows=5411 width=27) (actual time=0.452..2.973 rows=6244 loops=1)
+                                      Buffers: shared hit=199
+                                      ->  HashAggregate  (cost=0.65..0.94 rows=29 width=32) (actual time=0.404..0.414 rows=29 loops=1)
+                                            Group Key: target.isu_cd
+                                            Batches: 1  Memory Usage: 24kB
+                                            Buffers: shared hit=73
+                                            ->  CTE Scan on target  (cost=0.00..0.58 rows=29 width=32) (actual time=0.126..0.390 rows=29 loops=1)
+                                                  Buffers: shared hit=73
+                                      ->  Index Only Scan using ix_daily_isu_dd on fact_etf_daily d_1  (cost=0.43..12.17 rows=187 width=27) (actual time=0.019..0.060 rows=215 loops=29)
+                                            Index Cond: ((isu_cd = target.isu_cd) AND (bas_dd >= '2025-12-22'::date))
+                                            Heap Fetches: 0
+                                            Buffers: shared hit=126
+              ->  Sort  (cost=1.28..1.36 rows=29 width=64) (actual time=0.068..0.323 rows=5861 loops=1)
+                    Sort Key: t.isu_cd
+                    Sort Method: quicksort  Memory: 26kB
+                    ->  CTE Scan on target t  (cost=0.00..0.58 rows=29 width=64) (actual time=0.001..0.005 rows=29 loops=1)
+Planning:
+  Buffers: shared hit=8
+Planning Time: 1.131 ms
+Execution Time: 24.290 ms

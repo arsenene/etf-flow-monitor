@@ -1,0 +1,34 @@
+SELECT DATE_TRUNC('month', m.bas_dd) AS month, b.manager, SUM(m.net_flow) AS net_flow
+FROM mart_flow_daily m
+JOIN dim_etf e        ON e.isu_cd = m.isu_cd
+LEFT JOIN dim_brand b ON b.brand  = e.brand
+WHERE e.sub_category IN ('머니마켓','CD금리','KOFR')
+  AND m.bas_dd >= DATE '2026-01-01'
+GROUP BY 1, 2
+
+HashAggregate  (cost=7417.15..7508.29 rows=5208 width=72) (actual time=10.741..10.840 rows=121 loops=1)
+  Group Key: date_trunc('month'::text, (m.bas_dd)::timestamp with time zone), b.manager
+  Batches: 1  Memory Usage: 273kB
+  Buffers: shared hit=249
+  ->  Nested Loop  (cost=25.05..7378.09 rows=5208 width=44) (actual time=0.199..7.262 rows=6082 loops=1)
+        Buffers: shared hit=249
+        ->  Hash Left Join  (cost=24.62..115.95 rows=29 width=39) (actual time=0.130..0.528 rows=29 loops=1)
+              Hash Cond: (e.brand = b.brand)
+              Buffers: shared hit=73
+              ->  Seq Scan on dim_etf e  (cost=0.00..91.25 rows=29 width=12) (actual time=0.096..0.461 rows=29 loops=1)
+                    Filter: (sub_category = ANY ('{머니마켓,CD금리,KOFR}'::text[]))
+                    Rows Removed by Filter: 1371
+                    Buffers: shared hit=72
+              ->  Hash  (cost=16.50..16.50 rows=650 width=64) (actual time=0.026..0.027 rows=18 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                    Buffers: shared hit=1
+                    ->  Seq Scan on dim_brand b  (cost=0.00..16.50 rows=650 width=64) (actual time=0.010..0.014 rows=18 loops=1)
+                          Buffers: shared hit=1
+        ->  Index Only Scan using ix_mart_isu_dd on mart_flow_daily m  (cost=0.43..247.67 rows=185 width=15) (actual time=0.032..0.124 rows=210 loops=29)
+              Index Cond: ((isu_cd = e.isu_cd) AND (bas_dd >= '2026-01-01'::date))
+              Heap Fetches: 6082
+              Buffers: shared hit=176
+Planning:
+  Buffers: shared hit=17
+Planning Time: 0.792 ms
+Execution Time: 11.001 ms
