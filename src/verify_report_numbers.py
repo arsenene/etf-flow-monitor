@@ -204,9 +204,11 @@ na9 = query(f"""SELECT b.manager AS m, SUM(d.net_asset) AS v FROM fact_etf_daily
 check("9종목 중 KODEX 순자산 점유율", na9["삼성자산운용"] / na9.sum() * 100, f"순자산 점유율 {na9['삼성자산운용'] / na9.sum() * 100:.0f}%")
 c = sw[sw["query"] == "category"].pivot(index="dt", columns="term", values="value")
 yr = c.groupby(c.index.year).mean()
-for y in [2023, 2024, 2026]:
+for y in [2023, 2024, 2025, 2026]:
     v = yr.loc[y, "파킹통장"] / yr.loc[y, "파킹형 ETF"]
-    check(f"파킹통장÷파킹형ETF {y}", round(v, 1), f"{round(v)}배", ("보고서",) if y != 2026 else ("보고서", "앱"))
+    check(f"파킹통장÷파킹형ETF {y}", round(v, 1), f"{y}년 {round(v)}배" if y >= 2024 else f"{round(v)}배", ("보고서", "앱", "README") if y >= 2024 else ("보고서",))
+v_ = [yr.loc[y, "파킹통장"] / yr.loc[y, "파킹형 ETF"] for y in (2024, 2025, 2026)]
+check("2024년 이후 매년 50배 이상", round(min(v_), 1), "2024년 이후 매년 50배 이상" if min(v_) >= 50 else "(50배 미만인 해 있음)", ("보고서", "앱", "README"))
 
 # ── 데이터 규모 ──
 rows = one("SELECT COUNT(*) FROM fact_etf_daily")
@@ -399,12 +401,10 @@ dd_ = pd.DataFrame({"mkt": mmp.sum(axis=1).diff(), "sh": (mmp["삼성자산운�
 dd_ = dd_[pd.to_datetime(dd_.index) >= "2024-09-01"]
 pat = dd_[(dd_.mkt > 0) & (dd_.sh < 0) & (dd_.ind > 0)]
 check("시장 확대·개인 순매수에도 점유율 하락한 달", f"{len(pat)}/{len(dd_)}",
-      f"시장이 커지고 개인이 KODEX를 순매수했는데도 점유율이 떨어진 달이 {len(dd_)}개월 중 {len(pat)}번", ("보고서",))
-check("시장 확대·개인 순매수에도 점유율 하락한 달(앱)", f"{len(pat)}/{len(dd_)}",
-      f"시장이 커지고 개인이 KODEX를 샀는데도 점유율이 떨어진 달이 {len(dd_)}개월 중 {len(pat)}번", ("앱",))
+      f"시장이 커지고 개인이 순매수했는데도 KODEX 점유율이 떨어진 달은 {len(dd_)}개월 중 {len(pat)}번", ("보고서", "앱", "README"))
 out_m = [str(x)[:7] for x in pat[pat.nf < 0].index]
 results.append(("그중 KODEX 순유출 달", ", ".join(out_m), "2026-11 하나", "-", "O" if out_m == ["2026-11"] else "X"))
-check("6개월 중 KODEX도 순유입이었던 달", len(pat) - len(out_m), f"그중 {len(pat) - len(out_m)}번은 KODEX에도 돈이 들어왔지만 경쟁사가 더 빨리 컸", ("보고서", "README"))
+check("6개월 중 KODEX도 순유입이었던 달", len(pat) - len(out_m), f"그중 {len(pat) - len(out_m)}번은 KODEX에도 돈이 들어왔지만 경쟁사가 더 빨리 컸", ("보고서", "앱", "README"))
 check("6개월 중 순유출 난 달", out_m, f"점유율이 떨어진 {len(pat)}개월 중 실제 순유출까지 난 달은 이번뿐", ("보고서",))
 # 조건을 줄이면 숫자가 달라짐(문장에 조건을 모두 적어야 하는 이유): 개인 순매수+점유율 하락만 / 시장 확대+순유출만
 ref("개인 순매수 + 점유율 하락만", int(((dd_.ind > 0) & (dd_.sh < 0)).sum()))
@@ -460,7 +460,7 @@ check("보고서 작성자 이름", "이승태", "이승태 · 2026.12", ("보�
 STALE = ["KB 1%", "13~27%", "보수에 민감.", "법인 자금 방어에 가장 취약", "1위는 지키지만 격차는 정체",
          "최저 보수 경쟁사로 이동", "보수가 낮은 경쟁 상품으로 옮겨가며 점유율이 정체", "−0.38조", "-0.38조",
          "장외 설정 추정", "장외로 들어오는", "[성명]", "장외 자금에서는", "장외 몫", "장외 법인 자금",
-         "가장 큰 수혜", "최대 수혜", "ETF가 거의 없음", "반복되는 질문", "파킹형 ETF 영상 0건", "나은 쪽으로 확대", "기관·법인 자금 중심", "27개월 중 처음", "경쟁사 점유율 상승 알림", "상세 방문자 중", "개인이 순매수했는데도 점유율이 떨어진 달"]
+         "가장 큰 수혜", "최대 수혜", "점유율을 움직이는 것은 개인 매수가 아니라", "격차는 줄지 않", "이후 줄지 않았", "아직 되찾지 못했다", "개인 매수로 설명되지 않는 돈", "ETF가 거의 없음", "반복되는 질문", "파킹형 ETF 영상 0건", "나은 쪽으로 확대", "기관·법인 자금 중심", "27개월 중 처음", "경쟁사 점유율 상승 알림", "상세 방문자 중", "개인이 순매수했는데도 점유율이 떨어진 달"]
 for d, t in DOCS.items():
     for s in STALE:
         if t is not None and s in t:

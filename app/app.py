@@ -240,11 +240,14 @@ else:
 # ── 1. 요약 ──
 if page == NAV[0]:
     tone = "down" if sam_4w < 0 else "up"
+    mm_m = em["month"].max()
+    mm_r = em[(em["month"] == mm_m) & (em["isu_cd"] == "488770")].iloc[0]  # KODEX 머니마켓액티브
+    mm_f, mm_i = mm_r["net_flow"], mm_r["ind"]
     st.markdown(f"""
     <div class="kpis">
       <div class="kpi"><div class="l">파킹형 ETF 시장 규모</div><div class="v">{total_na:.1f}조</div><span class="d flat">머니마켓·CD금리·KOFR 3종류</span></div>
       <div class="kpi"><div class="l">삼성(KODEX) 점유율</div><div class="v">{sam_now:.1f}%</div><span class="d {tone}">{sam_4w:+.1f}%p · 최근 4주</span></div>
-      <div class="kpi"><div class="l">개인 매수로 설명되지 않는 돈</div><div class="v">{(1 - ind_all / flow_all) * 100:.0f}%</div><span class="d flat">개인 장내 순매수 {ind_all / flow_all * 100:.0f}%</span></div>
+      <div class="kpi"><div class="l">{mm_m.month}월 KODEX 머니마켓 {'순유출' if mm_f < 0 else '순유입'}</div><div class="v">{f"{mm_f / 1e8:,.0f}".replace("-", "−")}억</div><span class="d down">같은 달 개인은 {mm_i / 1e8:+,.0f}억 순매수</span></div>
       <div class="kpi"><div class="l">기준금리</div><div class="v">{meta['base_rate']:.2f}%</div><span class="d flat">CD 91일 {meta['cd91']:.2f}% · KOFR {meta['kofr']:.2f}%</span></div>
     </div>
     """, unsafe_allow_html=True)
@@ -252,12 +255,12 @@ if page == NAV[0]:
     st.markdown('<div class="sec">핵심 발견</div>', unsafe_allow_html=True)
     st.markdown("""
     <div class="grid3">
-      <div class="fcard"><span class="no">1</span><h4>이번 저금리 유지기 1년 동안 KODEX 점유율이 5%p 떨어졌고, 아직 되찾지 못했다</h4>
+      <div class="fcard"><span class="no">1</span><h4>이번 저금리 유지기 1년 동안 KODEX 점유율이 5%p 떨어졌고, 11월 말에도 되찾지 못했다</h4>
         <div class="big">56.5% → 51.5%</div><p>2025.7~2026.7에 KODEX 점유율이 떨어지는 동안 KB는 9.6% → 13.1%로 올랐습니다. 금리가 다시 오르며 10월 54.2%까지 회복했지만 11월 52.2%로 되돌아왔습니다. 이전 고금리 유지기에는 오히려 올랐으므로, 금리가 멈추면 늘 잃는다는 뜻은 아닙니다.</p></div>
-      <div class="fcard"><span class="no">2</span><h4>점유율을 움직이는 것은 개인 매수가 아니라 덩어리로 오가는 큰 자금이다</h4>
-        <div class="big">87%</div><p>들어온 돈 중 개인 장내 순매수는 13%뿐이고, 나머지 87%는 누가 넣었는지 공개 데이터로 확인할 수 없는 돈(주로 기관·법인 설정으로 추정)입니다. KODEX는 개인 순매수의 64%를 가져가지만 나머지 돈에서는 52%입니다. 머니마켓형 시장이 커지고 개인이 KODEX를 샀는데도 점유율이 떨어진 달이 27개월 중 6번 있었습니다.</p></div>
-      <div class="fcard"><span class="no">3</span><h4>개인은 '파킹형 ETF'보다 '파킹통장'으로 찾는다</h4>
-        <div class="big">59배</div><p>네이버에서 '파킹통장'이 '파킹형 ETF'보다 59배 많이 검색되고, 이 격차는 2024년 이후 줄지 않았습니다. 상품명으로 찾는 검색에서는 이미 92%가 KODEX입니다.</p></div>
+<div class="fcard"><span class="no">2</span><h4>11월, 개인은 KODEX 머니마켓을 샀는데 상품에서는 돈이 빠졌다</h4>
+        <div class="big">−2,934억</div><p>11월 머니마켓형 시장은 3,041억 커졌고 개인은 KODEX 머니마켓액티브를 1,456억 순매수했지만, 이 상품에서는 2,934억이 빠졌습니다(11/26 하루 환매 5,201억). 상장 후 시장이 커지고 개인이 순매수했는데도 KODEX 점유율이 떨어진 달은 27개월 중 6번이었고, 그중 5번은 KODEX에도 돈이 들어왔지만 경쟁사가 더 빨리 컸습니다. 상품에서 돈이 빠지기까지 한 달은 11월뿐입니다.</p></div>
+      <div class="fcard"><span class="no">3</span><h4>네이버에서 '파킹통장' 검색은 '파킹형 ETF'보다 59배 많았다</h4>
+        <div class="big">59배</div><p>2024년 이후 매년 50배 이상이었습니다(2024년 54배, 2025년 53배, 2026년 59배). 파킹형 상품명 검색(KODEX·TIGER·RISE 3사, 최근 52주) 중 92%가 KODEX입니다.</p></div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -266,7 +269,7 @@ if page == NAV[0]:
     <div class="grid2">
       <div class="fcard"><h4>① KODEX 점유율 하락 주간 점검: 이번 주 확인할 상품·날짜를 영업팀에 지정</h4>
         <p>KODEX 점유율이 4주간 1%p 이상 떨어지면 알림을 띄우고, 하락이 난 유형의 KODEX 상품과 경쟁사의 큰 설정·환매일을 자동으로 찾습니다. KODEX 상품에서 돈이 빠졌으면 그 환매 건의 경위를, 돈은 들어왔지만 시장보다 덜 늘었으면 경쟁사 신규 자금과 자사 판매 채널을 점검하도록 영업팀에 요청합니다.</p>
-        <div class="case"><b>2026년 11월 실제 사례</b> 머니마켓형 시장은 3,041억 커졌는데 KODEX 머니마켓액티브에서는 2,934억이 빠졌습니다. 같은 달 개인은 이 상품을 1,456억 순매수했습니다. 그래서 개인 광고보다 <b>11/26 환매 5,201억 건의 판매사 확인</b>을 먼저 요청합니다.</div>
+        <div class="case"><b>2026년 11월 실제 사례</b> 발견 2처럼 개인은 사는데 상품에서 돈이 빠졌으므로, 개인 광고보다 <b>11/26 환매 5,201억 건의 판매사 확인</b>을 먼저 요청합니다.</div>
         <span class="tag">목표 · 다음 정체기 하락폭 5%p → 2%p 이내 (알림 중 경위를 확인한 비율도 기록)</span>
         <details><summary>세부 계획</summary><p><b>왜 11월인가</b> 시장이 커지고 개인도 샀는데 KODEX 점유율이 떨어진 달은 27개월 중 6번. 앞의 5번은 KODEX에도 돈이 들어왔지만 경쟁사가 더 빨리 컸고, 상품에서 실제로 돈이 빠지기까지 한 달은 2026년 11월 한 번뿐. 11월 KODEX 점유율 하락 2.0%p 중 머니마켓형 1.2%p. 같은 달 TIGER +4,724억(11/19 하루 설정 5,635억), KB(RISE) +3,561억은 비교할 시장 사건으로만 표시. 같은 고객의 이동인지는 공개 데이터로 알 수 없음<br><b>알림 규칙</b> 파킹형 전체 KODEX 점유율 4주 −1%p 이상(운영하며 조정). 75주 중 21주, 연속된 주를 묶으면 7건이며 그중 2건은 'KB 4주 +0.5%p' 기준이었다면 놓쳤을 건. KB 급상승은 경쟁사 동향 신호로 따로 표시<br><b>분기말 점검</b> 분기말 월말 3일 일평균 −195억(보통 달 +924억)이 반복되어 분기 마지막 주에 재예치 일정 안내<br><b>설득 자료</b> KODEX CD금리 일평균 거래대금 4,563억, 자사 저보수 대안 KODEX CD금리(총보수 0.02%). KOFR 보수 인하는 신중(0.05% → 0.03%이면 보수 수입 유지에 순자산 +67% 필요)</p></details></div>
       <div class="fcard"><h4>② '파킹통장' 검색자 대상 콘텐츠 비교 실험</h4>
@@ -445,7 +448,7 @@ if page == NAV[3]:
         fig.update_layout(barmode="group")
         fig.update_yaxes(range=[0, 78])
         st.plotly_chart(style(fig, 340), width=W)
-        note("개인 외 자금 = 순유입 − 개인 장내 순매수. 개인 매수로 설명되지 않는 돈이라는 뜻이며 주로 기관·법인 설정으로 추정(실제 설정 주체는 공개 데이터로 알 수 없음). 기관(금융투자 제외)·기타법인·외국인이 장내에서 산 몫까지 빼도 비중 84%, KODEX 몫 52%로 결론 동일 (기관 세부 데이터는 순유입 62%를 차지하는 5종목 기준)")
+        note("개인 외 자금 = 순유입 − 개인 장내 순매수. 개인은 설정·환매를 직접 할 수 없어 개인 몫은 계산상 확실하고, 나머지를 누가 가졌는지(기관·법인·LP 등)는 공개 데이터로 알 수 없음. 기관(금융투자 제외)·기타법인·외국인이 장내에서 산 몫까지 빼도 비중 84%, KODEX 몫 52%로 결론 동일 (기관 세부 데이터는 순유입 62%를 차지하는 5종목 기준)")
     with c2, st.container(border=True, key="card8"):
         head("고객 관심: 상품명 검색 점유율", "네이버 데이터랩 · 최근 52주")
         b = search[search["query"] == "brand"].pivot(index="dt", columns="term", values="value").iloc[-52:]
@@ -466,7 +469,7 @@ if page == NAV[3]:
         y26 = cat[cat.index.year == 2026].mean()
         ratio = (cat["파킹통장"].rolling(12).mean() / cat["파킹형 ETF"].rolling(12).mean()).dropna()
         ratio = ratio[ratio.index >= "2024-01-01"]  # 2023년 초는 분모가 0에 가까워 비율이 튀므로 제외
-        insight(f'2026년 평균 기준 파킹통장 검색이 파킹형 ETF의 약 {y26["파킹통장"] / y26["파킹형 ETF"]:.0f}배. "파킹통장" 검색 자체는 2024년 이후 줄었지만 두 검색어의 격차는 줄지 않음 → 개인은 여전히 "파킹통장"이라는 말로 찾음')
+        insight(f'2026년 평균 기준 파킹통장 검색이 파킹형 ETF의 약 {y26["파킹통장"] / y26["파킹형 ETF"]:.0f}배. "파킹통장" 검색 자체는 2024년 이후 줄었지만 두 검색어의 비율은 매년 50배 이상 → 네이버 검색에서는 여전히 "파킹통장"이라는 말이 압도적')
         fig = go.Figure(go.Scatter(x=ratio.index, y=ratio, line=dict(color="#257de0", width=2.6), fill="tozeroy",
                                    fillcolor="rgba(37,125,224,.08)", hovertemplate="%{y:.0f}배"))
         st.plotly_chart(style(fig, 280), width=W)
