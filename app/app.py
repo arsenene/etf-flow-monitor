@@ -64,13 +64,15 @@ html, body, [class*="st-"], .stMarkdown, button, input { font-family: Pretendard
 .hero a.btn { margin-left: auto; background: #fff; color: #163e6e !important; border-radius: 999px; padding: 6px 14px;
               font-size: 13px; font-weight: 700; text-decoration: none; }
 [class*="st-key-card"] { background: #fff !important; border: 1px solid #e6eaf1 !important; border-radius: 16px !important; box-shadow: 0 1px 3px rgba(16,24,40,.05); padding: 18px 20px !important; }
-.phead { background: #fff; border: 1px solid #e6eaf1; border-left: 5px solid #163e6e; border-radius: 16px; padding: 22px 28px 18px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(16,24,40,.05); }
-.phead .eyebrow { font-size: 13px; font-weight: 700; color: #257de0; letter-spacing: .3px; }
-.phead h2 { font-size: 24px; font-weight: 800; color: #14213a; margin: 4px 0 6px; padding: 0; }
-.phead p { font-size: 14.5px; color: #47546a; margin: 0 0 12px; line-height: 1.6; }
+.phead { background: linear-gradient(120deg, #0d2340 0%, #163e6e 60%, #1f5a9e 100%); border-radius: 18px; padding: 22px 28px 18px;
+         margin-bottom: 18px; box-shadow: 0 8px 24px rgba(13,35,64,.18); color: #fff; }
+.phead .eyebrow { font-size: 12.5px; font-weight: 600; color: #9fc3ee; letter-spacing: 1.5px; }
+.phead h2 { font-size: 24px; font-weight: 800; color: #fff; margin: 4px 0 6px; padding: 0; }
+.phead p { font-size: 14.5px; color: #e1ecf9; margin: 0 0 12px; line-height: 1.6; }
 .pkeys { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.pkl { font-size: 12px; font-weight: 800; color: #fff; background: #163e6e; border-radius: 6px; padding: 3px 8px; }
-.pk { font-size: 13px; font-weight: 700; color: #1f5a9e; background: #eaf2fc; border-radius: 999px; padding: 4px 12px; }
+.pkl { font-size: 12px; font-weight: 800; color: #163e6e; background: #fff; border-radius: 6px; padding: 3px 8px; }
+.pk { font-size: 13px; font-weight: 600; color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18);
+      border-radius: 999px; padding: 4px 12px; }
 .hero, .phead { box-sizing: border-box; min-height: 196px; display: flex; flex-direction: column; justify-content: center; }
 [data-testid="stHeaderActionElements"] { display: none !important; }
 .ctitle { font-size: 17px; font-weight: 800; color: #14213a; margin: 2px 0 2px; }
