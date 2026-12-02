@@ -256,6 +256,52 @@ for t_, lab in (("나스닥100", "42%"), ("S&P500", "28%"), ("테크·반도체�
     v = ts_[t_] / tt_[t_] * 100
     results.append((f"테마 {t_} 최근12개월 삼성 몫", round(v, 1), lab, "앱", "O" if f"{v:.0f}%" == lab else "X"))
 
+# ── 부록: 다른 유형 포인트 E~G ──
+def na_by(dd, where):
+    return query(f"""SELECT e.isu_nm, e.category, COALESCE(b.manager, '기타') AS mgr, e.first_seen, d.net_asset::float8 AS na
+                     FROM fact_etf_daily d JOIN dim_etf e USING (isu_cd) LEFT JOIN dim_brand b ON b.brand = e.brand
+                     WHERE d.bas_dd = '{dd}' AND {where}""")
+
+
+def sam_share(df):
+    return df.loc[df.mgr == "삼성자산운용", "na"].sum() / df["na"].sum() * 100
+
+
+cc_now, cc_old = na_by(END, "e.category = '커버드콜'"), na_by("2024-12-30", "e.category = '커버드콜'")
+check("커버드콜 삼성 점유율 2024말→현재", (round(sam_share(cc_old), 1), round(sam_share(cc_now), 1)), f"{sam_share(cc_old):.0f}% → {sam_share(cc_now):.0f}%(2024말 → 현재)", ("앱",))
+cc_now["base"] = cc_now["isu_nm"].str.contains("미국|나스닥|S&P|글로벌|빅테크|테슬라|엔비디아|국채|일본|중국|인도|AI|반도체TOP").map({True: "해외", False: "국내"})
+dom, ovs_ = cc_now[cc_now.base == "국내"], cc_now[cc_now.base == "해외"]
+mshare = lambda df, m: df.loc[df.mgr == m, "na"].sum() / df["na"].sum() * 100
+check("커버드콜 국내 기초", (dom.na.sum() / 1e12, mshare(dom, "삼성자산운용"), mshare(dom, "미래에셋자산운용")),
+      f"국내 기초 커버드콜({dom.na.sum() / 1e12:.1f}조)은 삼성 {mshare(dom, '삼성자산운용'):.0f}%·미래에셋 {mshare(dom, '미래에셋자산운용'):.0f}%", ("앱",))
+check("커버드콜 해외 기초", (ovs_.na.sum() / 1e12, mshare(ovs_, "삼성자산운용"), mshare(ovs_, "미래에셋자산운용")),
+      f"해외 기초({ovs_.na.sum() / 1e12:.1f}조)는 삼성 {mshare(ovs_, '삼성자산운용'):.0f}%·미래에셋 {mshare(ovs_, '미래에셋자산운용'):.0f}%", ("앱",))
+k2 = cc_now.set_index("isu_nm")
+lag_cc = round((pd.Timestamp(k2.loc["KODEX 200타겟위클리커버드콜", "first_seen"]) - pd.Timestamp(k2.loc["RISE 200위클리커버드콜", "first_seen"])).days / 30.4)
+check("KODEX 200타겟위클리 vs RISE", (lag_cc, k2.loc["KODEX 200타겟위클리커버드콜", "na"] / 1e12, k2.loc["RISE 200위클리커버드콜", "na"] / 1e12),
+      f"RISE보다 {lag_cc}개월 늦게 상장했지만 {k2.loc['KODEX 200타겟위클리커버드콜', 'na'] / 1e12:.1f}조 대 {k2.loc['RISE 200위클리커버드콜', 'na'] / 1e12:.1f}조", ("앱",))
+mx_now, mx_old = na_by(END, "e.category = '혼합·자산배분'"), na_by("2024-12-30", "e.category = '혼합·자산배분'")
+check("혼합·자산배분 성장", (mx_old.na.sum() / 1e12, mx_now.na.sum() / 1e12),
+      f"{mx_old.na.sum() / 1e12:.1f}조 → {mx_now.na.sum() / 1e12:.1f}조({mx_now.na.sum() / mx_old.na.sum():.1f}배)", ("앱",))
+mh = one("""SELECT SUM(f.net_flow) / 1e12 FROM v_etf_flow_daily f JOIN dim_etf e USING (isu_cd)
+            WHERE e.category = '혼합·자산배분' AND f.bas_dd BETWEEN '2026-01-01' AND '2026-06-30'""")
+check("혼합·자산배분 2026 상반기 유입", round(mh, 2), f"1~2분기에만 {mh:.1f}조", ("앱",))
+m2 = mx_now.set_index("isu_nm")
+r_, k_ = m2.loc["RISE 삼성전자SK하이닉스채권혼합50"], m2.loc["KODEX 삼성전자SK하이닉스채권혼합50"]
+check("채권혼합50 RISE vs KODEX", (str(r_.first_seen), str(k_.first_seen), r_.na / 1e12, k_.na / 1e12),
+      f"RISE가 {r_.first_seen.month}월 {r_.first_seen.day}일, KODEX가 {k_.first_seen.month}월 {k_.first_seen.day}일 상장 → {r_.na / 1e12:.1f}조 대 {k_.na / 1e12:.1f}조", ("앱",))
+results.append(("채권혼합50 상장 간격(주)", round((pd.Timestamp(k_.first_seen) - pd.Timestamp(r_.first_seen)).days / 7, 1), "6주", "앱",
+                "O" if round((pd.Timestamp(k_.first_seen) - pd.Timestamp(r_.first_seen)).days / 7) == 6 else "X"))
+results.append(("채권혼합50 규모 배수", round(r_.na / k_.na, 2), "2.6배", "앱", "O" if f"{r_.na / k_.na:.1f}" == "2.6" else "X"))
+cm_now, cm_old = na_by(END, "e.category = '원자재'"), na_by("2024-12-30", "e.category = '원자재'")
+check("원자재 성장·삼성 점유율", (cm_now.na.sum() / cm_old.na.sum(), sam_share(cm_old), sam_share(cm_now)),
+      f"2년 새 {cm_now.na.sum() / cm_old.na.sum():.1f}배, 삼성 점유율 {sam_share(cm_old):.0f}% → {sam_share(cm_now):.0f}%", ("앱",))
+g2 = cm_now.set_index("isu_nm")
+check("금현물 ACE·TIGER, KODEX 골드선물", (g2.loc["ACE KRX금현물", "na"], g2.loc["TIGER KRX금현물", "na"], g2.loc["KODEX 골드선물(H)", "na"]),
+      f"ACE {g2.loc['ACE KRX금현물', 'na'] / 1e12:.1f}조·TIGER {g2.loc['TIGER KRX금현물', 'na'] / 1e12:.1f}조", ("앱",))
+kgold = query("SELECT COUNT(*) AS n FROM dim_etf e JOIN dim_brand b ON b.brand = e.brand WHERE b.manager = '삼성자산운용' AND e.isu_nm ~ '금현물'")["n"].iloc[0]
+results.append(("KODEX 금현물 상품 수", int(kgold), "0 (없음)", "-", "O" if kgold == 0 else "X"))
+
 # ── 옛 결론 문구가 남아 있는지 ──
 STALE = ["KB 1%", "13~27%", "보수에 민감.", "법인 자금 방어에 가장 취약", "1위는 지키지만 격차는 정체",
          "최저 보수 경쟁사로 이동", "보수가 낮은 경쟁 상품으로 옮겨가며 점유율이 정체", "−0.38조", "-0.38조",
