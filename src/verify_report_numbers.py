@@ -167,7 +167,7 @@ liq = query(f"""SELECT e.isu_nm, AVG(d.trd_val) / 1e8 AS v FROM fact_etf_daily d
                WHERE d.bas_dd >= '2025-12-01' AND d.isu_cd IN ('459580','477080','479520') GROUP BY 1""").set_index("isu_nm")["v"].astype(float)
 check("KODEX CD 일평균 거래대금", liq["KODEX CD금리액티브(합성)"], f"{liq['KODEX CD금리액티브(합성)']:,.0f}억")
 lo, hi = sorted([liq["RISE CD금리액티브(합성)"], liq["RISE KOFR금리액티브(합성)"]])
-check("RISE CD·KOFR 거래대금", f"{lo:.1f}~{hi:.1f}", f"{round(lo)}~{round(hi)}억")
+ref("RISE CD·KOFR 거래대금(억)", f"{lo:.1f}~{hi:.1f}")  # 4쪽 지면 문제로 본문에서 뺌
 nav = one(f"SELECT net_asset FROM fact_etf_daily WHERE isu_cd = '423160' AND bas_dd = '{END}'")
 need = nav * (0.05 / 0.03) - nav
 check("KOFR 보수 인하 손익분기", f"+{need / 1e12:.2f}조 ({(0.05 / 0.03 - 1) * 100:.0f}%)", f"+{(0.05 / 0.03 - 1) * 100:.0f}%·{need / 1e12:.1f}조")
@@ -379,9 +379,11 @@ mf = fd.groupby("isu_cd")["nf"].sum() / 1e8
 ind_n = one("""SELECT SUM(net_val) FROM fact_etf_investor WHERE isu_cd = '488770' AND investor = '개인'
                AND bas_dd BETWEEN '2026-11-01' AND '2026-11-30'""") / 1e8
 day = fd.set_index(["isu_cd", "dd"])["nf"] / 1e8
-check("KODEX 머니마켓 11월 순유출", round(mf["488770"]), f"순유출 {abs(mf['488770']):,.0f}억", ("보고서", "앱"))
+check("KODEX 머니마켓 11월 순유출", round(mf["488770"]), f"순유출 {abs(mf['488770']):,.0f}억", ("보고서",))
+check("KODEX 머니마켓 11월 순유출(1쪽·앱 요약)", round(mf["488770"]), f"{abs(mf['488770']):,.0f}억이 빠졌", ("보고서", "앱", "README"))
 check("KODEX 머니마켓 11월 개인 순매수", round(ind_n), f"{ind_n:,.0f}억 순매수", ("보고서", "앱"))
-check("KODEX 머니마켓 11/26 환매", round(day[("488770", "2026-11-26")]), f"하루 환매 {abs(day[('488770', '2026-11-26')]):,.0f}억", ("보고서", "앱"))
+check("KODEX 머니마켓 11/26 환매", round(day[("488770", "2026-11-26")]), f"하루 환매 {abs(day[('488770', '2026-11-26')]):,.0f}억", ("보고서", "README"))
+check("KODEX 머니마켓 11/26 환매(1쪽·앱 요약)", round(day[("488770", "2026-11-26")]), f"11/26 환매 {abs(day[('488770', '2026-11-26')]):,.0f}억", ("보고서", "앱"))
 check("TIGER 머니마켓 11월 순유입", round(mf["0043B0"]), f"+{mf['0043B0']:,.0f}억", ("보고서", "앱"))
 check("TIGER 머니마켓 11/19 설정", round(day[("0043B0", "2026-11-19")]), f"하루 설정 {day[('0043B0', '2026-11-19')]:,.0f}억", ("보고서", "앱"))
 check("RISE 머니마켓 11월 순유입", round(mf["455890"]), f"+{mf['455890']:,.0f}억", ("보고서", "앱"))
@@ -396,18 +398,34 @@ mf_m = query("""SELECT month, SUM(net_flow)::float8 AS nf FROM v_monthly
 dd_ = pd.DataFrame({"mkt": mmp.sum(axis=1).diff(), "sh": (mmp["삼성자산운용"] / mmp.sum(axis=1)).diff(), "ind": mi, "nf": mf_m}).dropna()
 dd_ = dd_[pd.to_datetime(dd_.index) >= "2024-09-01"]
 pat = dd_[(dd_.mkt > 0) & (dd_.sh < 0) & (dd_.ind > 0)]
-check("개인 순매수에도 점유율 하락한 달", f"{len(pat)}/{len(dd_)}", f"{len(dd_)}개월 중 {len(pat)}번", ("보고서", "앱"))
+check("시장 확대·개인 순매수에도 점유율 하락한 달", f"{len(pat)}/{len(dd_)}",
+      f"시장이 커지고 개인이 KODEX를 순매수했는데도 점유율이 떨어진 달이 {len(dd_)}개월 중 {len(pat)}번", ("보고서",))
+check("시장 확대·개인 순매수에도 점유율 하락한 달(앱)", f"{len(pat)}/{len(dd_)}",
+      f"시장이 커지고 개인이 KODEX를 샀는데도 점유율이 떨어진 달이 {len(dd_)}개월 중 {len(pat)}번", ("앱",))
 out_m = [str(x)[:7] for x in pat[pat.nf < 0].index]
 results.append(("그중 KODEX 순유출 달", ", ".join(out_m), "2026-11 하나", "-", "O" if out_m == ["2026-11"] else "X"))
+check("6개월 중 순유출 난 달", out_m, f"점유율이 떨어진 {len(pat)}개월 중 실제 순유출까지 난 달은 이번뿐", ("보고서",))
+# 조건을 줄이면 숫자가 달라짐(문장에 조건을 모두 적어야 하는 이유): 개인 순매수+점유율 하락만 / 시장 확대+순유출만
+ref("개인 순매수 + 점유율 하락만", int(((dd_.ind > 0) & (dd_.sh < 0)).sum()))
+ref("시장 확대 + KODEX 순유출만", ", ".join(str(x)[:7] for x in dd_[(dd_.mkt > 0) & (dd_.nf < 0)].index))
+mk_g = (mmp.sum(axis=1).loc[pd.Timestamp(MN).replace(day=1).date()] - mmp.sum(axis=1).loc[pd.Timestamp(MO).replace(day=1).date()]) / 1e8
+check("11월 머니마켓 시장 증가", round(mk_g), f"머니마켓형 시장은 {mk_g:,.0f}억 커졌", ("보고서", "앱"))
 # KB 4주 점유율 경보 횟수 (앱 주간 데이터 기준)
 wk = pd.read_csv(ROOT / "app" / "data" / "weekly.csv")
 wsh = wk.groupby(["week", "mgr"])["net_asset"].sum().unstack()
 kb4 = (wsh["KB자산운용"] / wsh.sum(axis=1) * 100).diff(4).dropna()
 on = kb4 > 0.5
-n_ep = int((on & ~on.shift(1, fill_value=False)).sum())
-check("KB 경보 초과 주", f"{on.sum()}/{len(kb4)}", f"{len(kb4)}주 중 {on.sum()}주", ("보고서", "앱"))
-check("KB 경보 묶은 건수", n_ep, f"묶으면 {n_ep}건", ("보고서", "앱"))
-check("11/30 KB 4주 변화", round(kb4.iloc[-1], 2), f"4주간 +{kb4.iloc[-1]:.1f}%p", ("보고서",))
+ref("KB 4주 +0.5%p 초과 주 (옛 경보 기준)", f"{on.sum()}/{len(kb4)}")
+# 점검 알림: KODEX 4주 −1%p 이상 하락 (앱 ②는 같은 계산을 매번 실행)
+k4 = (wsh["삼성자산운용"] / wsh.sum(axis=1) * 100).diff(4).dropna()
+kon = k4 <= -1.0
+kep = kon & ~kon.shift(1, fill_value=False)
+eid = kep.cumsum()[kon]
+miss = sum(not (on[g.index]).any() for _, g in eid.groupby(eid))
+check("KODEX 알림 해당 주", f"{kon.sum()}/{len(k4)}", f"75주 중 {kon.sum()}주, 묶으면 {int(kep.sum())}건(그중 {miss}건은 'KB 4주 +0.5%p' 기준이면 놓침)", ("보고서",))
+check("KODEX 알림 해당 주(앱 요약)", f"{kon.sum()}/{len(k4)}", f"75주 중 {kon.sum()}주, 연속된 주를 묶으면 {int(kep.sum())}건이며 그중 {miss}건은", ("앱",))
+check("11/30 KODEX 4주 변화", round(k4.iloc[-1], 2), f"KODEX 점유율 4주간 {k4.iloc[-1]:.1f}%p로 알림".replace("-", "−"), ("보고서",))
+check("11/30 KB 4주 변화", round(kb4.iloc[-1], 2), f"KB 4주간 +{kb4.iloc[-1]:.1f}%p", ("보고서",))
 # 주식 급락 다음 달 유입 사례 (상관은 약함)
 pf = query(f"SELECT month::text AS m, SUM(net_flow)::float8 / 1e12 AS f FROM v_monthly WHERE sub_category IN {P} GROUP BY 1").set_index("m")["f"]
 check("주식 급락 다음 달 유입 사례", (round(pf["2026-08-01"], 2), round(pf["2026-11-01"], 2)),
@@ -419,7 +437,7 @@ try:
     from analysis_06_age_search import load_all, summary
     ag = summary(load_all())
     for lab in ag.index:
-        check(f"{lab} 파킹통장÷파킹형ETF", round(ag.loc[lab, "파킹통장÷파킹형ETF"], 1), f"{lab} {ag.loc[lab, '파킹통장÷파킹형ETF']:.0f}배", ("보고서", "앱"))
+        check(f"{lab} 파킹통장÷파킹형ETF", round(ag.loc[lab, "파킹통장÷파킹형ETF"], 1), f"{lab} {ag.loc[lab, '파킹통장÷파킹형ETF']:.0f}배", ("보고서", "앱") if lab in ("20대", "50대 이상") else ("보고서",))
     check("CMA÷파킹통장 범위", (round(ag["CMA÷파킹통장"].min(), 2), round(ag["CMA÷파킹통장"].max(), 2)),
           f"파킹통장의 {ag['CMA÷파킹통장'].min():.2f}~{ag['CMA÷파킹통장'].max():.2f}배", ("보고서",))
 except (IndexError, FileNotFoundError):
@@ -438,7 +456,8 @@ check("보고서 작성자 이름", "이승태", "이승태 · 2026.12", ("보�
 # ── 옛 결론 문구가 남아 있는지 ──
 STALE = ["KB 1%", "13~27%", "보수에 민감.", "법인 자금 방어에 가장 취약", "1위는 지키지만 격차는 정체",
          "최저 보수 경쟁사로 이동", "보수가 낮은 경쟁 상품으로 옮겨가며 점유율이 정체", "−0.38조", "-0.38조",
-         "장외 설정 추정", "장외로 들어오는", "[성명]", "장외 자금에서는", "장외 몫", "장외 법인 자금"]
+         "장외 설정 추정", "장외로 들어오는", "[성명]", "장외 자금에서는", "장외 몫", "장외 법인 자금",
+         "가장 큰 수혜", "최대 수혜", "27개월 중 처음", "경쟁사 점유율 상승 알림", "상세 방문자 중", "개인이 순매수했는데도 점유율이 떨어진 달"]
 for d, t in DOCS.items():
     for s in STALE:
         if t is not None and s in t:

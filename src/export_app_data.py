@@ -45,6 +45,20 @@ save("weekly", f"""
            SUM(d.net_asset) FILTER (WHERE d.bas_dd = last.dd) AS net_asset
     FROM d JOIN last USING (wk) GROUP BY 1, 2, 3 ORDER BY 1""")
 
+# 2-1) 주간 점검용: 종목별 주간 순유입·개인 장내 순매수, 그리고 하루 300억 이상 큰 설정·환매일 목록 (원본 일별 행은 내보내지 않음)
+save("etf_weekly", f"""
+    WITH f AS (SELECT DATE_TRUNC('week', f.bas_dd)::date AS week, f.isu_cd, SUM(f.net_flow) AS net_flow
+               FROM v_etf_flow_daily f JOIN dim_etf e USING (isu_cd)
+               WHERE e.sub_category IN {P} AND f.bas_dd >= '2025-06-01' GROUP BY 1, 2),
+         i AS (SELECT DATE_TRUNC('week', i.bas_dd)::date AS week, i.isu_cd, SUM(i.net_val) AS ind
+               FROM fact_etf_investor i JOIN dim_etf e USING (isu_cd)
+               WHERE e.sub_category IN {P} AND i.bas_dd >= '2025-06-01' AND i.investor = '개인' GROUP BY 1, 2)
+    SELECT f.week, f.isu_cd, f.net_flow, i.ind FROM f LEFT JOIN i USING (week, isu_cd) ORDER BY 1, 2""")
+save("etf_bigdays", f"""
+    SELECT f.bas_dd, f.isu_cd, f.net_flow
+    FROM v_etf_flow_daily f JOIN dim_etf e USING (isu_cd)
+    WHERE e.sub_category IN {P} AND f.bas_dd >= '2025-06-01' AND ABS(f.net_flow) >= 3e10 ORDER BY 1, 2""")
+
 # 3) 금리 월평균 + 코스피200(KODEX 200) 월말 종가
 save("rates", """
     SELECT month, series, value FROM v_rate_monthly
