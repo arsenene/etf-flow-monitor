@@ -98,6 +98,10 @@ html, body, [class*="st-"], .stMarkdown, button, input { font-family: Pretendard
 .fcard .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #1f5a9e; background: #eaf2fc;
               border-radius: 6px; padding: 2px 8px; margin-top: 10px; }
 .sec { font-size: 19px; font-weight: 800; color: #14213a; margin: 22px 0 10px; }
+.sec .secsub { font-size: 13px; font-weight: 500; color: #7a8599; margin-left: 10px; }
+.fcard details { margin-top: 10px; border-top: 1px dashed #e0e5ee; padding-top: 8px; }
+.fcard summary { cursor: pointer; font-size: 13px; font-weight: 700; color: #257de0; }
+.fcard details p { margin-top: 8px; font-size: 13px; }
 .foot { text-align: center; color: #8a94a6; font-size: 12.5px; margin-top: 28px; }
 .foot a { color: #1f5a9e; }
 @media (max-width: 900px) { .kpis, .grid3, .grid2 { grid-template-columns: 1fr; } }
@@ -188,19 +192,19 @@ page = st.session_state.nav or NAV[0]
 # ── 메뉴별 머리말: 이 화면이 답하는 질문 · 무엇을 보는지 · 핵심 ──
 PAGE_HEAD = {
     NAV[1]: ("KODEX 점유율, 지금 누가 가져가고 있나?",
-             "운용사별 순자산 점유율 추이와 최근 4주 변화를 매주 확인하는 화면입니다. 보고서 제안 ③ '금리 정체 조기 경보'를 구현했고, KB 점유율이 4주간 +0.5%p 넘게 오르면 경보를 띄웁니다. 데이터 기준일 2026-11-30.",
+             "운용사별 점유율이 어떻게 변하는지 매주 확인하는 화면입니다. KB 점유율이 4주 동안 0.5%p 넘게 오르면 경보를 띄웁니다(요약의 제안 ③·④). 데이터 기준일 2026-11-30.",
              [f"KODEX {sam_now:.1f}% · 4주 {sam_4w:+.1f}%p", f"KB 4주 {kb_4w:+.1f}%p", "유형별(머니마켓·CD금리·KOFR) 필터"]),
     NAV[2]: ("파킹형 자금은 언제 들어오고, 언제 빠지나?",
-             "월간 순유입을 기준금리·CD금리·주식시장과 겹쳐 보고, 금리 국면별로 운용사 점유율이 어떻게 바뀌었는지 비교합니다.",
-             ["정체기 삼성 점유율 −5.0%p", "재인상기 10월 54.2% → 11월 52.2%", "주식 급락 다음 달 유입"]),
+             "금리와 주식시장이 움직일 때 파킹형 ETF로 돈이 들어오고 빠지는 흐름을 보고, 금리가 오를 때·멈출 때 운용사 점유율이 어떻게 바뀌었는지 비교합니다.",
+             ["금리 정체기 KODEX 점유율 −5.0%p", "재인상기 10월 54.2% → 11월 52.2%", "주식이 급락한 다음 달 돈이 들어옴"]),
     NAV[3]: ("누구의 돈이고, 고객은 무엇을 찾나?",
-             "개인 장내 순매수와 개인 외 자금(기관·법인)을 나눠 운용사별 몫을 보고, 네이버 검색으로 고객 관심을 확인합니다. 종목별 상세도 이 화면에서 봅니다.",
-             ["KODEX 몫: 개인 64% vs 개인 외 52%", "상품명 검색 92% KODEX", '"파킹통장" 검색 59배']),
+             "개인 돈과 기관·법인 돈을 나눠 운용사별로 얼마씩 가져갔는지 보고, 네이버 검색량으로 개인이 무엇을 찾는지 확인합니다. 종목별 상세도 여기 있습니다.",
+             ["KODEX 몫: 개인 64% vs 기관·법인 52%", "상품명 검색 92% KODEX", '"파킹통장" 검색 59배']),
     NAV[4]: ("이 숫자들은 어떻게 만들었나?",
-             "데이터 출처와 규모, 순유입 계산 방법, SQL 최적화 과정, 분석의 한계를 정리했습니다.",
-             [f"ETF 일별 {meta['daily_rows'] / 1e4:.0f}만 행", "순유입 = 상장좌수 변화 × NAV", "쿼리 6,076ms → 6.6ms"]),
+             "어떤 데이터를 썼는지, 들어오고 나간 돈을 어떻게 계산했는지, 처리 속도를 어떻게 줄였는지, 분석의 한계는 무엇인지 정리했습니다.",
+             [f"ETF 일별 {meta['daily_rows'] / 1e4:.0f}만 행", "들어온 돈 = 늘어난 좌수 × 1좌 가격", "쿼리 6,076ms → 6.6ms"]),
     NAV[5]: ("파킹형 밖의 시장, 삼성은 어디서 약한가?",
-             "전체 ETF를 유형별로 비교하고, 돈이 가장 많이 들어오지만 삼성이 약한 해외주식을 테마·투자자별로 나눠 가설과 마케팅 포인트를 세웠습니다. 커버드콜에서 같은 패턴을 확인했습니다.",
+             "전체 ETF 시장을 유형별로 비교하고, 돈이 가장 많이 들어오지만 삼성이 약한 해외주식을 따로 살펴봤습니다. 커버드콜에서도 같은 패턴이 보입니다.",
              ["재인상기 순유입 35.1조 중 파킹형 20%", "순유입 1위 해외주식, 삼성 점유율 25%", "해외주식은 개인 62%"]),
 }
 
@@ -217,7 +221,7 @@ else:
 <div class="hero">
   <div class="eyebrow">PARKING ETF FLOW MONITOR</div>
   <h1>파킹형 ETF 자금 흐름 모니터</h1>
-  <p>금리 재인상기, 파킹형 ETF로 돌아오는 자금을 누가 가져가고 있는가 · 머니마켓 · CD금리 · KOFR형 ETF</p>
+  <p>잠깐 쉬는 돈을 넣어 두는 '증권판 파킹통장', 파킹형 ETF 시장에서 KODEX 점유율이 왜 줄었고 어떻게 되찾을지 분석했습니다</p>
   <div class="chips">
     <span class="chip">기준일 {meta['asof']}</span>
     <span class="chip">KRX · 한국은행 ECOS · 네이버 데이터랩</span>
@@ -232,9 +236,9 @@ if page == NAV[0]:
     tone = "down" if sam_4w < 0 else "up"
     st.markdown(f"""
     <div class="kpis">
-      <div class="kpi"><div class="l">파킹형 ETF 순자산</div><div class="v">{total_na:.1f}조</div><span class="d flat">머니마켓·CD금리·KOFR</span></div>
+      <div class="kpi"><div class="l">파킹형 ETF 시장 규모</div><div class="v">{total_na:.1f}조</div><span class="d flat">머니마켓·CD금리·KOFR 3종류</span></div>
       <div class="kpi"><div class="l">삼성(KODEX) 점유율</div><div class="v">{sam_now:.1f}%</div><span class="d {tone}">{sam_4w:+.1f}%p · 최근 4주</span></div>
-      <div class="kpi"><div class="l">개인 외(기관·법인) 자금 비중</div><div class="v">{(1 - ind_all / flow_all) * 100:.0f}%</div><span class="d flat">개인 장내 순매수 {ind_all / flow_all * 100:.1f}%</span></div>
+      <div class="kpi"><div class="l">들어온 돈 중 기관·법인 돈</div><div class="v">{(1 - ind_all / flow_all) * 100:.0f}%</div><span class="d flat">개인 돈은 {ind_all / flow_all * 100:.0f}%</span></div>
       <div class="kpi"><div class="l">기준금리</div><div class="v">{meta['base_rate']:.2f}%</div><span class="d flat">CD 91일 {meta['cd91']:.2f}% · KOFR {meta['kofr']:.2f}%</span></div>
     </div>
     """, unsafe_allow_html=True)
@@ -242,22 +246,34 @@ if page == NAV[0]:
     st.markdown('<div class="sec">핵심 발견</div>', unsafe_allow_html=True)
     st.markdown("""
     <div class="grid3">
-      <div class="fcard"><span class="no">1</span><h4>금리가 멈추면 점유율을 잃고, 재인상기에도 되찾지 못했다</h4>
-        <div class="big">−5.0%p</div><p>금리 정체기(2025.07~2026.07) 순자산 점유율 56.5% → 51.5%, 같은 기간 KB 9.6% → 13.1%. 재인상기에 10월 54.2%까지 올랐다가 11월 52.2%로 되돌아옴 → 다음 정체기 전에 대비할 때</p></div>
-      <div class="fcard"><span class="no">2</span><h4>고객은 두 세그먼트: 법인은 자금, 개인은 관심</h4>
-        <div class="big">87% · 64% vs 52%</div><p>자금의 87%는 개인이 아닌 기관·법인(주로 장외 설정). KODEX는 개인 장내 순매수의 64%를 가져가지만 기관·법인 자금에서는 52%</p></div>
-      <div class="fcard"><span class="no">3</span><h4>개인은 KODEX를 알지만 상품군은 모른다</h4>
-        <div class="big">92% · 59배</div><p>파킹형 상품명 검색의 92%가 KODEX(개인 매수 몫 95%와 일치). 반면 "파킹통장" 검색은 "파킹형 ETF"의 59배로 격차가 정체 → 상품군을 키우면 최대 수혜자는 KODEX</p></div>
+      <div class="fcard"><span class="no">1</span><h4>금리가 멈춘 1년 동안 KODEX 점유율이 5%p 떨어졌고, 아직 되찾지 못했다</h4>
+        <div class="big">56.5% → 51.5%</div><p>금리가 오르지도 내리지도 않던 2025.7~2026.7에 고객이 KB(9.6% → 13.1%) 등 경쟁사로 옮겨 갔습니다. 금리가 다시 오르며 10월 54.2%까지 회복했지만 11월 52.2%로 되돌아왔습니다.</p></div>
+      <div class="fcard"><span class="no">2</span><h4>돈은 대부분 기관·법인이 넣는데, KODEX는 그쪽에서 약하다</h4>
+        <div class="big">87%</div><p>들어온 돈의 87%가 기관·법인 돈입니다. KODEX는 개인 사이에서는 압도적 1등(64%)이지만, 큰돈을 넣는 기관·법인 사이에서는 절반 수준(52%)입니다.</p></div>
+      <div class="fcard"><span class="no">3</span><h4>사람들은 '파킹통장'은 알아도 '파킹형 ETF'는 모른다</h4>
+        <div class="big">59배</div><p>네이버에서 '파킹통장'은 '파킹형 ETF'보다 59배 많이 검색됩니다. 파킹형 ETF 상품을 찾는 사람의 92%는 KODEX를 찾으므로, 이 상품을 아는 사람이 늘수록 KODEX가 가장 큰 이득을 봅니다.</p></div>
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown('<div class="sec">마케팅 제안</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sec">마케팅 제안 <span class="secsub">카드의 「세부 계획」을 누르면 근거 숫자와 실행 방법이 펼쳐집니다</span></div>', unsafe_allow_html=True)
     st.markdown("""
     <div class="grid2">
-      <div class="fcard"><h4>① 고객 획득: "파킹통장"을 찾는 개인을 파킹형 ETF로</h4><p><b>대상</b> "파킹통장"을 검색하는 증권 계좌 보유 개인 · <b>메시지</b> "짧게 맡겨도 CD금리 수준을 쌓는 상장 상품" (예금과 같은 선에서 비교하지 않고 예금자보호 미적용·원금 손실 가능·매도 대금 2영업일 후 입금을 함께 표시, 준법감시 사전 심의) · <b>채널</b> 검색광고, 증권사 앱 파킹형 테마 화면·연금 계좌 상품 목록 · <b>시점</b> CD−예금 스프레드 확대 후, 주식 급락 직후</p><span class="tag">KPI · "파킹형 ETF" 대비 "파킹통장" 검색 59배 → 50배</span></div>
-      <div class="fcard"><h4>② 이탈 직후 재예치 캠페인</h4><p>분기말 월말 3일 일평균 −195억(일반 월 +924억). 2025.12·2026.06 각 −1.3조 유출 뒤 다음 달 10거래일 회수율 35%·15%. 분기 마지막 주 판매사·법인 채널로 재예치 일정 안내, 첫 주 재안내</p><span class="tag">KPI · 분기말 유출 대비 회수율 15~35% → 50%</span></div>
-      <div class="fcard"><h4>③ 법인 영업 지원 (데이터 제공)</h4><p>금리 정체 조기 경보(KB 4주 +0.5%p 등) 시 유형별 이탈 리포트를 영업 부서에 제공, 유동성 자료(KODEX CD금리 일평균 거래대금 4,563억), 자사 저보수 대안(KODEX CD금리 0.02%). KOFR 보수 인하는 손익분기(순자산 +67% 필요) 때문에 신중</p><span class="tag">KPI · 다음 정체기 점유율 하락 −5.0%p → −2%p 이내</span></div>
-      <div class="fcard"><h4>④ 주간 점유율 점검</h4><p>유형별 점유율과 최근 4주 변화를 보고, KB 점유율이 4주간 +0.5%p 넘게 오르면 경보. 데이터는 2026-11-30 기준이며 <code>python src/update_weekly.py</code> 한 줄로 수집부터 검증까지 갱신. 위 메뉴 「② 점유율 모니터링」에 구현</p><span class="tag">이 앱</span></div>
+      <div class="fcard"><h4>① '파킹통장'을 찾는 사람에게 파킹형 ETF 알리기</h4>
+        <p>은행 파킹통장을 검색하는 증권 계좌 보유자에게 "짧게 맡겨도 CD금리 수준의 이자가 쌓이는 상품"으로 알립니다. 예금보다 CD금리가 높아질 때, 주식이 급락한 직후에 집중합니다.</p>
+        <span class="tag">목표 · 검색 격차 59배 → 50배</span>
+        <details><summary>세부 계획</summary><p><b>대상</b> "파킹통장"을 검색하는 증권 계좌 보유 개인<br><b>메시지</b> "짧게 맡겨도 CD금리 수준을 쌓는 상장 상품". 예금과 같은 선에서 비교하지 않고 예금자보호 미적용·원금 손실 가능·매도 대금 2영업일 후 입금을 함께 표시, 준법감시 사전 심의<br><b>채널</b> 검색광고, 증권사 앱 파킹형 테마 화면, 연금 계좌 상품 목록<br><b>시점</b> CD금리와 예금 금리 차이가 벌어진 뒤, 주식 급락 직후<br><b>효과 확인</b> "파킹형 ETF" 대비 "파킹통장" 검색 배수</p></details></div>
+      <div class="fcard"><h4>② 분기 말에 빠져나간 돈 되찾기</h4>
+        <p>분기 말마다 1조 넘게 빠져나가는데, 다음 달 초에 돌아오는 돈은 15~35%뿐입니다. 빠지기 직전과 직후에 판매사·법인 채널로 다시 넣을 일정을 안내합니다.</p>
+        <span class="tag">목표 · 돌아오는 비율 15~35% → 50%</span>
+        <details><summary>세부 계획</summary><p>분기 말 달의 마지막 3거래일은 하루 평균 −195억(보통 달 +924억). 2025.12·2026.06에 각각 −1.3조가 빠졌고, 다음 달 첫 10거래일에 돌아온 비율은 35%·15%. 분기 마지막 주에 재예치 일정을 안내하고, 다음 달 첫 주에 다시 안내</p></details></div>
+      <div class="fcard"><h4>③ 법인 영업팀에 '이탈 경보'와 설득 자료 제공</h4>
+        <p>경쟁사 점유율이 빠르게 오르면 영업팀에 바로 알리고, 법인이 KODEX를 고를 이유(거래가 가장 많아 사고팔기 쉬움, 낮은 보수)를 자료로 만들어 줍니다.</p>
+        <span class="tag">목표 · 다음 정체기 하락폭 5%p → 2%p 이내</span>
+        <details><summary>세부 계획</summary><p>KB 점유율이 4주간 +0.5%p 넘게 오르면 유형별 이탈 리포트를 영업 부서에 제공. 유동성 자료(KODEX CD금리 일평균 거래대금 4,563억), 자사 저보수 대안(KODEX CD금리 총보수 0.02%). KOFR 보수 인하는 손익분기(순자산 +67% 필요) 때문에 신중하게</p></details></div>
+      <div class="fcard"><h4>④ 매주 점유율 점검 (이 앱)</h4>
+        <p>운용사별 점유율과 최근 4주 변화를 매주 확인하고, KB 점유율이 4주 동안 0.5%p 넘게 오르면 경보를 띄웁니다. 왼쪽 목차 「② 점유율 모니터링」에 구현했습니다.</p>
+        <span class="tag">데이터 기준일 2026-11-30</span>
+        <details><summary>세부 계획</summary><p><code>python src/update_weekly.py</code> 한 줄로 수집 → 적재 → 분류 → 앱 데이터까지 갱신. 보고서 숫자는 <code>verify_report_numbers.py</code>로 DB와 대조</p></details></div>
     </div>
     """, unsafe_allow_html=True)
 

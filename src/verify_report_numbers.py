@@ -88,11 +88,13 @@ def at(before=None, upto=None):
 lo0, lo1 = at(before="2025-07-01"), at(upto="2026-07-15")
 re1 = at(upto=END)
 check("정체기 삼성 점유율", (round(lo0["삼성자산운용"], 1), round(lo1["삼성자산운용"], 1)),
-      f"{lo0['삼성자산운용']:.1f}% → {lo1['삼성자산운용']:.1f}%(−{lo0['삼성자산운용'] - lo1['삼성자산운용']:.1f}%p)", ("보고서",))
+      f"{lo0['삼성자산운용']:.1f}% → {lo1['삼성자산운용']:.1f}%", ("보고서", "앱"))
+check("정체기 삼성 점유율 하락폭", round(lo0["삼성자산운용"] - lo1["삼성자산운용"], 1),
+      f"−{lo0['삼성자산운용'] - lo1['삼성자산운용']:.1f}%p", ("보고서", "앱"))
 check("정체기 KB 점유율", (round(lo0["KB자산운용"], 1), round(lo1["KB자산운용"], 1)), f"KB {lo0['KB자산운용']:.1f}% → {lo1['KB자산운용']:.1f}%", ("보고서",))
 pk_ = sw.loc["2026-07-16":, "삼성자산운용"]
 check("재인상기 삼성 최고·현재", (round(pk_.max(), 1), str(pk_.idxmax().date()), round(re1["삼성자산운용"], 1)),
-      f"10월 {pk_.max():.1f}%까지 올랐다가 11월 {re1['삼성자산운용']:.1f}%로", ("보고서",))
+      f"10월 {pk_.max():.1f}%까지 회복했지만 11월 {re1['삼성자산운용']:.1f}%로", ("보고서", "앱"))
 results.append(("재인상기 최고점 월", str(pk_.idxmax().date()), "10월", "-", "O" if pk_.idxmax().month == 10 else "X"))
 # 순유입 몫이 대형 설정에 민감하다는 근거: 재인상기 상위 5건(종목·일)
 top5 = one(f"""SELECT SUM(nf) / 1e12 FROM (SELECT f.net_flow AS nf FROM v_etf_flow_daily f JOIN dim_etf e USING (isu_cd)
