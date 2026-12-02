@@ -98,6 +98,74 @@ save("search_weekly", """
     SELECT query, term, dt, value FROM fact_search
     WHERE freq = 'W' AND dt <= '2026-11-23' AND query IN ('brand', 'category') ORDER BY dt""")
 
+# 8) 부록: ETF 시장 전체 유형별 순자산(기준일)·2026 재인상기 순유입, 운용사별 (단기자금은 파킹형/단기채로 분리)
+save("market_category", f"""
+    WITH c AS (
+        SELECT e.isu_cd, {MGR} AS mgr,
+               CASE WHEN e.sub_category IN {P} THEN '파킹형(머니마켓·CD·KOFR)'
+                    WHEN e.category = '단기자금' THEN '단기채'
+                    ELSE e.category END AS cat
+        FROM dim_etf e LEFT JOIN dim_brand b ON b.brand = e.brand),
+    na AS (SELECT c.cat, c.mgr, SUM(d.net_asset) AS net_asset, COUNT(*) AS n
+           FROM fact_etf_daily d JOIN c USING (isu_cd)
+           WHERE d.bas_dd = (SELECT MAX(bas_dd) FROM fact_etf_daily) GROUP BY 1, 2),
+    fl AS (SELECT c.cat, c.mgr, SUM(f.net_flow) AS flow_rehike
+           FROM v_etf_flow_daily f JOIN c USING (isu_cd)
+           WHERE f.bas_dd BETWEEN '2026-07-16' AND '2026-11-30' GROUP BY 1, 2)
+    SELECT COALESCE(na.cat, fl.cat) AS cat, COALESCE(na.mgr, fl.mgr) AS mgr,
+           COALESCE(na.n, 0) AS n, COALESCE(na.net_asset, 0) AS net_asset, COALESCE(fl.flow_rehike, 0) AS flow_rehike
+    FROM na FULL JOIN fl ON fl.cat = na.cat AND fl.mgr = na.mgr ORDER BY 1, 2""")
+
+# 9) 부록: 해외주식 테마별 운용사 순자산·최근 12개월 순유입 (테마는 종목명 규칙)
+THEME = """CASE
+    WHEN e.isu_nm ~ 'S&P500' AND e.isu_nm !~ '배당|커버드|레버|채권|혼합|TR|동일|성장|가치|에너지|헬스|금융|산업' THEN 'S&P500'
+    WHEN e.isu_nm ~ '나스닥100' AND e.isu_nm !~ '커버드|레버|채권|혼합' THEN '나스닥100'
+    WHEN e.isu_nm ~ '배당' THEN '배당'
+    WHEN e.isu_nm ~ '반도체|HBM|AI|인공지능|테크|TOP7|TOP10|매그니피센트' THEN '테크·반도체·AI'
+    WHEN e.isu_nm ~ '중국|차이나|항셍|홍콩' THEN '중국'
+    WHEN e.isu_nm ~ '인도' THEN '인도'
+    WHEN e.isu_nm ~ '일본|닛케이|TOPIX' THEN '일본'
+    ELSE '기타 해외' END"""
+save("appx_theme", f"""
+    WITH t AS (SELECT e.isu_cd, {THEME} AS theme, COALESCE(b.manager, '기타') AS mgr
+               FROM dim_etf e LEFT JOIN dim_brand b ON b.brand = e.brand WHERE e.category = '해외주식'),
+         na AS (SELECT isu_cd, net_asset FROM fact_etf_daily WHERE bas_dd = (SELECT MAX(bas_dd) FROM fact_etf_daily)),
+         fl AS (SELECT isu_cd, SUM(net_flow) AS f12 FROM v_etf_flow_daily WHERE bas_dd >= '2025-12-01' GROUP BY 1)
+    SELECT t.theme, t.mgr, COUNT(na.isu_cd) AS n, COALESCE(SUM(na.net_asset), 0) AS net_asset, COALESCE(SUM(fl.f12), 0) AS flow_12m
+    FROM t LEFT JOIN na USING (isu_cd) LEFT JOIN fl USING (isu_cd) GROUP BY 1, 2 ORDER BY 1, 2""")
+
+# 10) 부록: 대표 상품 최근 1년 개인 장내 순매수 (해외주식 투자자 데이터는 fact_etf_investor_appx, 순자산 0.1조 이상 87종목)
+save("appx_retail", """
+    SELECT e.isu_cd, e.isu_nm, SUM(i.net_val) FILTER (WHERE i.investor = '개인') AS ind_1y
+    FROM fact_etf_investor_appx i JOIN dim_etf e USING (isu_cd)
+    WHERE i.bas_dd > DATE '2026-11-30' - 365 AND i.isu_cd IN ('379800','360750','379810','133690','489250','458730')
+    GROUP BY 1, 2""")
+
+# 11) 부록: 파킹형 vs 해외주식 월간 순유입률 (전월말 순자산 대비 %)
+save("appx_cycle", f"""
+    WITH me AS (SELECT DATE_TRUNC('month', bas_dd)::date AS m, MAX(bas_dd) AS dd FROM fact_etf_daily GROUP BY 1),
+         c AS (SELECT isu_cd, CASE WHEN sub_category IN {P} THEN '파킹형' WHEN category = '해외주식' THEN '해외주식' END AS g FROM dim_etf),
+         f AS (SELECT DATE_TRUNC('month', f.bas_dd)::date AS m, c.g, SUM(f.net_flow) AS flow
+               FROM v_etf_flow_daily f JOIN c USING (isu_cd) WHERE c.g IS NOT NULL GROUP BY 1, 2),
+         a AS (SELECT me.m, c.g, SUM(d.net_asset) AS na FROM me JOIN fact_etf_daily d ON d.bas_dd = me.dd
+               JOIN c USING (isu_cd) WHERE c.g IS NOT NULL GROUP BY 1, 2)
+    SELECT f.m AS month, f.g, f.flow / LAG(a.na) OVER (PARTITION BY f.g ORDER BY f.m) * 100 AS rate
+    FROM f JOIN a USING (m, g) ORDER BY 1""")
+
+# 11-2) 부록: 해외주식 운용사별 월말 순자산 (점유율 추이)
+save("appx_share_trend", f"""
+    WITH me AS (SELECT MAX(bas_dd) AS dd FROM fact_etf_daily GROUP BY DATE_TRUNC('month', bas_dd))
+    SELECT DATE_TRUNC('month', d.bas_dd)::date AS month,
+           CASE WHEN b.manager IN ('삼성자산운용', '미래에셋자산운용', '한국투자신탁운용') THEN b.manager ELSE '기타' END AS mgr,
+           SUM(d.net_asset) AS net_asset
+    FROM fact_etf_daily d JOIN me ON d.bas_dd = me.dd JOIN dim_etf e USING (isu_cd) LEFT JOIN dim_brand b ON b.brand = e.brand
+    WHERE e.category = '해외주식' GROUP BY 1, 2 ORDER BY 1""")
+
+# 12) 부록: 해외주식(87종목) 월별 개인 순매수
+save("appx_monthly_ind", """
+    SELECT DATE_TRUNC('month', bas_dd)::date AS month, SUM(net_val) FILTER (WHERE investor = '개인') AS ind
+    FROM fact_etf_investor_appx GROUP BY 1 ORDER BY 1""")
+
 meta = query("SELECT MAX(bas_dd) AS asof, COUNT(*) AS rows FROM fact_etf_daily").iloc[0]
 last_rate = query("""SELECT series, (ARRAY_AGG(value ORDER BY bas_dd DESC))[1] AS v
                      FROM fact_rate WHERE series IN ('base_rate','cd91','kofr') GROUP BY 1""")

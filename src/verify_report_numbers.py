@@ -89,6 +89,22 @@ check("KODEX 개인 몫", iv.loc["삼성자산운용", "ind"] / iv["ind"].sum() 
 check("KODEX 장외 몫", off["삼성자산운용"] / off.sum() * 100, f"{off['삼성자산운용'] / off.sum() * 100:.0f}%", ("보고서", "README", "앱"))
 check("KB 개인 비중", iv.loc["KB자산운용", "ind"] / iv.loc["KB자산운용", "flow"] * 100, f"{iv.loc['KB자산운용', 'ind'] / iv.loc['KB자산운용', 'flow'] * 100:.1f}%")
 
+# 엄격 기준: 기관(금융투자 제외)·기타법인·외국인의 장내 순매수까지 차감 (기관 세부는 상세 파일이 있는 종목만)
+st_ = query(f"""
+    WITH f AS (SELECT isu_cd, SUM(net_flow) AS flow FROM v_etf_flow_daily GROUP BY 1),
+         i AS (SELECT isu_cd,
+                      SUM(net_val) FILTER (WHERE investor IN ('개인', '기타법인', '외국인',
+                          '상세:보험', '상세:투신', '상세:사모', '상세:은행', '상세:기타금융', '상세:연기금 등')) AS onmkt,
+                      BOOL_OR(investor = '상세:금융투자') AS has_detail
+               FROM fact_etf_investor GROUP BY 1)
+    SELECT {MGR} AS mgr, SUM(f.flow) AS flow, SUM(i.onmkt) AS onmkt, SUM(f.flow) FILTER (WHERE i.has_detail) AS flow_det
+    FROM dim_etf e JOIN f USING (isu_cd) JOIN i USING (isu_cd) LEFT JOIN dim_brand b ON b.brand = e.brand
+    WHERE e.sub_category IN {P} AND {LIVE} GROUP BY 1""").set_index("mgr").astype(float).fillna(0)
+off_s = st_["flow"] - st_["onmkt"]
+check("엄격 기준 개인 외 비중", off_s.sum() / st_["flow"].sum() * 100, f"{off_s.sum() / st_['flow'].sum() * 100:.0f}%", ("보고서", "앱"))
+check("엄격 기준 KODEX 몫", off_s["삼성자산운용"] / off_s.sum() * 100, f"KODEX 몫 {off_s['삼성자산운용'] / off_s.sum() * 100:.0f}%", ("보고서", "앱"))
+check("기관 세부 데이터 커버리지", st_["flow_det"].sum() / st_["flow"].sum() * 100, f"{st_['flow_det'].sum() / st_['flow'].sum() * 100:.0f}%", ("보고서", "앱"))
+
 # ── 월별 흐름, 분기말 ──
 mf = query(f"""SELECT month, SUM(net_flow) AS f FROM v_monthly WHERE sub_category IN {P} GROUP BY 1""").set_index("month")["f"].astype(float)
 for m, lab in [("2026-09-01", "9월"), ("2026-10-01", "10월")]:
@@ -153,9 +169,97 @@ for v in re.findall(r"\| ([\d,]+\.\d) \|", sm):
     vv = float(v.replace(",", ""))
     check("SQL 실행시간", v, f"{vv:,.0f}ms" if vv >= 20 else f"{vv}ms", ("보고서", "앱"))
 
+bj = one("""SELECT SUM(f.net_flow) / 1e12 FROM v_etf_flow_daily f JOIN dim_etf e USING (isu_cd)
+            WHERE f.bas_dd BETWEEN '2026-06-01' AND '2026-06-30' AND e.category = '채권'""")
+check("2026.06 채권형 순유입", round(bj, 2), f"채권형({bj:.1f}조)".replace("-", "−"))
+
+# ── 부록: ETF 시장 전체 (앱 ⑥, 머리말 칩에 고정 문구로 들어간 숫자) ──
+mk = query(f"""
+    WITH c AS (SELECT e.isu_cd, b.manager,
+                      CASE WHEN e.sub_category IN {P} THEN '파킹형' ELSE e.category END AS cat
+               FROM dim_etf e LEFT JOIN dim_brand b ON b.brand = e.brand)
+    SELECT c.cat, SUM(f.net_flow) AS flow,
+           (SELECT SUM(d.net_asset) FILTER (WHERE c2.manager = '삼성자산운용') / SUM(d.net_asset) * 100
+            FROM fact_etf_daily d JOIN c c2 USING (isu_cd) WHERE d.bas_dd = '{END}' AND c2.cat = c.cat) AS sam_na
+    FROM v_etf_flow_daily f JOIN c USING (isu_cd)
+    WHERE f.bas_dd BETWEEN '2026-07-16' AND '{END}' GROUP BY 1""").set_index("cat").astype(float)
+check("부록 재인상기 시장 순유입", mk["flow"].sum() / 1e12, f"{mk['flow'].sum() / 1e12:.1f}조 중 파킹형 {mk.loc['파킹형', 'flow'] / mk['flow'].sum() * 100:.0f}%", ("앱",))
+results.append(("부록 순유입 1위 유형", mk["flow"].idxmax(), "해외주식", "-", "O" if mk["flow"].idxmax() == "해외주식" else "X"))
+check("부록 해외주식 삼성 점유율", mk.loc["해외주식", "sam_na"], f"해외주식, 삼성 점유율 {mk.loc['해외주식', 'sam_na']:.0f}%", ("앱",))
+
+# ── 부록: 해외주식 깊이 보기 (가설 카드 A~D의 고정 문구) ──
+ov = query("""
+    WITH f AS (SELECT isu_cd, SUM(net_flow) AS flow FROM v_etf_flow_daily GROUP BY 1)
+    SELECT SUM(f.flow) AS flow, SUM(i.ind) AS ind FROM f JOIN
+      (SELECT isu_cd, SUM(net_val) FILTER (WHERE investor = '개인') AS ind FROM fact_etf_investor_appx GROUP BY 1) i USING (isu_cd)""").astype(float).iloc[0]
+check("해외주식 개인 비중(87종목)", ov["ind"] / ov["flow"] * 100, f"개인 {ov['ind'] / ov['flow'] * 100:.0f}%", ("앱",))
+r1 = query("""SELECT isu_cd, SUM(net_val) AS v FROM fact_etf_investor_appx
+              WHERE investor = '개인' AND bas_dd > DATE '2026-11-30' - 365 GROUP BY 1""").set_index("isu_cd")["v"].astype(float)
+for nm, k, t in (("S&P500", "379800", "360750"), ("나스닥100", "379810", "133690"), ("배당다우존스", "489250", "458730")):
+    v = r1[k] / (r1[k] + r1[t]) * 100
+    check(f"{nm} 최근1년 KODEX 개인 몫", v, f"{v:.0f}%", ("앱",))
+mm = query("""SELECT DATE_TRUNC('month', bas_dd) AS m, isu_cd, SUM(net_val) AS v FROM fact_etf_investor_appx
+              WHERE investor = '개인' AND isu_cd IN ('379800','360750') AND bas_dd >= '2025-07-01' GROUP BY 1, 2""")
+mm["v"] = mm["v"].astype(float)
+mp = mm.pivot(index="m", columns="isu_cd", values="v")
+ms_ = mp["379800"] / (mp["379800"] + mp["360750"]) * 100
+check("S&P500 월별 KODEX 개인 몫 범위", f"{ms_.min():.1f}~{ms_.max():.1f} ({len(ms_)}개월)", f"{len(ms_)}개월 내내 {ms_.min():.0f}~{ms_.max():.0f}%", ("앱",))
+lst = query("SELECT isu_cd, first_seen FROM dim_etf WHERE isu_cd IN ('379800','360750','489250','458730')").set_index("isu_cd")["first_seen"]
+lag_sp = round((pd.Timestamp(lst["379800"]) - pd.Timestamp(lst["360750"])).days / 30.4)
+lag_dv = round((pd.Timestamp(lst["489250"]) - pd.Timestamp(lst["458730"])).days / 30.4)
+check("S&P500 KODEX 상장 지연(개월)", lag_sp, f"{lag_sp}개월 늦게 상장", ("앱",))
+# 선점 효과: 같은 기초지수를 2개 이상 운용사가 낸 지수(첫 상장 2020.01.03 이후, 합산 0.3조 이상, 환헤지·레버리지·인버스 제외)
+fm = query("""SELECT e.underlying_idx AS idx, COALESCE(b.manager, e.brand) AS mgr, e.first_seen, d.net_asset::float8 AS na
+              FROM dim_etf e JOIN fact_etf_daily d ON d.isu_cd = e.isu_cd AND d.bas_dd = '2026-11-30' LEFT JOIN dim_brand b ON b.brand = e.brand
+              WHERE COALESCE(e.underlying_idx, '') <> '' AND e.isu_nm !~ '\\(H\\)|레버리지|인버스'""")
+win = []
+for _, g in fm.groupby("idx"):
+    by = g.groupby("mgr").agg(first=("first_seen", "min"), na=("na", "sum")).sort_values("first")
+    if len(by) >= 2 and by["first"].min() > pd.Timestamp("2020-01-02").date() and by["na"].sum() >= 3e11:
+        win.append(by.index[0] == by["na"].idxmax())
+check("선점 운용사가 지금도 1위", f"{sum(win)}/{len(win)}", f"{len(win)}개 지수 중 {sum(win)}개({sum(win) / len(win) * 100:.0f}%)", ("앱",))
+dv = fm[fm.idx == "Dow Jones U.S. Dividend 100 Price Return Index"].groupby("mgr").agg(first=("first_seen", "min"), na=("na", "sum")).sort_values("first")
+f0 = pd.Timestamp(dv["first"].iloc[0])
+check("배당다우존스 TIGER 점유율·지연", (dv.loc["미래에셋자산운용", "na"] / dv["na"].sum() * 100, (pd.Timestamp(dv.loc["미래에셋자산운용", "first"]) - f0).days / 30.4),
+      f"TIGER가 세 번째(첫 상장 {round((pd.Timestamp(dv.loc['미래에셋자산운용', 'first']) - f0).days / 30.4)}개월 뒤)로 들어가 {dv.loc['미래에셋자산운용', 'na'] / dv['na'].sum() * 100:.0f}%", ("앱",))
+check("배당다우존스 KODEX 점유율·지연", (dv.loc["삼성자산운용", "na"] / dv["na"].sum() * 100, (pd.Timestamp(dv.loc["삼성자산운용", "first"]) - f0).days / 30.4),
+      f"KODEX는 {round((pd.Timestamp(dv.loc['삼성자산운용', 'first']) - f0).days / 30.4)}개월 뒤 들어가 {dv.loc['삼성자산운용', 'na'] / dv['na'].sum() * 100:.0f}%", ("앱",))
+sp = query("""SELECT d.net_asset::float8 AS na FROM fact_etf_daily d JOIN dim_etf e USING (isu_cd) LEFT JOIN dim_brand b ON b.brand = e.brand
+              WHERE d.bas_dd = '2026-11-30' AND e.category = '해외주식' AND b.manager = '삼성자산운용' ORDER BY 1 DESC""")["na"]
+check("삼성 해외주식 상위2 비중", sp.iloc[:2].sum() / sp.sum() * 100, f"{sp.iloc[:2].sum() / sp.sum() * 100:.0f}%가 S&P500·나스닥100 두 종목", ("앱",))
+check("삼성 해외주식 3위 상품 순자산", sp.iloc[2] / 1e12, f"3위는 {sp.iloc[2] / 1e12:.1f}조", ("앱",))
+check("삼성 해외주식 1천억 미만 비율", (sp < 1e11).mean() * 100, f"{len(sp)}종목 중 {(sp < 1e11).mean() * 100:.0f}%가 1천억 미만", ("앱",))
+cy = query(f"""
+    WITH me AS (SELECT DATE_TRUNC('month', bas_dd)::date AS m, MAX(bas_dd) AS dd FROM fact_etf_daily GROUP BY 1),
+         c AS (SELECT isu_cd, CASE WHEN sub_category IN {P} THEN 'park' WHEN category = '해외주식' THEN 'ovs' END AS g FROM dim_etf),
+         f AS (SELECT DATE_TRUNC('month', f.bas_dd)::date AS m, c.g, SUM(f.net_flow) AS flow FROM v_etf_flow_daily f JOIN c USING (isu_cd) WHERE c.g IS NOT NULL GROUP BY 1, 2),
+         a AS (SELECT me.m, c.g, SUM(d.net_asset) AS na FROM me JOIN fact_etf_daily d ON d.bas_dd = me.dd JOIN c USING (isu_cd) WHERE c.g IS NOT NULL GROUP BY 1, 2),
+         p AS (SELECT me.m, d.nav FROM me JOIN fact_etf_daily d ON d.bas_dd = me.dd WHERE d.isu_cd = '360750')
+    SELECT f.m, f.g, f.flow / LAG(a.na) OVER (PARTITION BY f.g ORDER BY f.m) * 100 AS rate, p.nav
+    FROM f JOIN a USING (m, g) JOIN p USING (m)""")
+cy[["rate", "nav"]] = cy[["rate", "nav"]].astype(float)
+cw = cy.pivot(index="m", columns="g", values="rate")
+c23 = cw[cw.index.astype(str) >= "2023-01-01"].dropna()
+check("파킹-해외 유입률 상관", round(c23["park"].corr(c23["ovs"]), 2), f"상관 −{abs(c23['park'].corr(c23['ovs'])):.2f}, {len(c23)}개월", ("앱",))
+nv = cy.drop_duplicates("m").set_index("m")["nav"].sort_index().pct_change() * 100
+o21 = pd.DataFrame({"r": cw["ovs"], "prev": nv.shift(1)})
+o21 = o21[o21.index.astype(str) >= "2021-01-01"].dropna()
+check("해외 유입률 vs 전월 미국주식 수익률", round(o21["r"].corr(o21["prev"]), 2), f"상관 +{o21['r'].corr(o21['prev']):.2f}", ("앱",))
+mi = query("SELECT DATE_TRUNC('month', bas_dd)::date AS m, SUM(net_val) FILTER (WHERE investor = '개인') AS v FROM fact_etf_investor_appx GROUP BY 1")
+mi["v"] = mi["v"].astype(float); mi["y"] = pd.to_datetime(mi["m"]).dt.year; mi["mo"] = pd.to_datetime(mi["m"]).dt.month
+decs = {y: mi[(mi.y == y) & (mi.mo == 12)]["v"].sum() / mi[mi.y == y]["v"].sum() * 100 for y in (2021, 2024, 2025)}
+check("12월 개인 순매수 비중(2021·2024·2025)", {k: round(v, 1) for k, v in decs.items()}, f"{min(decs.values()):.0f}~{max(decs.values()):.0f}%", ("앱",))
+thm = pd.read_csv(ROOT / "app" / "data" / "appx_theme.csv")
+tt_ = thm.groupby("theme")["flow_12m"].sum()
+ts_ = thm[thm.mgr == "삼성자산운용"].set_index("theme")["flow_12m"]
+for t_, lab in (("나스닥100", "42%"), ("S&P500", "28%"), ("테크·반도체·AI", "8%"), ("배당", "8%")):
+    v = ts_[t_] / tt_[t_] * 100
+    results.append((f"테마 {t_} 최근12개월 삼성 몫", round(v, 1), lab, "앱", "O" if f"{v:.0f}%" == lab else "X"))
+
 # ── 옛 결론 문구가 남아 있는지 ──
 STALE = ["KB 1%", "13~27%", "보수에 민감.", "법인 자금 방어에 가장 취약", "1위는 지키지만 격차는 정체",
-         "최저 보수 경쟁사로 이동", "보수가 낮은 경쟁 상품으로 옮겨가며 점유율이 정체", "−0.38조", "-0.38조"]
+         "최저 보수 경쟁사로 이동", "보수가 낮은 경쟁 상품으로 옮겨가며 점유율이 정체", "−0.38조", "-0.38조",
+         "장외 설정 추정", "장외로 들어오는", "장외 자금에서는", "장외 몫", "장외 법인 자금"]
 for d, t in DOCS.items():
     for s in STALE:
         if s in t:

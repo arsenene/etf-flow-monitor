@@ -108,7 +108,7 @@ def fig2_flow_rate():
 
 
 def fig3_retail_ratio():
-    """운용사별로 '개인 장내 순매수'와 '장외 설정 추정분(순유입 − 개인)'을 시장 전체 대비 몫으로 비교 (파킹형 상장 28종목 전체)."""
+    """운용사별로 '개인 장내 순매수'와 '개인 외 자금(순유입 − 개인)'을 시장 전체 대비 몫으로 비교 (파킹형 상장 28종목 전체)."""
     df = query(f"""
         WITH f AS (SELECT isu_cd, SUM(net_flow) AS flow FROM v_etf_flow_daily GROUP BY 1),
              i AS (SELECT isu_cd, SUM(net_val) FILTER (WHERE investor = '개인') AS ind FROM fact_etf_investor GROUP BY 1)
@@ -119,10 +119,10 @@ def fig3_retail_ratio():
         GROUP BY 1""").set_index("mgr").astype(float)
     df["off"] = df["flow"] - df["ind"]
     share = pd.DataFrame({"개인 장내 순매수": df["ind"] / df["ind"].sum() * 100,
-                          "장외 설정 추정분 (기관·법인)": df["off"] / df["off"].sum() * 100}).loc[list(COLOR)]
+                          "개인 외 자금 (기관·법인)": df["off"] / df["off"].sum() * 100}).loc[list(COLOR)]
     fig, ax = plt.subplots(figsize=(9, 3.2))
     x = range(len(share)); w = 0.36
-    cols = {"개인 장내 순매수": "#257de0", "장외 설정 추정분 (기관·법인)": "#9c9c9c"}
+    cols = {"개인 장내 순매수": "#257de0", "개인 외 자금 (기관·법인)": "#9c9c9c"}
     for k, (name, c) in enumerate(cols.items()):
         xs = [i + (k - 0.5) * w for i in x]
         ax.bar(xs, share[name], width=w - 0.02, color=c, label=name)
@@ -132,8 +132,8 @@ def fig3_retail_ratio():
     ax.set_ylim(0, 75); ax.set_ylabel("시장 전체 대비 몫 (%)")
     ax.grid(axis="x", visible=False)
     ax.legend(frameon=False, fontsize=9, loc="upper right")
-    title(ax, "개인 자금은 KODEX가 64%를 가져가지만, 장외 자금에서는 52%",
-          "파킹형 상장 28종목 전체, 상장일~2026.11.30 누적. 장외분 = 순유입 - 개인 장내 순매수 (추정)")
+    title(ax, "개인 자금은 KODEX가 64%를 가져가지만, 기관·법인 자금에서는 52%",
+          "파킹형 상장 28종목 전체, 상장일~2026.11.30 누적. 개인 외 자금 = 순유입 - 개인 장내 순매수")
     fig.savefig(OUT / "fig3_retail_ratio.png")
     plt.close(fig)
     return df
