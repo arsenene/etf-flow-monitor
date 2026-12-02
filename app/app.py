@@ -123,10 +123,11 @@ def load():
     appx = {"theme": pd.read_csv(DATA / "appx_theme.csv"),
             "retail": pd.read_csv(DATA / "appx_retail.csv", dtype={"isu_cd": str}),
             "trend": pd.read_csv(DATA / "appx_share_trend.csv", parse_dates=["month"])}
-    return monthly, weekly, rates, summ, em, meta, regimes, search, market, appx
+    age = pd.read_csv(DATA / "age_search.csv")
+    return monthly, weekly, rates, summ, em, meta, regimes, search, market, appx, age
 
 
-monthly, weekly, rates, summ, em, meta, regimes, search, market, appx = load()
+monthly, weekly, rates, summ, em, meta, regimes, search, market, appx, age = load()
 
 
 def pick(df, sub):
@@ -263,9 +264,9 @@ if page == NAV[0]:
         <span class="tag">목표 · 다음 정체기 하락폭 5%p → 2%p 이내 (경보 중 사유 확인 비율도 기록)</span>
         <details><summary>세부 계획 · 2026년 11월 실제 사례</summary><p><b>11월 사례</b> 11/30 기준 KB 4주 +0.7%p로 경보. KODEX 점유율 하락 2.0%p 중 머니마켓형 1.2%p. KODEX 머니마켓액티브는 순유출 2,934억(그중 11/26 하루 환매 5,201억)인데 개인은 1,456억 순매수. 같은 달 TIGER +4,724억(11/19 하루 설정 5,635억), KB(RISE) +3,561억 → 개인 광고보다 11/26 환매 건의 판매사·법인 확인이 먼저. 같은 고객의 이동인지는 공개 데이터로 알 수 없음<br><b>경보 규칙</b> 4주 +0.5%p를 처음 넘은 주에만 알림(75주 중 23주가 기준 초과, 연속된 주를 묶으면 7건)<br><b>분기말 점검</b> 분기말 월말 3일 일평균 −195억(보통 달 +924억)이 반복되어 분기 마지막 주에 재예치 일정 안내<br><b>설득 자료</b> KODEX CD금리 일평균 거래대금 4,563억, 자사 저보수 대안 KODEX CD금리(총보수 0.02%). KOFR 보수 인하는 신중(0.05% → 0.03%이면 보수 수입 유지에 순자산 +67% 필요)</p></details></div>
       <div class="fcard"><h4>② '파킹통장' 검색자 대상 콘텐츠 비교 실험</h4>
-        <p>'파킹통장' 검색광고로 들어온 사람을 둘로 나눠, 한쪽에는 "파킹통장과 파킹형 ETF는 무엇이 다른가"(설명형), 다른 쪽에는 KODEX 상품 소개(상품형)를 4주간 보여줍니다. 증권사로 넘어가는 클릭이 더 많은 쪽을 키웁니다.</p>
+        <p>'파킹통장'·'CMA' 검색광고로 들어온 사람을 둘로 나눠, 한쪽에는 "파킹통장과 파킹형 ETF는 무엇이 다른가"(설명형), 다른 쪽에는 KODEX 상품 소개(상품형)를 4주간 보여줍니다. 증권사로 넘어가는 클릭이 더 많은 쪽을 키웁니다.</p>
         <span class="tag">판단 지표 · 상세 방문자 중 판매사 이동 클릭률, 클릭당 비용</span>
-        <details><summary>세부 계획</summary><p><b>메시지 원칙</b> 예금과 같은 선에서 비교하지 않고 예금자보호 미적용·원금 손실 가능·매도 대금 2영업일 후 입금·수익률 비보장을 함께 표시, 준법감시 사전 심의<br><b>채널</b> 검색광고, 증권사 앱 파킹형 테마 화면<br><b>시점</b> CD금리와 예금 금리 차이가 벌어진 뒤(유입이 약 3개월 시차로 따라옴)<br><b>확대·중단</b> 나은 쪽으로 확대, 둘 다 기준 미달이면 중단. 매수 전환은 판매사 집계를 받으면 추가</p></details></div>
+        <details><summary>세부 계획</summary><p><b>검색어·연령대</b> '파킹통장'과 'CMA' 두 검색어(모든 연령대에서 CMA가 파킹통장만큼 검색됨). 젊을수록 'ETF'라는 말로 찾지 않아(파킹통장÷파킹형 ETF: 20대 220배, 30대 86배, 40대 39배, 50대 이상 23배) 결과를 연령대별로 나눠 보고, 20~30대는 설명형·40대 이상은 상품형이 나을 것이라는 가설을 미리 적어 둠<br><b>메시지 원칙</b> 예금과 같은 선에서 비교하지 않고 예금자보호 미적용·원금 손실 가능·매도 대금 2영업일 후 입금·수익률 비보장을 함께 표시, 준법감시 사전 심의<br><b>채널</b> 검색광고, 증권사 앱 파킹형 테마 화면<br><b>시점</b> CD금리와 예금 금리 차이가 벌어진 뒤(유입이 약 3개월 시차로 따라옴)<br><b>확대·중단</b> 나은 쪽으로 확대, 둘 다 기준 미달이면 중단. 매수 전환은 판매사 집계를 받으면 추가</p></details></div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -442,6 +443,26 @@ if page == NAV[3]:
                                    fillcolor="rgba(37,125,224,.08)", hovertemplate="%{y:.0f}배"))
         st.plotly_chart(style(fig, 280), width=W)
         note("검색지수는 조회 안의 상대값이라 검색자 수·인지도를 직접 재지 않음. 검색이 개인 순매수를 선행하는 관계도 확인되지 않음(주간 상관 ±0.1 이하) → 광고 검색어를 고르는 근거로만 사용")
+
+    with st.container(border=True, key="card25"):
+        head("연령대별: 어떤 말로 찾나", "네이버 데이터랩 · 연령대마다 따로 조회 · 최근 12개월(2025.12~2026.11) · 같은 조회 안 두 검색어의 비율")
+        c1, c2 = st.columns([1.3, 1])
+        with c1:
+            fig = go.Figure(go.Bar(x=age["연령대"], y=age["파킹통장÷파킹형ETF"], marker_color="#257de0",
+                                   text=[f"{v:.0f}배" for v in age["파킹통장÷파킹형ETF"]], textposition="outside",
+                                   hovertemplate="%{x}: 파킹통장이 파킹형 ETF의 %{y:.0f}배"))
+            fig.update_layout(showlegend=False, title='"파킹통장" ÷ "파킹형 ETF" 검색')
+            fig.update_yaxes(range=[0, age["파킹통장÷파킹형ETF"].max() * 1.18], title="배")
+            st.plotly_chart(style(fig, 300), width=W)
+        with c2:
+            st.dataframe(pd.DataFrame({"연령대": age["연령대"],
+                                       "파킹통장 비중(%)": age["파킹통장"].round(0), "CMA 비중(%)": age["CMA"].round(0),
+                                       "ETF 관련 비중(%)": (age["파킹형 ETF"] + age["금리형 ETF 상품"]).round(1)}),
+                         hide_index=True, width=W)
+            insight("젊을수록 'ETF'라는 말로 찾지 않음(20대 220배 → 50대 이상 23배). 모든 연령대에서 CMA가 파킹통장만큼 검색됨 "
+                    "→ 제안 ② 실험은 '파킹통장'·'CMA' 두 검색어로, 연령대별로 결과를 나눠 봄")
+        note("비중은 같은 연령대 안 5개 주제어(파킹통장·CMA·MMF·파킹형 ETF·금리형 ETF 상품) 합을 100으로 본 값. 지수는 조회마다 최댓값을 100으로 맞추므로 "
+             "연령대끼리 검색량 크기는 비교할 수 없고, 같은 조회 안의 비율만 비교함. 20대의 파킹형 ETF 지수는 매우 작아 배수의 정밀도가 낮음")
 
     with st.container(border=True, key="card10"):
         head("종목별 요약", "파킹형 상장 28종목 · 순자산 순")

@@ -153,6 +153,15 @@ save("appx_share_trend", f"""
     FROM fact_etf_daily d JOIN me ON d.bas_dd = me.dd JOIN dim_etf e USING (isu_cd) LEFT JOIN dim_brand b ON b.brand = e.brand
     WHERE e.category = '해외주식' GROUP BY 1, 2 ORDER BY 1""")
 
+# 12) 연령대별 검색어 구성 (네이버 데이터랩 연령대별 엑셀 4개, 최근 12개월). 원본 엑셀이 없으면 기존 CSV 유지
+try:
+    from analysis_06_age_search import load_all, summary
+    age = summary(load_all()).reset_index()
+    age.to_csv(OUT / "age_search.csv", index=False, encoding="utf-8")
+    print(f"age_search.csv  {len(age)}행")
+except (IndexError, FileNotFoundError):
+    print("age_search.csv  원본 엑셀 없음 → 건너뜀")
+
 meta = query("SELECT MAX(bas_dd) AS asof, COUNT(*) AS rows FROM fact_etf_daily").iloc[0]
 last_rate = query("""SELECT series, (ARRAY_AGG(value ORDER BY bas_dd DESC))[1] AS v
                      FROM fact_rate WHERE series IN ('base_rate','cd91','kofr') GROUP BY 1""")

@@ -414,10 +414,23 @@ pf = query(f"SELECT month::text AS m, SUM(net_flow)::float8 / 1e12 AS f FROM v_m
 check("주식 급락 다음 달 유입 사례", (round(pf["2026-08-01"], 2), round(pf["2026-11-01"], 2)),
       f"8월 {pf['2026-08-01']:+.1f}조, 26.10 급락 → 11월 {pf['2026-11-01']:+.1f}조".replace("-", "−"), ("보고서",))
 
+
+# ── 연령대별 검색어 구성 (네이버 데이터랩 연령대별 엑셀, 보고서 2-4·4쪽, 앱 ①·④) ──
+try:
+    from analysis_06_age_search import load_all, summary
+    ag = summary(load_all())
+    for lab in ag.index:
+        check(f"{lab} 파킹통장÷파킹형ETF", round(ag.loc[lab, "파킹통장÷파킹형ETF"], 1), f"{lab} {ag.loc[lab, '파킹통장÷파킹형ETF']:.0f}배", ("보고서", "앱"))
+    check("CMA÷파킹통장 범위", (round(ag["CMA÷파킹통장"].min(), 2), round(ag["CMA÷파킹통장"].max(), 2)),
+          f"파킹통장의 {ag['CMA÷파킹통장'].min():.2f}~{ag['CMA÷파킹통장'].max():.2f}배", ("보고서",))
+except (IndexError, FileNotFoundError):
+    results.append(("연령대별 검색", "-", "원본 엑셀 없음", "-", "건너뜀"))
+check("보고서 작성자 이름", "이승태", "이승태 · 2026.12", ("보고서",))
+
 # ── 옛 결론 문구가 남아 있는지 ──
 STALE = ["KB 1%", "13~27%", "보수에 민감.", "법인 자금 방어에 가장 취약", "1위는 지키지만 격차는 정체",
          "최저 보수 경쟁사로 이동", "보수가 낮은 경쟁 상품으로 옮겨가며 점유율이 정체", "−0.38조", "-0.38조",
-         "장외 설정 추정", "장외로 들어오는", "장외 자금에서는", "장외 몫", "장외 법인 자금"]
+         "장외 설정 추정", "장외로 들어오는", "[성명]", "장외 자금에서는", "장외 몫", "장외 법인 자금"]
 for d, t in DOCS.items():
     for s in STALE:
         if t is not None and s in t:
