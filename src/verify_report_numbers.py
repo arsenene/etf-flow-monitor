@@ -2,6 +2,9 @@
 옛 결론 문구가 남아 있는지도 검사한다.
 
   python src/verify_report_numbers.py
+
+공개 저장소(GitHub)에는 보고서·작업 문서가 없으므로, 없는 문서는 '건너뜀'으로 표시하고 앱·README만 대조한다.
+DB(PostgreSQL, setup_db.py로 구축)가 필요하다. 불일치가 하나라도 있으면 종료 코드 1로 끝난다.
 """
 import re
 import sys
@@ -20,24 +23,30 @@ END = "2026-11-30"
 LIVE = f"e.last_seen = DATE '{END}'"
 
 
-def text(path):
-    raw = (ROOT / path).read_text(encoding="utf-8")
-    return re.sub(r"<[^>]+>", "", raw)  # HTML 태그 제거
+def text(*paths):
+    for path in paths:  # 작업 폴더와 공개 저장소의 경로가 달라 후보를 차례로 찾는다
+        if (ROOT / path).exists():
+            return re.sub(r"<[^>]+>", "", (ROOT / path).read_text(encoding="utf-8"))  # HTML 태그 제거
+    return None
 
 
-DOCS = {"보고서": text("report/report.html"), "앱": text("app/app.py"), "README": text("publish/README.md"),
+DOCS = {"보고서": text("report/report.html"), "앱": text("app/app.py"), "README": text("publish/README.md", "README.md"),
         "프로젝트소개": text("docs/프로젝트소개.md")}
 results = []
 
 
 def check(name, value, expected_str, docs=("보고서",)):
+    """문서 안에 기대 표현이 그대로 있는지 확인. 표현에 숫자 앞뒤 맥락을 함께 넣어 우연 일치를 줄인다."""
     for d in docs:
-        ok = expected_str in DOCS[d]
-        results.append((name, f"{value}", expected_str, d, "O" if ok else "X"))
+        if DOCS[d] is None:
+            results.append((name, f"{value}", expected_str, d, "건너뜀"))
+            continue
+        results.append((name, f"{value}", expected_str, d, "O" if expected_str in DOCS[d] else "X"))
 
 
 def ref(name, value, *_):
-    results.append((name + " (참고, 본문 미사용)", value, "-", "-", "O"))
+    """본문에 쓰지 않는 참고값: 재계산만 해서 기록하고 일치 판정은 하지 않는다."""
+    results.append((name + " (참고, 본문 미사용)", value, "-", "-", "참고"))
 
 
 def one(sql):
@@ -109,7 +118,7 @@ for q_ in ("2025-12", "2026-06"):
     pq = pd.Period(q_)
     out_ = dq[dq.m == pq].tail(3)["nf"].sum()
     rec[q_] = (out_ / 1e12, dq[dq.m == pq + 1].head(10)["nf"].sum() / -out_ * 100)
-check("분기말 회수율(2025.12·2026.06)", {k: (round(a, 2), round(b)) for k, (a, b) in rec.items()},
+ref("분기말 회수율(2025.12·2026.06)", {k: (round(a, 2), round(b)) for k, (a, b) in rec.items()},
       f"각 −{abs(rec['2025-12'][0]):.1f}조 유출 뒤 다음 달 10거래일 회수율 {rec['2025-12'][1]:.0f}%·{rec['2026-06'][1]:.0f}%", ("보고서",))
 
 # ── 개인 vs 장외 (상장 28종목) ──
@@ -168,7 +177,9 @@ rt = query(f"""SELECT series, AVG(value) AS v FROM fact_rate WHERE (series IN ('
                OR (series = 'dep_lt6m' AND bas_dd >= DATE '{END}' - 120) GROUP BY 1""").set_index("series")["v"].astype(float)
 check("KODEX CD 기대수익률", rt["cd91"] - 0.02, f"{rt['cd91'] - 0.02:.2f}%")
 check("CMA 금리", rt["cma"], f"{rt['cma']:.2f}%")
-results.append(("6개월 예금", round(rt["dep_lt6m"], 3), "3.24% 또는 3.25%", "보고서", "O" if ("3.24%" in DOCS["보고서"] or "3.25%" in DOCS["보고서"]) else "X"))
+rep_ = DOCS["보고서"]
+results.append(("6개월 예금", round(rt["dep_lt6m"], 3), "3.24% 또는 3.25%", "보고서",
+                "건너뜀" if rep_ is None else "O" if ("3.24%" in rep_ or "3.25%" in rep_) else "X"))
 
 # ── 1년 CD형 보수 인하 사례 (TIGER 2024.05 인하) ──
 cd = query("""SELECT f.isu_cd, SUM(f.net_flow) FILTER (WHERE f.bas_dd BETWEEN '2024-02-01' AND '2024-04-30') AS pre,
@@ -342,13 +353,74 @@ ref("금현물 ACE·TIGER, KODEX 골드선물", (g2.loc["ACE KRX금현물", "na"
 kgold = query("SELECT COUNT(*) AS n FROM dim_etf e JOIN dim_brand b ON b.brand = e.brand WHERE b.manager = '삼성자산운용' AND e.isu_nm ~ '금현물'")["n"].iloc[0]
 results.append(("KODEX 금현물 상품 수", int(kgold), "0 (없음)", "-", "O" if kgold == 0 else "X"))
 
+
+# ── 제안 ①의 실제 사례: 2026년 11월 경보 (보고서 4쪽, 앱 ②) ──
+MO, MN = "2026-10-30", END
+tn = query(f"""SELECT d.bas_dd::text AS dd, e.sub_category AS sub, {MGR} AS mgr, SUM(d.net_asset)::float8 AS na
+               FROM fact_etf_daily d JOIN dim_etf e USING (isu_cd) LEFT JOIN dim_brand b ON b.brand = e.brand
+               WHERE d.bas_dd IN ('{MO}', '{MN}') AND e.sub_category IN {P} GROUP BY 1, 2, 3""")
+g = tn.pivot_table(index=["dd", "sub"], columns="mgr", values="na", aggfunc="sum").fillna(0)
+tot_ = g.sum(axis=1)
+ks = g["삼성자산운용"] / tot_ * 100
+check("11월 머니마켓 시장 규모", (round(tot_[(MO, "머니마켓")] / 1e12, 2), round(tot_[(MN, "머니마켓")] / 1e12, 2)),
+      f"{tot_[(MO, '머니마켓')] / 1e12:.2f}조 → {tot_[(MN, '머니마켓')] / 1e12:.2f}조", ("보고서",))
+check("11월 머니마켓 내 KODEX 점유율", (round(ks[(MO, "머니마켓")], 2), round(ks[(MN, "머니마켓")], 2)),
+      f"{ks[(MO, '머니마켓')]:.1f}% → {ks[(MN, '머니마켓')]:.1f}%", ("보고서",))
+w0 = tot_[MO] / tot_[MO].sum()
+w1 = tot_[MN] / tot_[MN].sum()
+within = (w0 + w1) / 2 * (ks[MN] - ks[MO])
+for sub_, lab in [("머니마켓", "머니마켓형"), ("CD금리", "CD금리형")]:
+    check(f"11월 하락 기여 {sub_}", round(within[sub_], 2), f"{lab} {abs(within[sub_]):.1f}%p", ("보고서",))
+k_tot = g["삼성자산운용"].groupby(level=0).sum() / tot_.groupby(level=0).sum() * 100
+check("11월 KODEX 전체 점유율", (round(k_tot[MO], 2), round(k_tot[MN], 2)),
+      f"{k_tot[MO]:.1f}% → {k_tot[MN]:.1f}%(−{k_tot[MO] - k_tot[MN]:.1f}%p)", ("보고서",))
+fd = query("""SELECT isu_cd, bas_dd::text AS dd, net_flow::float8 AS nf FROM v_etf_flow_daily
+              WHERE isu_cd IN ('488770', '0043B0', '455890') AND bas_dd BETWEEN '2026-11-01' AND '2026-11-30'""")
+mf = fd.groupby("isu_cd")["nf"].sum() / 1e8
+ind_n = one("""SELECT SUM(net_val) FROM fact_etf_investor WHERE isu_cd = '488770' AND investor = '개인'
+               AND bas_dd BETWEEN '2026-11-01' AND '2026-11-30'""") / 1e8
+day = fd.set_index(["isu_cd", "dd"])["nf"] / 1e8
+check("KODEX 머니마켓 11월 순유출", round(mf["488770"]), f"순유출 {abs(mf['488770']):,.0f}억", ("보고서", "앱"))
+check("KODEX 머니마켓 11월 개인 순매수", round(ind_n), f"{ind_n:,.0f}억 순매수", ("보고서", "앱"))
+check("KODEX 머니마켓 11/26 환매", round(day[("488770", "2026-11-26")]), f"하루 환매 {abs(day[('488770', '2026-11-26')]):,.0f}억", ("보고서", "앱"))
+check("TIGER 머니마켓 11월 순유입", round(mf["0043B0"]), f"+{mf['0043B0']:,.0f}억", ("보고서", "앱"))
+check("TIGER 머니마켓 11/19 설정", round(day[("0043B0", "2026-11-19")]), f"하루 설정 {day[('0043B0', '2026-11-19')]:,.0f}억", ("보고서", "앱"))
+check("RISE 머니마켓 11월 순유입", round(mf["455890"]), f"+{mf['455890']:,.0f}억", ("보고서", "앱"))
+# 머니마켓형: 시장 확대·KODEX 점유율 하락·개인 순매수가 겹친 달 (KODEX 머니마켓 상장 다음 달부터)
+mm = query("SELECT month, manager, SUM(net_asset)::float8 AS na FROM v_monthly WHERE sub_category = '머니마켓' GROUP BY 1, 2")
+mmp = mm.pivot_table(index="month", columns="manager", values="na", aggfunc="sum").fillna(0)
+mi = query("""SELECT DATE_TRUNC('month', i.bas_dd)::date AS month, SUM(i.net_val) FILTER (WHERE i.investor = '개인')::float8 AS ind
+              FROM fact_etf_investor i JOIN dim_etf e USING (isu_cd) JOIN dim_brand b ON b.brand = e.brand
+              WHERE e.sub_category = '머니마켓' AND b.manager = '삼성자산운용' GROUP BY 1""").set_index("month")["ind"]
+mf_m = query("""SELECT month, SUM(net_flow)::float8 AS nf FROM v_monthly
+                WHERE sub_category = '머니마켓' AND manager = '삼성자산운용' GROUP BY 1""").set_index("month")["nf"]
+dd_ = pd.DataFrame({"mkt": mmp.sum(axis=1).diff(), "sh": (mmp["삼성자산운용"] / mmp.sum(axis=1)).diff(), "ind": mi, "nf": mf_m}).dropna()
+dd_ = dd_[pd.to_datetime(dd_.index) >= "2024-09-01"]
+pat = dd_[(dd_.mkt > 0) & (dd_.sh < 0) & (dd_.ind > 0)]
+check("개인 순매수에도 점유율 하락한 달", f"{len(pat)}/{len(dd_)}", f"{len(dd_)}개월 중 {len(pat)}번", ("보고서", "앱"))
+out_m = [str(x)[:7] for x in pat[pat.nf < 0].index]
+results.append(("그중 KODEX 순유출 달", ", ".join(out_m), "2026-11 하나", "-", "O" if out_m == ["2026-11"] else "X"))
+# KB 4주 점유율 경보 횟수 (앱 주간 데이터 기준)
+wk = pd.read_csv(ROOT / "app" / "data" / "weekly.csv")
+wsh = wk.groupby(["week", "mgr"])["net_asset"].sum().unstack()
+kb4 = (wsh["KB자산운용"] / wsh.sum(axis=1) * 100).diff(4).dropna()
+on = kb4 > 0.5
+n_ep = int((on & ~on.shift(1, fill_value=False)).sum())
+check("KB 경보 초과 주", f"{on.sum()}/{len(kb4)}", f"{len(kb4)}주 중 {on.sum()}주", ("보고서", "앱"))
+check("KB 경보 묶은 건수", n_ep, f"묶으면 {n_ep}건", ("보고서", "앱"))
+check("11/30 KB 4주 변화", round(kb4.iloc[-1], 2), f"4주간 +{kb4.iloc[-1]:.1f}%p", ("보고서",))
+# 주식 급락 다음 달 유입 사례 (상관은 약함)
+pf = query(f"SELECT month::text AS m, SUM(net_flow)::float8 / 1e12 AS f FROM v_monthly WHERE sub_category IN {P} GROUP BY 1").set_index("m")["f"]
+check("주식 급락 다음 달 유입 사례", (round(pf["2026-08-01"], 2), round(pf["2026-11-01"], 2)),
+      f"8월 {pf['2026-08-01']:+.1f}조, 26.10 급락 → 11월 {pf['2026-11-01']:+.1f}조".replace("-", "−"), ("보고서",))
+
 # ── 옛 결론 문구가 남아 있는지 ──
 STALE = ["KB 1%", "13~27%", "보수에 민감.", "법인 자금 방어에 가장 취약", "1위는 지키지만 격차는 정체",
          "최저 보수 경쟁사로 이동", "보수가 낮은 경쟁 상품으로 옮겨가며 점유율이 정체", "−0.38조", "-0.38조",
          "장외 설정 추정", "장외로 들어오는", "장외 자금에서는", "장외 몫", "장외 법인 자금"]
 for d, t in DOCS.items():
     for s in STALE:
-        if s in t:
+        if t is not None and s in t:
             results.append(("옛 문구 잔존", "", s, d, "X"))
 
 df = pd.DataFrame(results, columns=["항목", "재계산 값", "문서에서 찾은 표현", "문서", "일치"])
@@ -356,4 +428,6 @@ pd.set_option("display.width", 220)
 pd.set_option("display.max_rows", 200)
 print(df.to_string(index=False))
 bad = df[df["일치"] == "X"]
-print(f"\n검사 {len(df)}건, 불일치 {len(bad)}건")
+skip = int((df["일치"] == "건너뜀").sum())
+print(f"\n검사 {len(df)}건, 불일치 {len(bad)}건" + (f", 문서가 없어 건너뜀 {skip}건" if skip else ""))
+sys.exit(1 if len(bad) else 0)
