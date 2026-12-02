@@ -206,7 +206,7 @@ c = sw[sw["query"] == "category"].pivot(index="dt", columns="term", values="valu
 yr = c.groupby(c.index.year).mean()
 for y in [2023, 2024, 2025, 2026]:
     v = yr.loc[y, "파킹통장"] / yr.loc[y, "파킹형 ETF"]
-    check(f"파킹통장÷파킹형ETF {y}", round(v, 1), f"{y}년 {round(v)}배" if y >= 2024 else f"{round(v)}배", ("보고서", "README") if y >= 2024 else ("보고서",))
+    check(f"파킹통장÷파킹형ETF {y}", round(v, 1), f"{y}년 {round(v)}배" if y >= 2024 else f"{round(v)}배", ("보고서", "앱", "README") if y >= 2024 else ("보고서",))
 v_ = [yr.loc[y, "파킹통장"] / yr.loc[y, "파킹형 ETF"] for y in (2024, 2025, 2026)]
 check("2024년 이후 매년 50배 이상", round(min(v_), 1), "2024년 이후 매년 50배 이상" if min(v_) >= 50 else "(50배 미만인 해 있음)", ("보고서", "앱", "README"))
 
@@ -385,7 +385,7 @@ check("KODEX 머니마켓 11월 순유출", round(mf["488770"]), f"순유출 {ab
 check("KODEX 머니마켓 11월 순유출(1쪽·앱 요약)", round(mf["488770"]), f"{abs(mf['488770']):,.0f}억이 빠졌", ("보고서", "앱", "README"))
 check("KODEX 머니마켓 11월 개인 순매수", round(ind_n), f"{ind_n:,.0f}억 순매수", ("보고서", "앱"))
 check("KODEX 머니마켓 11/26 환매", round(day[("488770", "2026-11-26")]), f"하루 순환매 {abs(day[('488770', '2026-11-26')]):,.0f}억", ("보고서", "README"))
-check("KODEX 머니마켓 11/26 순환매(1쪽)", round(day[("488770", "2026-11-26")]), f"11/26 하루 순환매 {abs(day[('488770', '2026-11-26')]):,.0f}억", ("보고서",))  # 앱 요약은 bigdays에서 계산해 표시
+check("KODEX 머니마켓 11/26 순환매(1쪽·앱 제안 ①)", round(day[("488770", "2026-11-26")]), f"11/26 하루 순환매 {abs(day[('488770', '2026-11-26')]):,.0f}억", ("보고서", "앱"))
 check("TIGER 머니마켓 11월 순유입", round(mf["0043B0"]), f"+{mf['0043B0']:,.0f}억", ("보고서", "앱"))
 check("TIGER 머니마켓 11/19 설정", round(day[("0043B0", "2026-11-19")]), f"하루 순설정 {day[('0043B0', '2026-11-19')]:,.0f}억", ("보고서", "앱"))
 check("RISE 머니마켓 11월 순유입", round(mf["455890"]), f"+{mf['455890']:,.0f}억", ("보고서", "앱"))
