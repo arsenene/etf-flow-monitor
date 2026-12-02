@@ -73,7 +73,7 @@ html, body, [class*="st-"], .stMarkdown, button, input { font-family: Pretendard
 .pkl { font-size: 12px; font-weight: 800; color: #163e6e; background: #fff; border-radius: 6px; padding: 3px 8px; }
 .pk { font-size: 13px; font-weight: 600; color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18);
       border-radius: 999px; padding: 4px 12px; }
-.hero, .phead { box-sizing: border-box; min-height: 196px; display: flex; flex-direction: column; justify-content: center; }
+.hero, .phead { box-sizing: border-box; min-height: 168px; display: flex; flex-direction: column; justify-content: center; }
 [data-testid="stHeaderActionElements"] { display: none !important; }
 .ctitle { font-size: 17px; font-weight: 800; color: #14213a; margin: 2px 0 2px; }
 .csub { font-size: 13px; color: #6b778c; margin-bottom: 8px; }
@@ -95,6 +95,7 @@ html, body, [class*="st-"], .stMarkdown, button, input { font-family: Pretendard
 .fcard h4 { font-size: 16px; font-weight: 800; color: #14213a; margin: 10px 0 6px; line-height: 1.4; }
 .fcard p { font-size: 13.8px; color: #47546a; margin: 0; line-height: 1.6; }
 .fcard .big { font-size: 22px; font-weight: 800; color: #257de0; margin: 8px 0 2px; }
+.fcard .bigsub { font-size: 12px; color: #7a8599; margin: -2px 0 6px; }
 .fcard .case { background: #f1f6fd; border-left: 4px solid #257de0; border-radius: 8px; padding: 9px 12px; font-size: 13.5px; color: #1f2d45; line-height: 1.6; margin-top: 10px; }
 .fcard .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #1f5a9e; background: #eaf2fc;
               border-radius: 6px; padding: 2px 8px; margin-top: 10px; }
@@ -200,7 +201,7 @@ page = st.session_state.nav or NAV[0]
 # ── 메뉴별 머리말: 이 화면이 답하는 질문 · 무엇을 보는지 · 핵심 ──
 PAGE_HEAD = {
     NAV[1]: ("KODEX 점유율, 지금 누가 가져가고 있나?",
-             "운용사별 점유율을 매주 확인하고, KODEX 점유율이 4주 동안 1%p 이상 떨어지면 점검 알림을 띄웁니다. 알림이 켜지면 어느 유형에서 떨어졌는지, 그 유형 KODEX 상품의 가장 큰 환매일, 같은 때 경쟁사의 큰 설정일을 자동으로 찾아 영업팀이 이번 주 확인할 건을 정합니다(요약의 제안 ①). 데이터 기준일 2026-11-30.",
+             "운용사별 점유율을 매주 확인하고, KODEX 점유율이 4주 동안 1%p 이상 떨어지면 점검 알림을 띄웁니다. 알림이 켜지면 어느 유형에서 떨어졌는지, 그 유형 KODEX 상품의 가장 큰 순환매일, 같은 때 경쟁사의 큰 순설정일을 자동으로 찾아 영업팀이 이번 주 확인할 건을 정합니다(요약의 제안 ①). 데이터 기준일 2026-11-30.",
              [f"KODEX {sam_now:.1f}% · 4주 {sam_4w:+.1f}%p", f"경쟁사 동향 KB 4주 {kb_4w:+.1f}%p", "이번 주 확인할 상품·날짜"]),
     NAV[2]: ("파킹형 자금은 언제 들어오고, 언제 빠지나?",
              "금리와 주식시장이 움직일 때 파킹형 ETF로 돈이 들어오고 빠지는 흐름을 보고, 금리가 오를 때·멈출 때 운용사 점유율이 어떻게 바뀌었는지 비교합니다.",
@@ -229,7 +230,7 @@ else:
 <div class="hero">
   <div class="eyebrow">PARKING ETF FLOW MONITOR</div>
   <h1>파킹형 ETF 자금 흐름 모니터</h1>
-  <p>잠깐 쉬는 돈을 넣어 두는 '증권판 파킹통장', 파킹형 ETF 시장에서 KODEX 점유율이 왜 줄었고 어떻게 되찾을지 분석했습니다</p>
+  <p>잠깐 쉬는 돈을 넣어 두는 파킹형 ETF 시장에서 KODEX 점유율이 어디서 하락했는지 살펴보고, 영업팀이 확인할 순환매일과 개인 고객 대상 콘텐츠 실험을 제안합니다</p>
   <div class="chips">
     <span class="chip">기준일 {meta['asof']}</span>
     <span class="chip">KRX · 한국은행 ECOS · 네이버 데이터랩</span>
@@ -249,7 +250,7 @@ if page == NAV[0]:
     <div class="kpis">
       <div class="kpi"><div class="l">파킹형 ETF 시장 규모</div><div class="v">{total_na:.1f}조</div><span class="d flat">머니마켓·CD금리·KOFR 3종류</span></div>
       <div class="kpi"><div class="l">삼성(KODEX) 점유율</div><div class="v">{sam_now:.1f}%</div><span class="d {tone}">{sam_4w:+.1f}%p · 최근 4주</span></div>
-      <div class="kpi"><div class="l">{mm_m.month}월 KODEX 머니마켓 {'순유출' if mm_f < 0 else '순유입'}</div><div class="v">{f"{mm_f / 1e8:,.0f}".replace("-", "−")}억</div><span class="d down">같은 달 개인은 {mm_i / 1e8:+,.0f}억 순매수</span></div>
+      <div class="kpi"><div class="l">{mm_m.month}월 KODEX 머니마켓 상품 {'순유출' if mm_f < 0 else '순유입'}</div><div class="v">{f"{mm_f / 1e8:,.0f}".replace("-", "−")}억</div><span class="d flat">개인 장내 순매수 {mm_i / 1e8:+,.0f}억</span></div>
       <div class="kpi"><div class="l">기준금리</div><div class="v">{meta['base_rate']:.2f}%</div><span class="d flat">CD 91일 {meta['cd91']:.2f}% · KOFR {meta['kofr']:.2f}%</span></div>
     </div>
     """, unsafe_allow_html=True)
@@ -257,12 +258,12 @@ if page == NAV[0]:
     st.markdown('<div class="sec">핵심 발견</div>', unsafe_allow_html=True)
     st.markdown("""
     <div class="grid3">
-      <div class="fcard"><span class="no">1</span><h4>이번 저금리 유지기 1년 동안 KODEX 점유율이 5%p 떨어졌고, 11월 말에도 되찾지 못했다</h4>
-        <div class="big">56.5% → 51.5%</div><p>2025.7~2026.7에 KODEX 점유율이 떨어지는 동안 KB는 9.6% → 13.1%로 올랐습니다. 금리가 다시 오르며 10월 54.2%까지 회복했지만 11월 52.2%로 되돌아왔습니다. 이전 고금리 유지기에는 오히려 올랐으므로, 금리가 멈추면 늘 잃는다는 뜻은 아닙니다.</p></div>
-<div class="fcard"><span class="no">2</span><h4>11월, 개인은 KODEX 머니마켓을 샀는데 상품에서는 돈이 빠졌다</h4>
-        <div class="big">−2,934억</div><p>11월 머니마켓형 시장은 3,041억 커졌고 개인은 KODEX 머니마켓액티브를 1,456억 순매수했지만, 이 상품에서는 2,934억이 빠졌습니다(11/26 하루 환매 5,201억). 상장 후 시장이 커지고 개인이 순매수했는데도 KODEX 점유율이 떨어진 달은 27개월 중 6번이었고, 그중 5번은 KODEX에도 돈이 들어왔지만 경쟁사가 더 빨리 컸습니다. 상품에서 돈이 빠지기까지 한 달은 11월뿐입니다.</p></div>
+      <div class="fcard"><span class="no">1</span><h4>저금리 유지기에 5%p 잃은 KODEX 점유율, 11월 말에도 회복 못 했다</h4>
+        <div class="big">56.5% → 51.5% → 52.2%</div><div class="bigsub">2025.6 말 → 2026.7.15 → 2026.11 말 (파킹형 전체 순자산 기준)</div><p>그사이 KB는 9.6% → 13.1%로 올랐습니다. 10월 54.2%까지 회복했지만 11월 52.2%로 되돌아왔습니다. 이전 고금리 유지기에는 오히려 올랐습니다.</p></div>
+<div class="fcard"><span class="no">2</span><h4>11월, 개인은 샀지만 KODEX 머니마켓에서는 자금이 빠졌다</h4>
+        <div class="big">상품 순유출 2,934억</div><p>11월 머니마켓형 시장은 3,041억 커졌고, 개인도 KODEX 머니마켓액티브를 1,456억 순매수했습니다. 그런데 이 상품은 한 달 동안 설정보다 환매가 많아 2,934억이 빠졌습니다.</p></div>
       <div class="fcard"><span class="no">3</span><h4>네이버에서 '파킹통장' 검색은 '파킹형 ETF'보다 59배 많았다</h4>
-        <div class="big">59배</div><p>2024년 이후 매년 50배 이상이었습니다(2024년 54배, 2025년 53배, 2026년 59배). 파킹형 상품명 검색(KODEX·TIGER·RISE 3사, 최근 52주) 중 92%가 KODEX입니다.</p></div>
+        <div class="big">59배</div><div class="bigsub">2026년 1~11월 · 네이버 데이터랩</div><p>2024년 이후 매년 50배 이상(2024년 54배, 2025년 53배, 2026년 59배). 상품명 검색(KODEX·TIGER·RISE, 최근 52주)은 92%가 KODEX입니다.</p></div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -270,12 +271,12 @@ if page == NAV[0]:
     st.markdown("""
     <div class="grid2">
       <div class="fcard"><h4>① KODEX 점유율 하락 주간 점검: 이번 주 확인할 상품·날짜를 영업팀에 지정</h4>
-        <p>KODEX 점유율이 4주간 1%p 이상 떨어지면 알림을 띄우고, 하락이 난 유형의 KODEX 상품과 경쟁사의 큰 설정·환매일을 자동으로 찾습니다. KODEX 상품에서 돈이 빠졌으면 그 환매 건의 경위를, 돈은 들어왔지만 시장보다 덜 늘었으면 경쟁사 신규 자금과 자사 판매 채널을 점검하도록 영업팀에 요청합니다.</p>
-        <div class="case"><b>2026년 11월 실제 사례</b> 발견 2처럼 개인은 사는데 상품에서 돈이 빠졌으므로, 개인 광고보다 <b>11/26 환매 5,201억 건의 판매사 확인</b>을 먼저 요청합니다.</div>
+        <p>KODEX 점유율이 4주간 1%p 이상 떨어지면 알림을 띄우고, 하락이 난 유형의 KODEX 상품과 경쟁사의 큰 순설정·순환매일을 자동으로 찾습니다. KODEX 상품에서 돈이 빠졌으면 그날 순환매의 경위를, 돈은 들어왔지만 시장보다 덜 늘었으면 경쟁사 신규 자금과 자사 판매 채널을 점검하도록 영업팀에 요청합니다.</p>
+        <div class="case"><b>2026년 11월 실제 사례</b> 발견 2처럼 개인은 사는데 상품에서 돈이 빠졌으므로, 개인 광고보다 <b>11/26 하루 순환매 5,201억</b>의 경위를 판매사에 먼저 확인합니다.</div>
         <span class="tag">목표 · 다음 정체기 하락폭 5%p → 2%p 이내 (알림 중 경위를 확인한 비율도 기록)</span>
-        <details><summary>세부 계획</summary><p><b>왜 11월인가</b> 시장이 커지고 개인도 샀는데 KODEX 점유율이 떨어진 달은 27개월 중 6번. 앞의 5번은 KODEX에도 돈이 들어왔지만 경쟁사가 더 빨리 컸고, 상품에서 실제로 돈이 빠지기까지 한 달은 2026년 11월 한 번뿐. 11월 KODEX 점유율 하락 2.0%p 중 머니마켓형 1.2%p. 같은 달 TIGER +4,724억(11/19 하루 설정 5,635억), KB(RISE) +3,561억은 비교할 시장 사건으로만 표시. 같은 고객의 이동인지는 공개 데이터로 알 수 없음<br><b>알림 규칙</b> 파킹형 전체 KODEX 점유율 4주 −1%p 이상(운영하며 조정). 75주 중 21주, 연속된 주를 묶으면 7건이며 그중 2건은 'KB 4주 +0.5%p' 기준이었다면 놓쳤을 건. KB 급상승은 경쟁사 동향 신호로 따로 표시<br><b>분기말 점검</b> 분기말 월말 3일 일평균 −195억(보통 달 +924억)이 반복되어 분기 마지막 주에 재예치 일정 안내<br><b>설득 자료</b> KODEX CD금리 일평균 거래대금 4,563억, 자사 저보수 대안 KODEX CD금리(총보수 0.02%). KOFR 보수 인하는 신중(0.05% → 0.03%이면 보수 수입 유지에 순자산 +67% 필요)</p></details></div>
+        <details><summary>세부 계획</summary><p><b>왜 11월인가</b> 머니마켓형 시장이 커지고 개인이 순매수했는데도 머니마켓형 내 KODEX 점유율이 떨어진 달은 27개월 중 6번. 그중 5번은 KODEX에도 돈이 들어왔지만 경쟁사가 더 빨리 컸고, 그 6개월 중 상품에서 돈이 빠진 달은 2026년 11월뿐. 월간 순유출(2,934억)보다 11/26 하루 순환매(5,201억)가 큰 것은 다른 날 순유입과 상계됐기 때문. 11월 KODEX 점유율 하락 2.0%p 중 머니마켓형 1.2%p. 같은 달 TIGER +4,724억(11/19 하루 순설정 5,635억), KB(RISE) +3,561억은 비교할 시장 사건으로만 표시. 같은 고객의 이동인지는 공개 데이터로 알 수 없음<br><b>알림 규칙</b> 파킹형 전체 KODEX 점유율 4주 −1%p 이상(운영하며 조정). 75주 중 21주, 연속된 주를 묶으면 7건이며 그중 2건은 'KB 4주 +0.5%p' 기준이었다면 놓쳤을 건. KB 급상승은 경쟁사 동향 신호로 따로 표시<br><b>분기말 점검</b> 분기말 월말 3일 일평균 −195억(보통 달 +924억)이 반복되어 분기 마지막 주에 재예치 일정 안내<br><b>설득 자료</b> KODEX CD금리 일평균 거래대금 4,563억, 자사 저보수 대안 KODEX CD금리(총보수 0.02%). KOFR 보수 인하는 신중(0.05% → 0.03%이면 보수 수입 유지에 순자산 +67% 필요)</p></details></div>
       <div class="fcard"><h4>② '파킹통장' 검색자 대상 콘텐츠 비교 실험</h4>
-        <p>네이버에서 '파킹통장 비교'·'파킹통장 대신'·'CMA' 등을 검색해 KODEX 광고로 들어온 사람을 둘로 나눠, 한쪽에는 "이 돈을 언제 다시 쓸 예정인가요?"로 시작하는 설명형 "파킹통장과 파킹형 ETF, 무엇이 다를까?", 다른 쪽에는 상품형 "KODEX 머니마켓액티브, 투자 전 알아둘 세 가지"를 4주간 보여줍니다. 증권사로 넘어가는 사람이 더 많은 쪽을 키웁니다.</p>
+        <p>네이버에서 '파킹통장 비교'·'파킹통장 대신'·'CMA' 등을 검색해 KODEX 광고로 들어온 사람을 둘로 나눠, 한쪽에는 "이 돈을 언제 다시 쓸 예정인가요?"로 시작하는 설명형 "파킹통장과 파킹형 ETF, 무엇이 다를까?", 다른 쪽에는 상품형 "KODEX 머니마켓액티브, 투자 전 알아둘 세 가지"를 4주간 보여줍니다. 두 본문을 본 방문자 중 증권사 이동 버튼을 누른 비율을 비교하고, 개선폭과 비용이 사전 기준을 충족하면 확대합니다.</p>
         <span class="tag">판단 지표 · 판매사 이동 버튼을 누른 고유 방문자 ÷ 배정된 고유 방문자</span>
         <details><summary>세부 계획</summary><p><b>왜 이 검색자인가</b> 파킹통장 검색이 파킹형 ETF의 59배. 유튜브 검색 상위 50건 중 원화 파킹형 ETF 관련 제목은 '파킹통장' 0건, '파킹통장 비교' 2건, '파킹형 ETF' 47건(12/3, 제목 기준이며 설명란에만 언급한 영상은 따로 있음). 12/3 확인한 네이버 '파킹통장' 검색광고 화면에는 은행·증권금융·보험 상품만<br><b>검색어 순서</b> 이미 다른 선택지를 찾는 '파킹통장 비교'·'파킹통장 대신'·'CMA'부터 시작하고 '파킹통장' 단독은 그다음에 시험(검색 의도가 통장이라 전환이 낮을 수 있어 작은 예산으로 확인)<br><b>채널</b> 네이버 검색광고(파워링크), 다음으로 유튜브 검색광고<br><b>두 본문</b> 설명형은 "이 돈을 언제 다시 쓸 예정인가요?"를 첫 질문으로 두고 다시 쓸 시점 → 원금 변동 가능성 → 매도 후 현금이 들어오는 날(2영업일 뒤) 순서로 설명한 뒤 예금자보호·금액 한도·세금·비용 비교표, 상품형은 손실 가능성·분배금과 세금·비용. 수집한 영상들이 다룬 주제(<a href="https://youtu.be/10vzD2N4iio" target="_blank">손실</a>·<a href="https://youtu.be/s-bQCRShmj0" target="_blank">세금</a>·<a href="https://youtu.be/zh1VhoqePfg" target="_blank">수수료</a>)를 두 안의 소재로 사용<br><b>연령대</b> 판단은 전체 결과로 먼저 하고, 방문자가 충분히 모이면 연령대별로 확인. 젊을수록 'ETF'라는 말로 찾지 않아(파킹통장÷파킹형 ETF 검색 비율: 20대 220배, 50대 이상 23배) "20~30대는 설명형이 낫다"는 가설을 미리 적어 둠<br><b>메시지 원칙</b> 광고·본문 모두 "예금이 아닌 투자상품"임을 먼저 밝히고, 예금과 같은 선에서 비교하지 않으며 예금자보호 미적용·원금 손실 가능·매도 대금 2영업일 후 입금·수익률 비보장을 표시, 준법감시 사전 심의<br><b>확대·중단</b> 집행 전에 클릭당 허용 비용과 의미 있는 최소 개선폭을 정함. 4주 뒤 그 이상 차이가 나면 나은 쪽 확대, 불분명하면 확대 보류, 둘 다 허용 비용을 넘으면 중단. 매수 전환은 판매사 집계를 받으면 추가</p></details></div>
     </div>
@@ -332,7 +333,7 @@ if page == NAV[1]:
         bd = bigdays[(bigdays["bas_dd"] >= d0) & (bigdays["bas_dd"] <= d1)].merge(info, on="isu_cd")
         bd = bd[bd["sub_category"] == top]
         kx, kbd = wk_[wk_["mgr"] == "삼성자산운용"], bd[bd["mgr"] == "삼성자산운용"]
-        head("이번 주 무엇을 확인할까", f"파킹형 전체 · {d0:%m/%d}~{min(d1, pd.Timestamp(meta['asof'])):%m/%d} 4주 · KODEX 점유율 변화를 유형별로 나누고, 기여가 가장 큰 유형의 큰 설정·환매일(하루 300억 이상)을 자동으로 찾음")
+        head("이번 주 무엇을 확인할까", f"파킹형 전체 · {d0:%m/%d}~{min(d1, pd.Timestamp(meta['asof'])):%m/%d} 4주 · KODEX 점유율 변화를 유형별로 나누고, 기여가 가장 큰 유형의 큰 순설정·순환매일(하루 300억 이상, 설정·환매가 상계된 순액)을 자동으로 찾음")
         dec = pd.DataFrame({"유형": contrib.index, "유형 내 KODEX 점유율": [f"{s_old[c]:.1f}% → {s_now[c]:.1f}%" for c in contrib.index],
                             "기여(%p)": [f"{v:+.2f}" for v in contrib.values]})
         c1, c2, c3 = st.columns([1.15, 1.45, 1.3])
@@ -346,7 +347,7 @@ if page == NAV[1]:
                 d_ = kbd[(kbd["isu_cd"] == r["isu_cd"]) & (kbd["net_flow"] < 0)]
                 mn = d_.loc[d_["net_flow"].idxmin()] if not d_.empty else None
                 rows.append({"상품": r["isu_nm"].replace("KODEX ", ""), "4주 유입": round(r["net_flow"] / 1e8), "개인": round(r["ind"] / 1e8),
-                             "최대 환매일": f"{mn['bas_dd']:%m/%d} {mn['net_flow'] / 1e8:,.0f}" if mn is not None else "-"})
+                             "최대 순환매일": f"{mn['bas_dd']:%m/%d} {mn['net_flow'] / 1e8:,.0f}" if mn is not None else "-"})
             st.dataframe(pd.DataFrame(rows), hide_index=True, width=W)
         with c3:
             st.markdown("**3. 같은 유형 경쟁사** (억 원)")
@@ -357,7 +358,7 @@ if page == NAV[1]:
                     continue
                 mx = gd.loc[gd["net_flow"].idxmax()] if not gd.empty else None
                 rows.append({"운용사": LABEL[g_], "4주 유입": round(g["net_flow"].sum() / 1e8),
-                             "최대 설정일": f"{mx['bas_dd']:%m/%d} {mx['isu_nm'].split()[0]} +{mx['net_flow'] / 1e8:,.0f}" if mx is not None else "-"})
+                             "최대 순설정일": f"{mx['bas_dd']:%m/%d} {mx['isu_nm'].split()[0]} +{mx['net_flow'] / 1e8:,.0f}" if mx is not None else "-"})
             st.dataframe(pd.DataFrame(rows), hide_index=True, width=W)
         k_flow = kx["net_flow"].sum() / 1e8
         cbd = bd[(bd["mgr"] != "삼성자산운용") & (bd["net_flow"] > 0)]
@@ -367,8 +368,8 @@ if page == NAV[1]:
             ind_b = kx.loc[kx["isu_cd"] == big["isu_cd"], "ind"].sum() / 1e8
             why = (f"같은 기간 이 상품의 개인 장내 순매수는 {ind_b:+,.0f}억이라 개인 광고보다 이 건 확인이 먼저" if ind_b > 0
                    else f"같은 기간 개인 장내 순매수도 {ind_b:+,.0f}억이라 개인 이탈 여부도 함께 확인")
-            insight(f"<b>하락 방식: KODEX 상품에서 돈이 빠짐</b>({top}형 KODEX 4주 {k_flow:+,.0f}억) → 이번 주 확인 요청: <b>{big['isu_nm']} {big['bas_dd']:%m/%d} 환매 {abs(big['net_flow']) / 1e8:,.0f}억</b>의 판매사·법인 경위와 후속 자금 일정. "
-                    f"{why}. 경쟁사 설정일은 비교할 시장 사건으로만 표시")
+            insight(f"<b>하락 방식: KODEX 상품에서 돈이 빠짐</b>({top}형 KODEX 4주 {k_flow:+,.0f}억) → 이번 주 확인 요청: <b>{big['isu_nm']} {big['bas_dd']:%m/%d} 하루 순환매 {abs(big['net_flow']) / 1e8:,.0f}억</b>의 판매사·법인 경위와 후속 자금 일정. "
+                    f"{why}. 경쟁사 순설정일은 비교할 시장 사건으로만 표시")
         else:
             # (가) KODEX에도 돈이 들어왔지만 시장보다 덜 늘어남 → 경쟁사 신규 자금과 자사 채널 점검
             top_c = cbd.loc[cbd["net_flow"].idxmax()] if not cbd.empty else None
