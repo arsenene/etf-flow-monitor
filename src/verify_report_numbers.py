@@ -175,11 +175,10 @@ check("KOFR 보수 인하 손익분기", f"+{need / 1e12:.2f}조 ({(0.05 / 0.03 
 # ── 수익률 비교 ──
 rt = query(f"""SELECT series, AVG(value) AS v FROM fact_rate WHERE (series IN ('cd91','cma') AND bas_dd > DATE '{END}' - 91)
                OR (series = 'dep_lt6m' AND bas_dd >= DATE '{END}' - 120) GROUP BY 1""").set_index("series")["v"].astype(float)
-check("KODEX CD 기대수익률", rt["cd91"] - 0.02, f"{rt['cd91'] - 0.02:.2f}%")
-check("CMA 금리", rt["cma"], f"{rt['cma']:.2f}%")
-rep_ = DOCS["보고서"]
-results.append(("6개월 예금", round(rt["dep_lt6m"], 3), "3.24% 또는 3.25%", "보고서",
-                "건너뜀" if rep_ is None else "O" if ("3.24%" in rep_ or "3.25%" in rep_) else "X"))
+# 제안 ②는 "예금과 같은 선에서 비교하지 않는다"는 원칙이라 본문에서 금리 비교를 뺐다(참고로만 재계산)
+ref("KODEX CD 기대수익률", round(rt["cd91"] - 0.02, 2))
+ref("CMA 금리", round(rt["cma"], 2))
+ref("6개월 예금", round(rt["dep_lt6m"], 3))
 
 # ── 1년 CD형 보수 인하 사례 (TIGER 2024.05 인하) ──
 cd = query("""SELECT f.isu_cd, SUM(f.net_flow) FILTER (WHERE f.bas_dd BETWEEN '2024-02-01' AND '2024-04-30') AS pre,
@@ -425,6 +424,15 @@ try:
           f"파킹통장의 {ag['CMA÷파킹통장'].min():.2f}~{ag['CMA÷파킹통장'].max():.2f}배", ("보고서",))
 except (IndexError, FileNotFoundError):
     results.append(("연령대별 검색", "-", "원본 엑셀 없음", "-", "건너뜀"))
+
+# ── 유튜브 "파킹통장" 검색 상위 50건 중 파킹형 ETF 영상 수 (보고서 4쪽, 앱 요약 제안 ②) ──
+try:
+    from youtube_search_check import summarize
+    _, yt = summarize()
+    check("유튜브 '파킹통장' 상위 50건 중 파킹형 ETF", yt["파킹통장"]["etf"],
+          f"상위 {yt['파킹통장']['n']}건 중 파킹형 ETF 영상 {yt['파킹통장']['etf']}건", ("보고서", "앱"))
+except FileNotFoundError:
+    results.append(("유튜브 검색", "-", "수집 결과 없음", "-", "건너뜀"))
 check("보고서 작성자 이름", "이승태", "이승태 · 2026.12", ("보고서",))
 
 # ── 옛 결론 문구가 남아 있는지 ──
