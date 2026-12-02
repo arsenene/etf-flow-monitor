@@ -154,6 +154,27 @@ check("엄격 기준 개인 외 비중", off_s.sum() / st_["flow"].sum() * 100, 
 check("엄격 기준 KODEX 몫", off_s["삼성자산운용"] / off_s.sum() * 100, f"KODEX 몫 {off_s['삼성자산운용'] / off_s.sum() * 100:.0f}%", ("보고서", "앱"))
 check("기관 세부 데이터 커버리지", st_["flow_det"].sum() / st_["flow"].sum() * 100, f"{st_['flow_det'].sum() / st_['flow'].sum() * 100:.0f}%", ("보고서", "앱"))
 
+# 저금리 유지기(점유율을 잃은 기간)의 개인 vs 개인 외: 발견 2
+lr = query(f"""
+    WITH f AS (SELECT isu_cd, SUM(net_flow) AS flow FROM v_etf_flow_daily WHERE bas_dd BETWEEN '2025-07-01' AND '2026-07-15' GROUP BY 1),
+         i AS (SELECT isu_cd, SUM(net_val) FILTER (WHERE investor = '개인') AS ind FROM fact_etf_investor
+               WHERE bas_dd BETWEEN '2025-07-01' AND '2026-07-15' GROUP BY 1)
+    SELECT {MGR} AS mgr, SUM(f.flow) AS flow, SUM(COALESCE(i.ind, 0)) AS ind
+    FROM dim_etf e JOIN f USING (isu_cd) LEFT JOIN i USING (isu_cd) LEFT JOIN dim_brand b ON b.brand = e.brand
+    WHERE e.sub_category IN {P} GROUP BY 1""").set_index("mgr").astype(float)
+lr_off = lr["flow"] - lr["ind"]
+lr_k = lr.loc["삼성자산운용", "ind"] / lr["ind"].sum() * 100
+ALL3 = ("보고서", "앱", "README")
+check("저금리 KODEX 개인 순매수 몫", round(lr_k, 1), f"개인 순매수의 {lr_k:.0f}%가 KODEX", ALL3)
+check("저금리 개인 순매수 합계·KODEX", (round(lr["ind"].sum() / 1e12, 2), round(lr.loc["삼성자산운용", "ind"] / 1e12, 2)),
+      f"{lr['ind'].sum() / 1e12:.2f}조 중 {lr.loc['삼성자산운용', 'ind'] / 1e12:.2f}조 순매수", ("보고서", "README"))
+check("저금리 KODEX 개인 순매수(앱)", round(lr.loc["삼성자산운용", "ind"] / 1e12, 2), f"KODEX를 {lr.loc['삼성자산운용', 'ind'] / 1e12:.2f}조 순매수", ("앱",))
+check("저금리 KODEX 개인 외 자금", round(lr_off["삼성자산운용"] / 1e12, 2),
+      f"개인 외 자금이 {abs(lr_off['삼성자산운용']) / 1e12:.2f}조 빠" if lr_off["삼성자산운용"] < 0 else "(개인 외 순유입)", ALL3 + ("프로젝트소개",))
+check("저금리 KB 개인 순매수", round(lr.loc["KB자산운용", "ind"] / 1e12, 2),
+      f"개인이 {abs(lr.loc['KB자산운용', 'ind']) / 1e12:.2f}조" if lr.loc["KB자산운용", "ind"] < 0 else "(KB 개인 순매수)", ALL3 + ("프로젝트소개",))
+check("저금리 KB 개인 외 자금", round(lr_off["KB자산운용"] / 1e12, 2), f"개인 외 자금이 {lr_off['KB자산운용'] / 1e12:.2f}조 들어왔", ALL3 + ("프로젝트소개",))
+
 # ── 월별 흐름, 분기말 ──
 mf = query(f"""SELECT month, SUM(net_flow) AS f FROM v_monthly WHERE sub_category IN {P} GROUP BY 1""").set_index("month")["f"].astype(float)
 for m, lab in [("2026-09-01", "9월"), ("2026-10-01", "10월")]:
@@ -460,7 +481,7 @@ check("보고서 작성자 이름", "이승태", "이승태 · 2026.12", ("보�
 STALE = ["KB 1%", "13~27%", "보수에 민감.", "법인 자금 방어에 가장 취약", "1위는 지키지만 격차는 정체",
          "최저 보수 경쟁사로 이동", "보수가 낮은 경쟁 상품으로 옮겨가며 점유율이 정체", "−0.38조", "-0.38조",
          "장외 설정 추정", "장외로 들어오는", "[성명]", "장외 자금에서는", "장외 몫", "장외 법인 자금",
-         "가장 큰 수혜", "최대 수혜", "환매 건", "하루 환매 5,201", "하루 설정 5,635", "사람이 더 많은 쪽", "왜 줄었고 어떻게 되찾을지", "점유율을 움직이는 것은 개인 매수가 아니라", "격차는 줄지 않", "이후 줄지 않았", "아직 되찾지 못했다", "개인 매수로 설명되지 않는 돈", "ETF가 거의 없음", "반복되는 질문", "파킹형 ETF 영상 0건", "나은 쪽으로 확대", "기관·법인 자금 중심", "27개월 중 처음", "경쟁사 점유율 상승 알림", "상세 방문자 중", "개인이 순매수했는데도 점유율이 떨어진 달"]
+         "가장 큰 수혜", "최대 수혜", "환매 건", "하루 환매 5,201", "하루 설정 5,635", "사람이 더 많은 쪽", "왜 줄었고 어떻게 되찾을지", "점유율을 움직이는 것은 개인 매수가 아니라", "격차는 줄지 않", "이후 줄지 않았", "아직 되찾지 못했다", "개인 매수로 설명되지 않는 돈", "ETF가 거의 없음", "반복되는 질문", "파킹형 ETF 영상 0건", "나은 쪽으로 확대", "기관·법인 자금 중심", "27개월 중 처음", "경쟁사 점유율 상승 알림", "상세 방문자 중", "개인이 순매수했는데도 점유율이 떨어진 달", "11월, 개인은 샀지만 KODEX 머니마켓에서는", "콘텐츠 비교 실험", "콘텐츠 실험", "하루 5,201억 환매 한 건"]
 for d, t in DOCS.items():
     for s in STALE:
         if t is not None and s in t:
