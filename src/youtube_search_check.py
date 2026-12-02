@@ -31,6 +31,8 @@ COND = dict(part="snippet", type="video", maxResults=50, order="relevance", regi
 ETF_RE = re.compile(r"ETF|이티에프|파킹형|머니마켓|CD금리|KOFR|코퍼|KODEX|코덱스|TIGER|타이거|RISE|ACE|SOL\s|PLUS|1Q|MMF형", re.I)
 # 제목 규칙에 걸렸지만 원화 파킹형 ETF가 아닌 영상(직접 확인): 배당 ETF, 달러 ETF 2건, 'MMF형 CMA'
 NOT_PARKING = {"EmdwTA8p_tU", "w-K34V2DDGA", "mirRm6TXp4g", "bAmK_TtLsEE"}
+# 설명란 점검은 원화 파킹형 ETF를 직접 가리키는 말만 센다(설명란의 광고 링크 "ETF투자", 달러 ETF, "MMF형 CMA"는 제외)
+DESC_RE = re.compile(r"파킹형?\s?ETF|머니마켓\s?(ETF|액티브)|CD금리\s?(ETF|액티브)|KOFR|KODEX|코덱스|TIGER\s|RISE\s", re.I)
 
 
 def get(endpoint, params):
@@ -78,7 +80,9 @@ def summarize(top=50):
         for q in qs:
             ids = [v for v, x in V.items() if any(h["q"] == q and h["rank"] <= top for h in x["queries"])]
             etf = [v for v in ids if v not in NOT_PARKING and ETF_RE.search(V[v].get("title", ""))]
-            out[q] = {"group": grp, "n": len(ids), "etf": len(etf)}
+            desc_only = [v for v in ids if v not in NOT_PARKING and not ETF_RE.search(V[v].get("title", ""))
+                         and DESC_RE.search(V[v].get("desc", ""))]
+            out[q] = {"group": grp, "n": len(ids), "etf": len(etf), "desc_only": len(desc_only)}
     return R["meta"], out
 
 
@@ -93,4 +97,4 @@ if __name__ == "__main__":
     meta, res = summarize()
     print("수집일", meta["collected"], "| 조건", meta["cond"])
     for q, r in res.items():
-        print(f"[{r['group']}] {q}: 상위 {r['n']}건 중 원화 파킹형 ETF 제목 {r['etf']}건")
+        print(f"[{r['group']}] {q}: 상위 {r['n']}건 중 원화 파킹형 ETF 제목 {r['etf']}건 (제목엔 없고 설명란에만 파킹형 ETF 언급 {r['desc_only']}건)")
