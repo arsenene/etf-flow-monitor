@@ -64,8 +64,6 @@ html, body, [class*="st-"], .stMarkdown, button, input { font-family: Pretendard
 .hero a.btn { margin-left: auto; background: #fff; color: #163e6e !important; border-radius: 999px; padding: 6px 14px;
               font-size: 13px; font-weight: 700; text-decoration: none; }
 [class*="st-key-card"] { background: #fff !important; border: 1px solid #e6eaf1 !important; border-radius: 16px !important; box-shadow: 0 1px 3px rgba(16,24,40,.05); padding: 18px 20px !important; }
-[class*="st-key-card_go"] button { border-radius: 10px !important; background: #eaf2fc !important; border: none !important; }
-[class*="st-key-card_go"] button p { color: #163e6e !important; font-weight: 700 !important; }
 .phead { background: #fff; border: 1px solid #e6eaf1; border-left: 5px solid #163e6e; border-radius: 16px; padding: 22px 28px 18px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(16,24,40,.05); }
 .phead .eyebrow { font-size: 13px; font-weight: 700; color: #257de0; letter-spacing: .3px; }
 .phead h2 { font-size: 24px; font-weight: 800; color: #14213a; margin: 4px 0 6px; padding: 0; }
@@ -174,10 +172,6 @@ if "nav" not in st.session_state:
     st.session_state.nav = NAV[0]
 
 
-def go_to(page):
-    st.session_state.nav = page
-
-
 with st.sidebar:
     st.markdown('<div class="sb-brand"><span>PARKING ETF</span>자금 흐름 모니터</div><div class="sb-label">목차</div>', unsafe_allow_html=True)
     st.radio("목차", NAV, key="nav", label_visibility="collapsed")
@@ -270,17 +264,7 @@ if page == NAV[0]:
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown('<div class="sec">더 자세히 보기</div>', unsafe_allow_html=True)
-    GUIDE = [(NAV[1], "운용사별 점유율 추이, KB 점유율 경보, 경보 시 점검 순서"),
-             (NAV[2], "금리·주식시장과 자금 흐름, 금리 국면별 점유율 변화"),
-             (NAV[3], "개인 순매수 vs 그 밖의 돈, 네이버 검색, 종목별 상세"),
-             (NAV[4], "데이터 출처, 순유입 계산 방법, SQL 최적화, 한계")]
-    cols = st.columns(4)
-    for c, (pg_name, desc) in zip(cols, GUIDE):
-        with c, st.container(border=True, key=f"card_go_{pg_name[0]}"):
-            st.markdown(f'<div class="ctitle" style="font-size:15.5px">{pg_name}</div><div class="csub" style="min-height:42px">{desc}</div>',
-                        unsafe_allow_html=True)
-            st.button("바로 가기 →", key=f"go_{pg_name}", on_click=go_to, args=(pg_name,), width="stretch")
+    st.markdown('<div class="note" style="margin-top:14px">근거 차트와 경보 화면은 왼쪽 목차 ②~⑥에서 볼 수 있습니다 (휴대폰에서는 왼쪽 위 » 버튼으로 목차를 엽니다)</div>', unsafe_allow_html=True)
 
 # ── 2. 점유율 모니터링 ──
 if page == NAV[1]:
