@@ -59,6 +59,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--test", metavar="ISU_CD", help="최근 1개월만 받아서 열 구조 출력")
     ap.add_argument("--all-parking", action="store_true", help="파킹형 전체 종목 수집")
+    ap.add_argument("--since", metavar="YYYYMMDD", help="증분 수집: 이 날짜부터 --end 까지만 받아 {코드}_inc.csv 로 저장")
+    ap.add_argument("--end", default=END, metavar="YYYYMMDD")
     args = ap.parse_args()
 
     if args.test:
@@ -74,6 +76,16 @@ def main():
             tickers = [r[0] for r in conn.execute(
                 "SELECT isu_cd FROM dim_etf WHERE sub_category IN ('머니마켓','CD금리','KOFR') "
                 "AND last_seen = (SELECT MAX(bas_dd) FROM fact_etf_daily) ORDER BY isu_cd")]  # 상장폐지 제외
+    if args.since:  # 주간 갱신(update_weekly.py)용 증분 수집
+        for isu_cd in tickers:
+            try:
+                df = fetch(isu_cd, args.since, args.end)
+            except Exception as e:
+                print(f"{isu_cd}: 증분 수집 실패 ({type(e).__name__}) → 건너뜀")
+                continue
+            df.to_csv(KRX_CSV_DIR / f"{isu_cd}_inc.csv", encoding="cp949")
+            print(f"{isu_cd}: {args.since}~{args.end}, {len(df)}행 → {isu_cd}_inc.csv")
+        return
     for isu_cd in tickers:
         if (KRX_CSV_DIR / f"{isu_cd}_auto.csv").exists():
             print(f"{isu_cd}: 자동 수집 파일 있음 → 건너뜀")

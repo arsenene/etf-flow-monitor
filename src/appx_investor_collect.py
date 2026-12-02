@@ -33,10 +33,10 @@ def targets():
     return [(r[0], r[1].strftime("%Y%m%d")) for r in rows]
 
 
-def fetch(isu_cd, start):
+def fetch(isu_cd, start, end=END):
     parts = []
     s = dt.datetime.strptime(start, "%Y%m%d").date()
-    e = dt.datetime.strptime(END, "%Y%m%d").date()
+    e = dt.datetime.strptime(end, "%Y%m%d").date()
     while s <= e:
         t = min(s + dt.timedelta(days=CHUNK_DAYS), e)
         parts.append(stock.get_etf_trading_volume_and_value(s.strftime("%Y%m%d"), t.strftime("%Y%m%d"), isu_cd, "거래대금", "순매수"))
@@ -57,7 +57,7 @@ def load():
         n = 0
         for p in sorted(OUT.glob("*.csv")):
             df = pd.read_csv(p, parse_dates=["bas_dd"]).melt(id_vars="bas_dd", var_name="investor", value_name="net_val")
-            df["isu_cd"] = p.stem
+            df["isu_cd"] = p.stem.split("_")[0]  # {코드}.csv 또는 증분 {코드}_inc.csv
             cur.executemany("""INSERT INTO fact_etf_investor_appx (bas_dd, isu_cd, investor, net_val) VALUES (%s, %s, %s, %s)
                                ON CONFLICT (bas_dd, isu_cd, investor) DO UPDATE SET net_val = EXCLUDED.net_val""",
                             [(r.bas_dd.date(), r.isu_cd, r.investor, float(r.net_val)) for r in df.itertuples()])
@@ -69,8 +69,18 @@ def load():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--load", action="store_true")
+    ap.add_argument("--since", metavar="YYYYMMDD", help="증분 수집: 이 날짜부터 --end 까지만 받아 {코드}_inc.csv 로 저장")
+    ap.add_argument("--end", default=END, metavar="YYYYMMDD")
     a = ap.parse_args()
-    if not a.load:
+    if a.since:  # 주간 갱신(update_weekly.py)용 증분 수집
+        OUT.mkdir(parents=True, exist_ok=True)
+        for cd, _ in targets():
+            try:
+                fetch(cd, a.since, a.end).to_csv(OUT / f"{cd}_inc.csv", encoding="utf-8")
+                print(f"{cd} 증분 {a.since}~{a.end}", flush=True)
+            except Exception as ex:
+                print(f"{cd} 증분 실패: {ex}", flush=True)
+    elif not a.load:
         OUT.mkdir(parents=True, exist_ok=True)
         tg = targets()
         print(f"대상 {len(tg)}종목", flush=True)

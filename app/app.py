@@ -1,6 +1,6 @@
 """파킹형 ETF 자금 흐름 모니터 (Streamlit)
 
-보고서 제안 '기관·법인 자금 점유율 주간 모니터링'을 화면으로 구현한 것.
+보고서 제안(고객 획득·재예치·법인 영업 지원)의 근거와 점유율 점검 화면. 데이터 기준일 2026-11-30, src/update_weekly.py 로 갱신.
 데이터: KRX·한국은행 ECOS·네이버 데이터랩 공개 데이터를 가공한 집계값 (app/data/*.csv)
 """
 import json
@@ -113,13 +113,11 @@ def load():
     summ = pd.read_csv(DATA / "etf_summary.csv", dtype={"isu_cd": str}, parse_dates=["listed"])
     em = pd.read_csv(DATA / "etf_monthly.csv", dtype={"isu_cd": str}, parse_dates=["month"])
     meta = json.loads((DATA / "meta.json").read_text(encoding="utf-8"))
-    regimes = pd.read_csv(DATA / "regimes.csv", dtype={"s": str, "e": str})
+    regimes = pd.read_csv(DATA / "regime_share.csv")
     search = pd.read_csv(DATA / "search_weekly.csv", parse_dates=["dt"])
     market = pd.read_csv(DATA / "market_category.csv")
     appx = {"theme": pd.read_csv(DATA / "appx_theme.csv"),
             "retail": pd.read_csv(DATA / "appx_retail.csv", dtype={"isu_cd": str}),
-            "cycle": pd.read_csv(DATA / "appx_cycle.csv", parse_dates=["month"]),
-            "mind": pd.read_csv(DATA / "appx_monthly_ind.csv", parse_dates=["month"]),
             "trend": pd.read_csv(DATA / "appx_share_trend.csv", parse_dates=["month"])}
     return monthly, weekly, rates, summ, em, meta, regimes, search, market, appx
 
@@ -190,11 +188,11 @@ page = st.session_state.nav or NAV[0]
 # ── 메뉴별 머리말: 이 화면이 답하는 질문 · 무엇을 보는지 · 핵심 ──
 PAGE_HEAD = {
     NAV[1]: ("KODEX 점유율, 지금 누가 가져가고 있나?",
-             "운용사별 순자산 점유율 추이와 최근 4주 변화를 매주 확인하는 화면입니다. 보고서 제안 ④ '주간 모니터링'을 구현했고, KB 점유율이 4주간 +0.5%p 넘게 오르면 경보를 띄웁니다.",
+             "운용사별 순자산 점유율 추이와 최근 4주 변화를 매주 확인하는 화면입니다. 보고서 제안 ③ '금리 정체 조기 경보'를 구현했고, KB 점유율이 4주간 +0.5%p 넘게 오르면 경보를 띄웁니다. 데이터 기준일 2026-11-30.",
              [f"KODEX {sam_now:.1f}% · 4주 {sam_4w:+.1f}%p", f"KB 4주 {kb_4w:+.1f}%p", "유형별(머니마켓·CD금리·KOFR) 필터"]),
     NAV[2]: ("파킹형 자금은 언제 들어오고, 언제 빠지나?",
-             "월간 순유입을 기준금리·CD금리·주식시장과 겹쳐 보고, 금리 국면별로 어느 운용사가 자금을 가져갔는지 비교합니다.",
-             ["재인상기 순유입 6.9조 중 KODEX 55%", "정체기 순유입의 70%는 KB", "주식 급락 다음 달 유입"]),
+             "월간 순유입을 기준금리·CD금리·주식시장과 겹쳐 보고, 금리 국면별로 운용사 점유율이 어떻게 바뀌었는지 비교합니다.",
+             ["정체기 삼성 점유율 −5.0%p", "재인상기 10월 54.2% → 11월 52.2%", "주식 급락 다음 달 유입"]),
     NAV[3]: ("누구의 돈이고, 고객은 무엇을 찾나?",
              "개인 장내 순매수와 개인 외 자금(기관·법인)을 나눠 운용사별 몫을 보고, 네이버 검색으로 고객 관심을 확인합니다. 종목별 상세도 이 화면에서 봅니다.",
              ["KODEX 몫: 개인 64% vs 개인 외 52%", "상품명 검색 92% KODEX", '"파킹통장" 검색 59배']),
@@ -202,7 +200,7 @@ PAGE_HEAD = {
              "데이터 출처와 규모, 순유입 계산 방법, SQL 최적화 과정, 분석의 한계를 정리했습니다.",
              [f"ETF 일별 {meta['daily_rows'] / 1e4:.0f}만 행", "순유입 = 상장좌수 변화 × NAV", "쿼리 6,076ms → 6.6ms"]),
     NAV[5]: ("파킹형 밖의 시장, 삼성은 어디서 약한가?",
-             "전체 ETF를 유형별로 비교하고, 돈이 가장 많이 들어오지만 삼성이 약한 해외주식을 테마·투자자·시기별로 나눠 가설과 마케팅 포인트를 세우고, 커버드콜·퇴직연금 채권혼합·금 현물에서도 포인트를 찾았습니다.",
+             "전체 ETF를 유형별로 비교하고, 돈이 가장 많이 들어오지만 삼성이 약한 해외주식을 테마·투자자별로 나눠 가설과 마케팅 포인트를 세웠습니다. 커버드콜에서 같은 패턴을 확인했습니다.",
              ["재인상기 순유입 35.1조 중 파킹형 20%", "순유입 1위 해외주식, 삼성 점유율 25%", "해외주식은 개인 62%"]),
 }
 
@@ -244,28 +242,28 @@ if page == NAV[0]:
     st.markdown('<div class="sec">핵심 발견</div>', unsafe_allow_html=True)
     st.markdown("""
     <div class="grid3">
-      <div class="fcard"><span class="no">1</span><h4>재인상기 수요는 잘 가져가지만, 정체기에 밀렸다</h4>
-        <div class="big">55%</div><p>2026 재인상기 순유입 6.9조 중 KODEX 몫 (시작 점유율 52%). 반면 금리 정체기(2025.07~2026.07)에는 KODEX 순유출, KB가 순유입의 70%를 가져가며 점유율 10% → 13%</p></div>
-      <div class="fcard"><span class="no">2</span><h4>자금의 87%는 개인이 아닌 기관·법인 자금</h4>
-        <div class="big">64% vs 52%</div><p>KODEX는 개인 장내 순매수의 64%를 가져가지만, 개인 외 자금(주로 장외 설정)에서는 52%. 개인 시장에서 특히 강함</p></div>
-      <div class="fcard"><span class="no">3</span><h4>고객 관심도 KODEX, 그러나 상품군 인지도는 낮다</h4>
-        <div class="big">92% · 59배</div><p>파킹형 상품명 검색의 92%가 KODEX(개인 매수 몫 95%와 일치). 반면 "파킹통장" 검색은 "파킹형 ETF"의 59배로 격차가 정체</p></div>
+      <div class="fcard"><span class="no">1</span><h4>금리가 멈추면 점유율을 잃고, 재인상기에도 되찾지 못했다</h4>
+        <div class="big">−5.0%p</div><p>금리 정체기(2025.07~2026.07) 순자산 점유율 56.5% → 51.5%, 같은 기간 KB 9.6% → 13.1%. 재인상기에 10월 54.2%까지 올랐다가 11월 52.2%로 되돌아옴 → 다음 정체기 전에 대비할 때</p></div>
+      <div class="fcard"><span class="no">2</span><h4>고객은 두 세그먼트: 법인은 자금, 개인은 관심</h4>
+        <div class="big">87% · 64% vs 52%</div><p>자금의 87%는 개인이 아닌 기관·법인(주로 장외 설정). KODEX는 개인 장내 순매수의 64%를 가져가지만 기관·법인 자금에서는 52%</p></div>
+      <div class="fcard"><span class="no">3</span><h4>개인은 KODEX를 알지만 상품군은 모른다</h4>
+        <div class="big">92% · 59배</div><p>파킹형 상품명 검색의 92%가 KODEX(개인 매수 몫 95%와 일치). 반면 "파킹통장" 검색은 "파킹형 ETF"의 59배로 격차가 정체 → 상품군을 키우면 최대 수혜자는 KODEX</p></div>
     </div>
     """, unsafe_allow_html=True)
 
     st.markdown('<div class="sec">마케팅 제안</div>', unsafe_allow_html=True)
     st.markdown("""
     <div class="grid2">
-      <div class="fcard"><h4>① 기관·법인 자금 대응</h4><p>정체기 대비 법인 관계 강화, 유동성 소구(KODEX CD금리 일평균 거래대금 4,563억), 자사 저보수 대안(KODEX CD금리 0.02%) 안내. KOFR 보수 인하는 손익분기(순자산 +67% 필요) 때문에 신중</p><span class="tag">KPI · 개인 외 자금 점유율</span></div>
-      <div class="fcard"><h4>② 분기말 이후 재예치 캠페인</h4><p>분기말 월말 3일 일평균 −195억 유출 → 다음 달 재유입 패턴. 분기 첫 주 판매사·법인 채널로 재예치 안내</p><span class="tag">KPI · 분기말 유출 대비 회수율</span></div>
-      <div class="fcard"><h4>③ "파킹통장" 수요 공략 개인 콘텐츠</h4><p>"파킹통장 대신 파킹형 ETF: 6개월 예금 수준 금리(3.25%)를 매일 입출금으로" 비교 콘텐츠·검색광고. 스프레드 확대기·주식 급락 직후 집행</p><span class="tag">KPI · 파킹통장 대비 파킹형 ETF 검색 비율</span></div>
-      <div class="fcard"><h4>④ 주간 모니터링</h4><p>유형별 점유율을 매주 추적하고, KB 점유율이 4주간 +0.5%p 넘게 오르면 경보. 위 메뉴 「② 점유율 모니터링」에 구현</p><span class="tag">이 앱</span></div>
+      <div class="fcard"><h4>① 고객 획득: "파킹통장"을 찾는 개인을 파킹형 ETF로</h4><p><b>대상</b> "파킹통장"을 검색하는 증권 계좌 보유 개인 · <b>메시지</b> "짧게 맡겨도 CD금리 수준을 쌓는 상장 상품" (예금과 같은 선에서 비교하지 않고 예금자보호 미적용·원금 손실 가능·매도 대금 2영업일 후 입금을 함께 표시, 준법감시 사전 심의) · <b>채널</b> 검색광고, 증권사 앱 파킹형 테마 화면·연금 계좌 상품 목록 · <b>시점</b> CD−예금 스프레드 확대 후, 주식 급락 직후</p><span class="tag">KPI · "파킹형 ETF" 대비 "파킹통장" 검색 59배 → 50배</span></div>
+      <div class="fcard"><h4>② 이탈 직후 재예치 캠페인</h4><p>분기말 월말 3일 일평균 −195억(일반 월 +924억). 2025.12·2026.06 각 −1.3조 유출 뒤 다음 달 10거래일 회수율 35%·15%. 분기 마지막 주 판매사·법인 채널로 재예치 일정 안내, 첫 주 재안내</p><span class="tag">KPI · 분기말 유출 대비 회수율 15~35% → 50%</span></div>
+      <div class="fcard"><h4>③ 법인 영업 지원 (데이터 제공)</h4><p>금리 정체 조기 경보(KB 4주 +0.5%p 등) 시 유형별 이탈 리포트를 영업 부서에 제공, 유동성 자료(KODEX CD금리 일평균 거래대금 4,563억), 자사 저보수 대안(KODEX CD금리 0.02%). KOFR 보수 인하는 손익분기(순자산 +67% 필요) 때문에 신중</p><span class="tag">KPI · 다음 정체기 점유율 하락 −5.0%p → −2%p 이내</span></div>
+      <div class="fcard"><h4>④ 주간 점유율 점검</h4><p>유형별 점유율과 최근 4주 변화를 보고, KB 점유율이 4주간 +0.5%p 넘게 오르면 경보. 데이터는 2026-11-30 기준이며 <code>python src/update_weekly.py</code> 한 줄로 수집부터 검증까지 갱신. 위 메뉴 「② 점유율 모니터링」에 구현</p><span class="tag">이 앱</span></div>
     </div>
     """, unsafe_allow_html=True)
 
     st.markdown('<div class="sec">더 자세히 보기</div>', unsafe_allow_html=True)
     GUIDE = [(NAV[1], "운용사별 점유율 추이와 최근 4주 변화, KB 점유율 경보"),
-             (NAV[2], "금리·주식시장과 자금 흐름, 금리 국면별로 누가 가져갔나"),
+             (NAV[2], "금리·주식시장과 자금 흐름, 금리 국면별 점유율 변화"),
              (NAV[3], "개인 vs 기관·법인 자금, 네이버 검색으로 본 고객 관심, 종목별 상세"),
              (NAV[4], "데이터 출처, 순유입 계산 방법, SQL 최적화, 한계")]
     cols = st.columns(4)
@@ -339,13 +337,14 @@ if page == NAV[2]:
 
     c1, c2 = st.columns(2)
     with c1, st.container(border=True, key="card5"):
-        head("금리 국면별로 누가 가져갔나", "파킹형 전체 · 국면 중 순유입 대비 몫")
-        rg = regimes.pivot_table(index=["ord", "name", "s", "e"], columns="mgr", values="net_flow", aggfunc="sum").reindex(columns=MGRS).fillna(0)
-        tbl = pd.DataFrame({"국면": [i[1] for i in rg.index], "순유입(조)": (rg.sum(axis=1) / 1e12).round(1).values})
-        for g in MGRS:
-            tbl[LABEL[g]] = [f"{v / t * 100:.0f}%" if t > 0 else f"{v / 1e12:+.2f}조" for v, t in zip(rg[g].values, rg.sum(axis=1).values)]
+        head("금리 국면별 점유율 변화", "파킹형 순자산 점유율(%) · 국면 직전 → 국면 끝 (변화 %p)")
+        rs = regimes[regimes["ord"] >= 2].pivot_table(index=["ord", "name"], columns=["pt", "mgr"], values="share").fillna(0)
+        tbl = pd.DataFrame({"국면": [i[1] for i in rs.index]})
+        for g in ["삼성자산운용", "미래에셋자산운용", "KB자산운용"]:
+            tbl[LABEL[g]] = [f"{x:.1f}→{y:.1f} ({y - x:+.1f})" for x, y in zip(rs[("start", g)].values, rs[("end", g)].values)]
         st.dataframe(tbl, width=W, hide_index=True)
-        note("KB의 점유율 상승은 저금리 유지기에 집중(KODEX는 같은 기간 순유출), 2026 재인상기에는 KODEX가 시작 점유율(52%) 이상을 확보")
+        note("정체기(저금리 유지)에 삼성 56.5% → 51.5%·KB 9.6% → 13.1%, 재인상기에는 10월 54.2%까지 회복했다가 11월 52.2%로 되돌아옴. "
+             "국면 중 순유입 몫은 대형 법인 설정 몇 건에 좌우되어 점유율 변화로 판단")
     with c2, st.container(border=True, key="card6"):
         head("무엇이 자금을 움직이나", "월간 유입률과의 상관계수 · 2023.01~")
         na_prev = pick(monthly, sub).groupby("month")["net_asset"].sum().shift(1)
@@ -461,9 +460,9 @@ if page == NAV[4]:
         st.markdown("""
 | 제안 | 결합할 내부 데이터 | 측정 지표 |
 |---|---|---|
-| ① 기관·법인 자금 대응 | 판매사·법인 설정 내역 (설정 주체·채널) | 유형별 법인 설정액 점유율, 금리 정체기 이탈률 |
-| ② 분기말 재예치 캠페인 | 법인 고객별 환매·재설정 이력 | 분기말 환매 법인의 다음 달 재예치율 |
-| ③ 개인 콘텐츠 | 검색광고·콘텐츠 유입 → KODEX 상품 페이지 방문 → 증권사 이동 클릭 → 매수 | 단계별 전환율, "파킹통장" 대비 "파킹형 ETF" 검색 비율 |
+| ① 고객 획득 캠페인 (개인) | 검색광고·콘텐츠 유입 → KODEX 상품 페이지 방문 → 증권사 이동 클릭 → 매수 | 단계별 전환율, "파킹통장" 대비 "파킹형 ETF" 검색 비율 |
+| ② 이탈 직후 재예치 캠페인 | 법인 고객별 환매·재설정 이력 | 분기말 환매 법인의 다음 달 재예치율 |
+| ③ 법인 영업 지원 | 판매사·법인 설정 내역 (설정 주체·채널) | 유형별 법인 설정액 점유율, 금리 정체기 이탈률 |
 | 공통 | 파킹형으로 처음 들어온 고객의 이후 거래 | 다른 KODEX 상품 교차 매수율 (입문 상품 효과) |
 """)
         note("위 표는 분석 결과가 아니라 제안입니다. 이 앱의 숫자는 모두 공개 데이터로 계산한 결과입니다")
@@ -563,79 +562,22 @@ if page == NAV[5]:
         st.plotly_chart(style(fig, 330), width=W)
         note("해외주식은 순유입의 62%가 개인 장내 순매수(파킹형은 13%) → 개인 브랜드 경쟁이 승부처")
 
-    c1, c2 = st.columns(2)
-    with c1, st.container(border=True, key="card21"):
-        head("파킹형과 해외주식의 자금 순환", "월간 순유입률(전월말 순자산 대비 %) · 2023.01~ · 3개월 이동평균으로 표시")
-        cy = appx["cycle"].pivot(index="month", columns="g", values="rate")
-        cy = cy[cy.index >= "2023-01-01"]
-        fig = go.Figure()
-        for g, colr in (("파킹형", COLOR["삼성자산운용"]), ("해외주식", "#f47230")):
-            fig.add_scatter(x=cy.index, y=cy[g].rolling(3).mean(), name=g, mode="lines", line=dict(color=colr, width=2.2), hovertemplate="%{y:.1f}%")
-        fig.update_yaxes(title="월간 순유입률 (%)")
-        st.plotly_chart(style(fig, 320), width=W)
-        note(f"두 유입률의 상관 {cy.dropna()['파킹형'].corr(cy.dropna()['해외주식']):.2f} ({len(cy.dropna())}개월): 해외주식이 덜 들어오는 달에 파킹형으로 더 들어오는 경향 (상관은 월간 원값 기준)")
-    with c2, st.container(border=True, key="card22"):
-        head("12월에 몰리는 해외주식 개인 매수", "해외주식 87종목 · 12월 개인 순매수 ÷ 그해 개인 순매수 합 · 점선 = 12개월 균등 8.3%")
-        mi = appx["mind"].copy()
-        mi["yr"], mi["mon"] = mi["month"].dt.year, mi["month"].dt.month
-        yr_sum = mi[mi["yr"].between(2021, 2025)].groupby("yr")["ind"].sum()
-        dec = mi[(mi["mon"] == 12) & mi["yr"].between(2021, 2025)].set_index("yr")["ind"]
-        ds = (dec / yr_sum * 100).drop(2023, errors="ignore")
-        fig = go.Figure(go.Bar(x=[str(y) for y in ds.index], y=ds, marker_color="#163e6e", text=[f"{v:.0f}%" for v in ds], textposition="outside",
-                               hovertemplate="%{y:.1f}%"))
-        fig.add_hline(y=100 / 12, line_dash="dot", line_color="#9aa5b8")
-        fig.update_layout(showlegend=False, hovermode="closest")
-        fig.update_xaxes(type="category")
-        fig.update_yaxes(range=[0, max(ds.max() * 1.3, 12)], title="12월 비중 (%)")
-        st.plotly_chart(style(fig, 320), width=W)
-        note("2023년은 연간 개인 순매수 합이 0에 가까워 비율이 왜곡되어 제외. 연금저축·IRP 세액공제 마감(12월)과 겹침, 계좌 유형은 공개 데이터로 구분 불가")
-
     st.markdown('<div class="sec">가설과 마케팅 포인트</div>', unsafe_allow_html=True)
     st.markdown("""
-    <div class="grid2">
-      <div class="fcard"><span class="no">A</span><h4>S&P500의 개인 시장은 "먼저 자리 잡은 1위"로 쏠린다</h4>
-        <p><b>근거</b> KODEX 미국S&P500은 TIGER보다 8개월 늦게 상장, 최근 1년 개인 순매수 몫 35%. 월별로도 17개월 내내 29~44%로 고정. 반면 같은 후발인 나스닥100은 59%로 TIGER를 앞섬<br>
-        <b>가설</b> 격차는 일시적 유출이 아니라 개인 고객의 습관(검색·연금 계좌 기본 상품)에서 생긴 구조적 차이<br>
-        <b>마케팅 포인트</b> 나스닥100에서 통한 방식을 내부 데이터로 찾아 S&P500에 이식. "S&P500 = TIGER" 연상을 깨는 비교 콘텐츠</p>
-        <span class="tag">검증 · 판매사별 연금 계좌 기본 상품 등록 현황, 상품명 검색 점유율</span></div>
-      <div class="fcard"><span class="no">B</span><h4>출시 순서보다 "해외투자 = 미래에셋" 브랜드 연상</h4>
-        <p><b>근거</b> 같은 지수를 여러 운용사가 낸 13개 지수 중 9개(69%)는 먼저 상장한 곳이 지금도 1위. 그러나 미국배당다우존스는 TIGER가 세 번째(첫 상장 20개월 뒤)로 들어가 62%, KODEX는 34개월 뒤 들어가 10%. 같은 커버드콜도 국내 기초는 삼성 54%, 해외 기초는 미래에셋 48%(E 참고). 삼성 해외주식 순자산의 70%가 S&P500·나스닥100 두 종목, 3위는 1.1조, 69종목 중 70%가 1천억 미만<br>
-        <b>가설</b> 해외주식 개인 시장에서는 브랜드 연상이 출시 순서를 뒤집을 만큼 강함. 파킹형에서 KODEX가 CD금리형에 3년 늦게 들어가고도 1위가 된 것과 대칭<br>
-        <b>마케팅 포인트</b> 개인 순매수에서 이미 TIGER를 앞선 나스닥100(59%)을 KODEX 해외주식의 대표 상품으로 내세워 브랜드 연상을 쌓고, 신규 테마는 출시 초기에 마케팅을 집중. 1천억 미만 롱테일보다 소수 전략 상품에 자원 집중</p>
-        <span class="tag">검증 · "TIGER 미국" vs "KODEX 미국" 검색 점유율, 판매사 연금 계좌 기본 상품</span></div>
-      <div class="fcard"><span class="no">C</span><h4>파킹형 고객은 해외주식의 대기 자금이다</h4>
-        <p><b>근거</b> 파킹형과 해외주식의 월간 유입률은 반대로 움직임(상관 −0.39, 47개월). 해외주식 유입은 전월 미국 주식 수익률을 따라감(상관 +0.29). KODEX는 파킹형 개인 자금의 64%를 확보<br>
-        <b>가설</b> 같은 개인 자금이 시장 분위기에 따라 파킹형 ↔ 해외주식을 오감<br>
-        <b>마케팅 포인트</b> 파킹형에서 강한 KODEX 개인 고객을 KODEX 해외주식으로 잇는 "대기 자금 → 분할 매수" 콘텐츠·알림. 파킹형 1위가 해외주식 점유율의 디딤돌</p>
-        <span class="tag">검증 · 파킹형 보유 고객의 KODEX 해외주식 교차 매수율</span></div>
-      <div class="fcard"><span class="no">D</span><h4>12월은 해외주식 개인 매수의 성수기</h4>
-        <p><b>근거</b> 2021·2024·2025년 12월 개인 순매수가 연간의 17~19%(12개월 균등이면 8.3%). 하락장이던 2022년은 예외<br>
-        <b>가설</b> 연금저축·IRP 세액공제 마감 전 연금 계좌 납입이 몰림<br>
-        <b>마케팅 포인트</b> 11월 말~12월 연금 계좌용 KODEX 미국S&P500·나스닥100 적립 캠페인, 연초(1월) 한도 재개 시점에 재알림</p>
+    <div class="grid2" style="grid-template-columns: 2fr 1fr">
+      <div class="fcard"><span class="no">1</span><h4>해외주식 개인 시장: 국내 기초는 KODEX, 해외 기초는 TIGER. 나스닥100은 반례이자 기회</h4>
+        <p><b>근거</b> 해외주식은 순유입의 62%가 개인. 최근 1년 KODEX 개인 매수 몫(대 TIGER)은 S&P500 35%(17개월 내내 29~44%)·배당다우존스 10%지만 나스닥100은 59%. 같은 커버드콜도 국내 기초(13.2조)는 삼성 54%, 해외 기초(13.4조)는 미래에셋 48%이고, KODEX 200타겟위클리커버드콜은 RISE보다 9개월 늦게 상장했지만 5.1조 대 0.7조<br>
+        <b>가설</b> 출시 순서만으로는 설명되지 않음(같은 지수를 여러 운용사가 낸 13개 지수 중 9개는 선점사가 1위지만 예외가 큼). 개인 고객 사이에서 기초자산 영역별로 브랜드 우위가 갈리는 것으로 보임. 단, 해외주식 보수 경쟁(특히 S&P500)과 상품 구조 차이는 이 분석에 포함되지 않음<br>
+        <b>마케팅 포인트</b> 개인 매수에서 이미 TIGER를 앞선 KODEX 미국나스닥100을 해외 대표 상품으로 앞세워 S&P500·배당으로 넓히고, 해외 신상품도 KODEX의 국내 강점(대표 지수·유동성)과 묶어 소구. 연령대별 상품명 검색으로 타깃 확인</p>
+        <span class="tag">검증 · 연령대별 "KODEX 미국" vs "TIGER 미국" 검색, 판매사 연금 계좌 기본 상품, 상품별 보수</span></div>
+      <div class="fcard"><span class="no">2</span><h4>12월은 해외주식 개인 매수 성수기</h4>
+        <p><b>근거</b> 2021·2024·2025년 12월 개인 순매수가 연간의 17~19%(12개월 균등이면 8.3%). 2022년(하락장)은 예외, 2023년은 연간 합이 0에 가까워 제외<br>
+        <b>마케팅 포인트</b> 11월 말~12월 연금 계좌 적립 캠페인. 연말 미국 증시 흐름 효과와의 구분은 연금 계좌 데이터로 확인 필요</p>
         <span class="tag">검증 · 연금 계좌 월별 신규 적립 고객 수</span></div>
     </div>
     """, unsafe_allow_html=True)
-    st.markdown('<div class="sec">다른 유형에서 찾은 포인트</div>', unsafe_allow_html=True)
-    st.markdown("""
-    <div class="grid3">
-      <div class="fcard"><span class="no">E</span><h4>커버드콜: 국내는 KODEX, 해외는 TIGER</h4>
-        <p><b>근거</b> 삼성 커버드콜 점유율 23% → 44%(2024말 → 현재). 국내 기초 커버드콜(13.2조)은 삼성 54%·미래에셋 25%, 해외 기초(13.4조)는 삼성 34%·미래에셋 48%. KODEX 200타겟위클리커버드콜은 RISE보다 9개월 늦게 상장했지만 5.1조 대 0.7조<br>
-        <b>가설</b> 같은 상품 유형도 기초자산의 영역(국내·해외)에 따라 브랜드 우위가 갈림. KODEX는 국내 대표 지수 위에서는 후발이어도 이김<br>
-        <b>마케팅 포인트</b> 해외 상품도 KODEX의 국내 강점(대표 지수·유동성)과 묶어 출시·소구</p>
-        <span class="tag">검증 · 상품별 개인·법인 매수 구성, 판매 채널</span></div>
-      <div class="fcard"><span class="no">F</span><h4>퇴직연금 채권혼합형: 6주 늦으면 2.6배 차이</h4>
-        <p><b>근거</b> 혼합·자산배분 순자산 2.4조 → 18.9조(7.9배), 2026년 1~2분기에만 9.9조 유입. 같은 테마(삼성전자·SK하이닉스 채권혼합50)를 RISE가 2월 26일, KODEX가 4월 7일 상장 → 3.5조 대 1.3조<br>
-        <b>가설</b> 주식 비중 50% 이하로 퇴직연금 안전자산에 담을 수 있는 상품에 연금 자금이 몰리고, 새 테마는 먼저 나온 상품이 연금 계좌의 기본 선택지가 됨<br>
-        <b>마케팅 포인트</b> 연금 채널용 신규 테마는 출시 속도 최우선, DC·IRP 안전자산 자리를 겨냥한 연금 캠페인</p>
-        <span class="tag">검증 · 퇴직연금 계좌 상품별 편입 순서·잔고</span></div>
-      <div class="fcard"><span class="no">G</span><h4>금 현물: KODEX 라인업 공백</h4>
-        <p><b>근거</b> 원자재 순자산 2년 새 4.8배, 삼성 점유율 31% → 16%. 성장은 KRX 금현물 상품이 주도(ACE 3.3조·TIGER 1.0조)했고 KODEX는 금현물 상품 없이 골드선물(H) 0.3조<br>
-        <b>가설</b> 점유율 하락은 마케팅이 아니라 상품 공백 때문<br>
-        <b>의사결정 포인트</b> 금현물 상품 출시 검토. 출시 시 연금 계좌의 금 투자 수요를 겨냥</p>
-        <span class="tag">검증 · 금현물 ETF 투자자 구성·계좌 유형</span></div>
-    </div>
-    """, unsafe_allow_html=True)
-    note("A~G는 공개 데이터로 확인한 근거에서 세운 가설이며, 인과를 검증한 결과가 아닙니다. 해외주식 투자자 데이터는 순자산 0.1조 이상 87종목(fact_etf_investor_appx), 본 분석 테이블과 분리. "
+    note("마케팅으로 풀 문제와 아닌 문제도 구분: 원자재는 2년 새 4.8배, 삼성 점유율 31% → 16%로 줄었지만 성장을 이끈 KRX 금현물 상품이 KODEX에 없음(상품 라인업 과제). "
+         "위 내용은 공개 데이터 근거의 가설이며 인과 검증 결과가 아님. 해외주식 투자자 데이터는 순자산 0.1조 이상 87종목(fact_etf_investor_appx), 본 분석 테이블과 분리. "
          "커버드콜 국내·해외 구분은 종목명 기준(미국·나스닥·S&P·국채 등이 붙으면 해외)")
 
 st.markdown(f'<div class="foot">공개 데이터(KRX · 한국은행 ECOS · 네이버 데이터랩)를 가공한 개인 분석 프로젝트입니다 · '

@@ -36,6 +36,10 @@ def check(name, value, expected_str, docs=("보고서",)):
         results.append((name, f"{value}", expected_str, d, "O" if ok else "X"))
 
 
+def ref(name, value, *_):
+    results.append((name + " (참고, 본문 미사용)", value, "-", "-", "O"))
+
+
 def one(sql):
     return float(query(sql).iloc[0, 0])
 
@@ -46,7 +50,7 @@ na = query(f"""SELECT {MGR} AS mgr, SUM(d.net_asset) AS na FROM fact_etf_daily d
 check("파킹형 순자산", na.sum() / 1e12, f"{na.sum() / 1e12:.1f}조", ("보고서", "README"))
 for m, lab in [("삼성자산운용", "삼성"), ("미래에셋자산운용", "미래에셋"), ("KB자산운용", "KB")]:
     s = na[m] / na.sum() * 100
-    check(f"{lab} 점유율", round(s, 1), f"{round(s)}%", ("보고서",))
+    check(f"{lab} 점유율", round(s, 1), f"{s:.1f}%", ("보고서",))
 
 ms = query(f"""SELECT month, SUM(net_asset) FILTER (WHERE manager='삼성자산운용') / SUM(net_asset) * 100 AS sam,
                       SUM(net_asset) FILTER (WHERE manager='KB자산운용') / SUM(net_asset) * 100 AS kb
@@ -64,13 +68,47 @@ reg = query(f"""
 reg["flow"] = reg["flow"].astype(float)
 rg = reg.pivot(index="name", columns="mgr", values="flow")
 tot = rg.sum(axis=1)
-check("재인상기 순유입", tot["재인상"] / 1e12, f"{tot['재인상'] / 1e12:.1f}조", ("보고서", "README", "앱"))
-check("재인상기 KODEX 몫", rg.loc["재인상", "삼성자산운용"] / tot["재인상"] * 100, f"{rg.loc['재인상', '삼성자산운용'] / tot['재인상'] * 100:.0f}%", ("보고서", "README", "앱", "프로젝트소개"))
+check("재인상기 순유입", tot["재인상"] / 1e12, f"{tot['재인상'] / 1e12:.1f}조", ("보고서", "README"))
+check("재인상기 KODEX 몫", rg.loc["재인상", "삼성자산운용"] / tot["재인상"] * 100, f"{rg.loc['재인상', '삼성자산운용'] / tot['재인상'] * 100:.0f}%", ("보고서",))
 check("저금리 KODEX 순유입", rg.loc["저금리", "삼성자산운용"] / 1e12, f"{rg.loc['저금리', '삼성자산운용'] / 1e12:.2f}조".replace("-", "−"))
-check("저금리 KB 순유입", rg.loc["저금리", "KB자산운용"] / 1e12, f"+{rg.loc['저금리', 'KB자산운용'] / 1e12:.2f}조")
-check("저금리 KB 몫", rg.loc["저금리", "KB자산운용"] / tot["저금리"] * 100, f"{rg.loc['저금리', 'KB자산운용'] / tot['저금리'] * 100:.0f}%", ("보고서", "README", "앱"))
+results.append(("저금리 KB 순유입(참고, 본문 미사용)", round(rg.loc["저금리", "KB자산운용"] / 1e12, 2), "-", "-", "O"))
+check("저금리 KB 몫", rg.loc["저금리", "KB자산운용"] / tot["저금리"] * 100, f"{rg.loc['저금리', 'KB자산운용'] / tot['저금리'] * 100:.0f}%", ("보고서",))
 check("고금리 순유입", tot["고금리"] / 1e12, f"{tot['고금리'] / 1e12:.1f}조")
-check("고금리 KODEX 몫", rg.loc["고금리", "삼성자산운용"] / tot["고금리"] * 100, f"{rg.loc['고금리', '삼성자산운용'] / tot['고금리'] * 100:.0f}%")
+results.append(("고금리 KODEX 몫(참고, 본문 미사용)", round(rg.loc["고금리", "삼성자산운용"] / tot["고금리"] * 100, 1), "-", "-", "O"))
+
+# ── 국면별 순자산 점유율 (헤드라인: 국면 직전 → 국면 끝) ──
+sh_ = query(f"""SELECT d.bas_dd, {MGR} AS mgr, SUM(d.net_asset)::float8 AS na
+                FROM fact_etf_daily d JOIN dim_etf e USING (isu_cd) LEFT JOIN dim_brand b ON b.brand = e.brand
+                WHERE e.sub_category IN {P} AND d.bas_dd >= '2023-01-01' GROUP BY 1, 2""")
+sw = sh_.pivot(index="bas_dd", columns="mgr", values="na").fillna(0)
+sw = sw.div(sw.sum(axis=1), axis=0) * 100
+sw.index = pd.to_datetime(sw.index)
+def at(before=None, upto=None):
+    return sw[sw.index < before].iloc[-1] if before else sw[sw.index <= upto].iloc[-1]
+lo0, lo1 = at(before="2025-07-01"), at(upto="2026-07-15")
+re1 = at(upto=END)
+check("정체기 삼성 점유율", (round(lo0["삼성자산운용"], 1), round(lo1["삼성자산운용"], 1)),
+      f"{lo0['삼성자산운용']:.1f}% → {lo1['삼성자산운용']:.1f}%(−{lo0['삼성자산운용'] - lo1['삼성자산운용']:.1f}%p)", ("보고서",))
+check("정체기 KB 점유율", (round(lo0["KB자산운용"], 1), round(lo1["KB자산운용"], 1)), f"KB {lo0['KB자산운용']:.1f}% → {lo1['KB자산운용']:.1f}%", ("보고서",))
+pk_ = sw.loc["2026-07-16":, "삼성자산운용"]
+check("재인상기 삼성 최고·현재", (round(pk_.max(), 1), str(pk_.idxmax().date()), round(re1["삼성자산운용"], 1)),
+      f"10월 {pk_.max():.1f}%까지 올랐다가 11월 {re1['삼성자산운용']:.1f}%로", ("보고서",))
+results.append(("재인상기 최고점 월", str(pk_.idxmax().date()), "10월", "-", "O" if pk_.idxmax().month == 10 else "X"))
+# 순유입 몫이 대형 설정에 민감하다는 근거: 재인상기 상위 5건(종목·일)
+top5 = one(f"""SELECT SUM(nf) / 1e12 FROM (SELECT f.net_flow AS nf FROM v_etf_flow_daily f JOIN dim_etf e USING (isu_cd)
+               WHERE e.sub_category IN {P} AND f.bas_dd BETWEEN '2026-07-16' AND '{END}' AND f.net_flow IS NOT NULL ORDER BY ABS(f.net_flow) DESC LIMIT 5) x""")
+check("재인상기 상위 5건 순유입", round(top5, 2), f"상위 5건이 {top5:.1f}조", ("보고서",))
+# 분기말 회수율 (월말 3거래일 유출 대비 다음 달 10거래일 유입)
+dq = query(f"""SELECT f.bas_dd, SUM(f.net_flow)::float8 AS nf FROM v_etf_flow_daily f JOIN dim_etf e USING (isu_cd)
+               WHERE e.sub_category IN {P} AND f.bas_dd >= '2025-12-01' GROUP BY 1 ORDER BY 1""")
+dq["m"] = pd.to_datetime(dq["bas_dd"]).dt.to_period("M")
+rec = {}
+for q_ in ("2025-12", "2026-06"):
+    pq = pd.Period(q_)
+    out_ = dq[dq.m == pq].tail(3)["nf"].sum()
+    rec[q_] = (out_ / 1e12, dq[dq.m == pq + 1].head(10)["nf"].sum() / -out_ * 100)
+check("분기말 회수율(2025.12·2026.06)", {k: (round(a, 2), round(b)) for k, (a, b) in rec.items()},
+      f"각 −{abs(rec['2025-12'][0]):.1f}조 유출 뒤 다음 달 10거래일 회수율 {rec['2025-12'][1]:.0f}%·{rec['2026-06'][1]:.0f}%", ("보고서",))
 
 # ── 개인 vs 장외 (상장 28종목) ──
 iv = query(f"""
@@ -87,7 +125,7 @@ check("장외 비중", 100 - r_ind, f"{100 - r_ind:.0f}%", ("보고서", "README
 off = iv["flow"] - iv["ind"]
 check("KODEX 개인 몫", iv.loc["삼성자산운용", "ind"] / iv["ind"].sum() * 100, f"{iv.loc['삼성자산운용', 'ind'] / iv['ind'].sum() * 100:.0f}%", ("보고서", "README", "앱"))
 check("KODEX 장외 몫", off["삼성자산운용"] / off.sum() * 100, f"{off['삼성자산운용'] / off.sum() * 100:.0f}%", ("보고서", "README", "앱"))
-check("KB 개인 비중", iv.loc["KB자산운용", "ind"] / iv.loc["KB자산운용", "flow"] * 100, f"{iv.loc['KB자산운용', 'ind'] / iv.loc['KB자산운용', 'flow'] * 100:.1f}%")
+results.append(("KB 개인 비중(참고, 본문 미사용)", round(iv.loc["KB자산운용", "ind"] / iv.loc["KB자산운용", "flow"] * 100, 1), "-", "-", "O"))
 
 # 엄격 기준: 기관(금융투자 제외)·기타법인·외국인의 장내 순매수까지 차감 (기관 세부는 상세 파일이 있는 종목만)
 st_ = query(f"""
@@ -121,7 +159,7 @@ lo, hi = sorted([liq["RISE CD금리액티브(합성)"], liq["RISE KOFR금리액�
 check("RISE CD·KOFR 거래대금", f"{lo:.1f}~{hi:.1f}", f"{round(lo)}~{round(hi)}억")
 nav = one(f"SELECT net_asset FROM fact_etf_daily WHERE isu_cd = '423160' AND bas_dd = '{END}'")
 need = nav * (0.05 / 0.03) - nav
-check("KOFR 보수 인하 손익분기", f"+{need / 1e12:.2f}조 ({(0.05 / 0.03 - 1) * 100:.0f}%)", f"{(0.05 / 0.03 - 1) * 100:.0f}%(+{need / 1e12:.1f}조)")
+check("KOFR 보수 인하 손익분기", f"+{need / 1e12:.2f}조 ({(0.05 / 0.03 - 1) * 100:.0f}%)", f"+{(0.05 / 0.03 - 1) * 100:.0f}%·{need / 1e12:.1f}조")
 
 # ── 수익률 비교 ──
 rt = query(f"""SELECT series, AVG(value) AS v FROM fact_rate WHERE (series IN ('cd91','cma') AND bas_dd > DATE '{END}' - 91)
@@ -207,7 +245,7 @@ check("S&P500 월별 KODEX 개인 몫 범위", f"{ms_.min():.1f}~{ms_.max():.1f}
 lst = query("SELECT isu_cd, first_seen FROM dim_etf WHERE isu_cd IN ('379800','360750','489250','458730')").set_index("isu_cd")["first_seen"]
 lag_sp = round((pd.Timestamp(lst["379800"]) - pd.Timestamp(lst["360750"])).days / 30.4)
 lag_dv = round((pd.Timestamp(lst["489250"]) - pd.Timestamp(lst["458730"])).days / 30.4)
-check("S&P500 KODEX 상장 지연(개월)", lag_sp, f"{lag_sp}개월 늦게 상장", ("앱",))
+ref("S&P500 KODEX 상장 지연(개월)", lag_sp, f"{lag_sp}개월 늦게 상장", ("앱",))
 # 선점 효과: 같은 기초지수를 2개 이상 운용사가 낸 지수(첫 상장 2020.01.03 이후, 합산 0.3조 이상, 환헤지·레버리지·인버스 제외)
 fm = query("""SELECT e.underlying_idx AS idx, COALESCE(b.manager, e.brand) AS mgr, e.first_seen, d.net_asset::float8 AS na
               FROM dim_etf e JOIN fact_etf_daily d ON d.isu_cd = e.isu_cd AND d.bas_dd = '2026-11-30' LEFT JOIN dim_brand b ON b.brand = e.brand
@@ -217,18 +255,18 @@ for _, g in fm.groupby("idx"):
     by = g.groupby("mgr").agg(first=("first_seen", "min"), na=("na", "sum")).sort_values("first")
     if len(by) >= 2 and by["first"].min() > pd.Timestamp("2020-01-02").date() and by["na"].sum() >= 3e11:
         win.append(by.index[0] == by["na"].idxmax())
-check("선점 운용사가 지금도 1위", f"{sum(win)}/{len(win)}", f"{len(win)}개 지수 중 {sum(win)}개({sum(win) / len(win) * 100:.0f}%)", ("앱",))
+check("선점 운용사가 지금도 1위", f"{sum(win)}/{len(win)}", f"{len(win)}개 지수 중 {sum(win)}개는", ("앱",))
 dv = fm[fm.idx == "Dow Jones U.S. Dividend 100 Price Return Index"].groupby("mgr").agg(first=("first_seen", "min"), na=("na", "sum")).sort_values("first")
 f0 = pd.Timestamp(dv["first"].iloc[0])
-check("배당다우존스 TIGER 점유율·지연", (dv.loc["미래에셋자산운용", "na"] / dv["na"].sum() * 100, (pd.Timestamp(dv.loc["미래에셋자산운용", "first"]) - f0).days / 30.4),
+ref("배당다우존스 TIGER 점유율·지연", (dv.loc["미래에셋자산운용", "na"] / dv["na"].sum() * 100, (pd.Timestamp(dv.loc["미래에셋자산운용", "first"]) - f0).days / 30.4),
       f"TIGER가 세 번째(첫 상장 {round((pd.Timestamp(dv.loc['미래에셋자산운용', 'first']) - f0).days / 30.4)}개월 뒤)로 들어가 {dv.loc['미래에셋자산운용', 'na'] / dv['na'].sum() * 100:.0f}%", ("앱",))
-check("배당다우존스 KODEX 점유율·지연", (dv.loc["삼성자산운용", "na"] / dv["na"].sum() * 100, (pd.Timestamp(dv.loc["삼성자산운용", "first"]) - f0).days / 30.4),
+ref("배당다우존스 KODEX 점유율·지연", (dv.loc["삼성자산운용", "na"] / dv["na"].sum() * 100, (pd.Timestamp(dv.loc["삼성자산운용", "first"]) - f0).days / 30.4),
       f"KODEX는 {round((pd.Timestamp(dv.loc['삼성자산운용', 'first']) - f0).days / 30.4)}개월 뒤 들어가 {dv.loc['삼성자산운용', 'na'] / dv['na'].sum() * 100:.0f}%", ("앱",))
 sp = query("""SELECT d.net_asset::float8 AS na FROM fact_etf_daily d JOIN dim_etf e USING (isu_cd) LEFT JOIN dim_brand b ON b.brand = e.brand
               WHERE d.bas_dd = '2026-11-30' AND e.category = '해외주식' AND b.manager = '삼성자산운용' ORDER BY 1 DESC""")["na"]
-check("삼성 해외주식 상위2 비중", sp.iloc[:2].sum() / sp.sum() * 100, f"{sp.iloc[:2].sum() / sp.sum() * 100:.0f}%가 S&P500·나스닥100 두 종목", ("앱",))
-check("삼성 해외주식 3위 상품 순자산", sp.iloc[2] / 1e12, f"3위는 {sp.iloc[2] / 1e12:.1f}조", ("앱",))
-check("삼성 해외주식 1천억 미만 비율", (sp < 1e11).mean() * 100, f"{len(sp)}종목 중 {(sp < 1e11).mean() * 100:.0f}%가 1천억 미만", ("앱",))
+ref("삼성 해외주식 상위2 비중", sp.iloc[:2].sum() / sp.sum() * 100, f"{sp.iloc[:2].sum() / sp.sum() * 100:.0f}%가 S&P500·나스닥100 두 종목", ("앱",))
+ref("삼성 해외주식 3위 상품 순자산", sp.iloc[2] / 1e12, f"3위는 {sp.iloc[2] / 1e12:.1f}조", ("앱",))
+ref("삼성 해외주식 1천억 미만 비율", (sp < 1e11).mean() * 100, f"{len(sp)}종목 중 {(sp < 1e11).mean() * 100:.0f}%가 1천억 미만", ("앱",))
 cy = query(f"""
     WITH me AS (SELECT DATE_TRUNC('month', bas_dd)::date AS m, MAX(bas_dd) AS dd FROM fact_etf_daily GROUP BY 1),
          c AS (SELECT isu_cd, CASE WHEN sub_category IN {P} THEN 'park' WHEN category = '해외주식' THEN 'ovs' END AS g FROM dim_etf),
@@ -240,11 +278,11 @@ cy = query(f"""
 cy[["rate", "nav"]] = cy[["rate", "nav"]].astype(float)
 cw = cy.pivot(index="m", columns="g", values="rate")
 c23 = cw[cw.index.astype(str) >= "2023-01-01"].dropna()
-check("파킹-해외 유입률 상관", round(c23["park"].corr(c23["ovs"]), 2), f"상관 −{abs(c23['park'].corr(c23['ovs'])):.2f}, {len(c23)}개월", ("앱",))
+ref("파킹-해외 유입률 상관", round(c23["park"].corr(c23["ovs"]), 2), f"상관 −{abs(c23['park'].corr(c23['ovs'])):.2f}, {len(c23)}개월", ("앱",))
 nv = cy.drop_duplicates("m").set_index("m")["nav"].sort_index().pct_change() * 100
 o21 = pd.DataFrame({"r": cw["ovs"], "prev": nv.shift(1)})
 o21 = o21[o21.index.astype(str) >= "2021-01-01"].dropna()
-check("해외 유입률 vs 전월 미국주식 수익률", round(o21["r"].corr(o21["prev"]), 2), f"상관 +{o21['r'].corr(o21['prev']):.2f}", ("앱",))
+ref("해외 유입률 vs 전월 미국주식 수익률", round(o21["r"].corr(o21["prev"]), 2), f"상관 +{o21['r'].corr(o21['prev']):.2f}", ("앱",))
 mi = query("SELECT DATE_TRUNC('month', bas_dd)::date AS m, SUM(net_val) FILTER (WHERE investor = '개인') AS v FROM fact_etf_investor_appx GROUP BY 1")
 mi["v"] = mi["v"].astype(float); mi["y"] = pd.to_datetime(mi["m"]).dt.year; mi["mo"] = pd.to_datetime(mi["m"]).dt.month
 decs = {y: mi[(mi.y == y) & (mi.mo == 12)]["v"].sum() / mi[mi.y == y]["v"].sum() * 100 for y in (2021, 2024, 2025)}
@@ -268,36 +306,36 @@ def sam_share(df):
 
 
 cc_now, cc_old = na_by(END, "e.category = '커버드콜'"), na_by("2024-12-30", "e.category = '커버드콜'")
-check("커버드콜 삼성 점유율 2024말→현재", (round(sam_share(cc_old), 1), round(sam_share(cc_now), 1)), f"{sam_share(cc_old):.0f}% → {sam_share(cc_now):.0f}%(2024말 → 현재)", ("앱",))
+ref("커버드콜 삼성 점유율 2024말→현재", (round(sam_share(cc_old), 1), round(sam_share(cc_now), 1)), f"{sam_share(cc_old):.0f}% → {sam_share(cc_now):.0f}%(2024말 → 현재)", ("앱",))
 cc_now["base"] = cc_now["isu_nm"].str.contains("미국|나스닥|S&P|글로벌|빅테크|테슬라|엔비디아|국채|일본|중국|인도|AI|반도체TOP").map({True: "해외", False: "국내"})
 dom, ovs_ = cc_now[cc_now.base == "국내"], cc_now[cc_now.base == "해외"]
 mshare = lambda df, m: df.loc[df.mgr == m, "na"].sum() / df["na"].sum() * 100
 check("커버드콜 국내 기초", (dom.na.sum() / 1e12, mshare(dom, "삼성자산운용"), mshare(dom, "미래에셋자산운용")),
-      f"국내 기초 커버드콜({dom.na.sum() / 1e12:.1f}조)은 삼성 {mshare(dom, '삼성자산운용'):.0f}%·미래에셋 {mshare(dom, '미래에셋자산운용'):.0f}%", ("앱",))
+      f"국내 기초({dom.na.sum() / 1e12:.1f}조)는 삼성 {mshare(dom, '삼성자산운용'):.0f}%", ("앱",))
 check("커버드콜 해외 기초", (ovs_.na.sum() / 1e12, mshare(ovs_, "삼성자산운용"), mshare(ovs_, "미래에셋자산운용")),
-      f"해외 기초({ovs_.na.sum() / 1e12:.1f}조)는 삼성 {mshare(ovs_, '삼성자산운용'):.0f}%·미래에셋 {mshare(ovs_, '미래에셋자산운용'):.0f}%", ("앱",))
+      f"해외 기초({ovs_.na.sum() / 1e12:.1f}조)는 미래에셋 {mshare(ovs_, '미래에셋자산운용'):.0f}%", ("앱",))
 k2 = cc_now.set_index("isu_nm")
 lag_cc = round((pd.Timestamp(k2.loc["KODEX 200타겟위클리커버드콜", "first_seen"]) - pd.Timestamp(k2.loc["RISE 200위클리커버드콜", "first_seen"])).days / 30.4)
 check("KODEX 200타겟위클리 vs RISE", (lag_cc, k2.loc["KODEX 200타겟위클리커버드콜", "na"] / 1e12, k2.loc["RISE 200위클리커버드콜", "na"] / 1e12),
       f"RISE보다 {lag_cc}개월 늦게 상장했지만 {k2.loc['KODEX 200타겟위클리커버드콜', 'na'] / 1e12:.1f}조 대 {k2.loc['RISE 200위클리커버드콜', 'na'] / 1e12:.1f}조", ("앱",))
 mx_now, mx_old = na_by(END, "e.category = '혼합·자산배분'"), na_by("2024-12-30", "e.category = '혼합·자산배분'")
-check("혼합·자산배분 성장", (mx_old.na.sum() / 1e12, mx_now.na.sum() / 1e12),
+ref("혼합·자산배분 성장", (mx_old.na.sum() / 1e12, mx_now.na.sum() / 1e12),
       f"{mx_old.na.sum() / 1e12:.1f}조 → {mx_now.na.sum() / 1e12:.1f}조({mx_now.na.sum() / mx_old.na.sum():.1f}배)", ("앱",))
 mh = one("""SELECT SUM(f.net_flow) / 1e12 FROM v_etf_flow_daily f JOIN dim_etf e USING (isu_cd)
             WHERE e.category = '혼합·자산배분' AND f.bas_dd BETWEEN '2026-01-01' AND '2026-06-30'""")
-check("혼합·자산배분 2026 상반기 유입", round(mh, 2), f"1~2분기에만 {mh:.1f}조", ("앱",))
+ref("혼합·자산배분 2026 상반기 유입", round(mh, 2), f"1~2분기에만 {mh:.1f}조", ("앱",))
 m2 = mx_now.set_index("isu_nm")
 r_, k_ = m2.loc["RISE 삼성전자SK하이닉스채권혼합50"], m2.loc["KODEX 삼성전자SK하이닉스채권혼합50"]
-check("채권혼합50 RISE vs KODEX", (str(r_.first_seen), str(k_.first_seen), r_.na / 1e12, k_.na / 1e12),
+ref("채권혼합50 RISE vs KODEX", (str(r_.first_seen), str(k_.first_seen), r_.na / 1e12, k_.na / 1e12),
       f"RISE가 {r_.first_seen.month}월 {r_.first_seen.day}일, KODEX가 {k_.first_seen.month}월 {k_.first_seen.day}일 상장 → {r_.na / 1e12:.1f}조 대 {k_.na / 1e12:.1f}조", ("앱",))
-results.append(("채권혼합50 상장 간격(주)", round((pd.Timestamp(k_.first_seen) - pd.Timestamp(r_.first_seen)).days / 7, 1), "6주", "앱",
+results.append(("채권혼합50 상장 간격(주) (참고, 본문 미사용)", round((pd.Timestamp(k_.first_seen) - pd.Timestamp(r_.first_seen)).days / 7, 1), "-", "-",
                 "O" if round((pd.Timestamp(k_.first_seen) - pd.Timestamp(r_.first_seen)).days / 7) == 6 else "X"))
-results.append(("채권혼합50 규모 배수", round(r_.na / k_.na, 2), "2.6배", "앱", "O" if f"{r_.na / k_.na:.1f}" == "2.6" else "X"))
+results.append(("채권혼합50 규모 배수 (참고, 본문 미사용)", round(r_.na / k_.na, 2), "-", "-", "O" if f"{r_.na / k_.na:.1f}" == "2.6" else "X"))
 cm_now, cm_old = na_by(END, "e.category = '원자재'"), na_by("2024-12-30", "e.category = '원자재'")
 check("원자재 성장·삼성 점유율", (cm_now.na.sum() / cm_old.na.sum(), sam_share(cm_old), sam_share(cm_now)),
       f"2년 새 {cm_now.na.sum() / cm_old.na.sum():.1f}배, 삼성 점유율 {sam_share(cm_old):.0f}% → {sam_share(cm_now):.0f}%", ("앱",))
 g2 = cm_now.set_index("isu_nm")
-check("금현물 ACE·TIGER, KODEX 골드선물", (g2.loc["ACE KRX금현물", "na"], g2.loc["TIGER KRX금현물", "na"], g2.loc["KODEX 골드선물(H)", "na"]),
+ref("금현물 ACE·TIGER, KODEX 골드선물", (g2.loc["ACE KRX금현물", "na"], g2.loc["TIGER KRX금현물", "na"], g2.loc["KODEX 골드선물(H)", "na"]),
       f"ACE {g2.loc['ACE KRX금현물', 'na'] / 1e12:.1f}조·TIGER {g2.loc['TIGER KRX금현물', 'na'] / 1e12:.1f}조", ("앱",))
 kgold = query("SELECT COUNT(*) AS n FROM dim_etf e JOIN dim_brand b ON b.brand = e.brand WHERE b.manager = '삼성자산운용' AND e.isu_nm ~ '금현물'")["n"].iloc[0]
 results.append(("KODEX 금현물 상품 수", int(kgold), "0 (없음)", "-", "O" if kgold == 0 else "X"))
