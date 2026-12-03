@@ -239,7 +239,7 @@ else:
 <div class="hero">
   <div class="eyebrow">PARKING ETF FLOW MONITOR</div>
   <h1>파킹형 ETF 자금 흐름 모니터</h1>
-  <p>잠깐 쉬는 돈을 넣어 두는 파킹형 ETF 시장에서 KODEX 점유율이 떨어진 기간의 개인 매수와 상품 전체 자금 흐름을 나눠 보고, 담당자가 먼저 확인할 상품·날짜와 개인 고객 대상 설명 방식 실험을 제안합니다</p>
+  <p><b>KODEX 파킹형 ETF의 점유율이 떨어졌을 때, 어디부터 확인해야 할까요?</b> 상품별 자금 흐름과 개인 투자자의 매매를 나란히 보고, 담당자가 먼저 살펴볼 상품과 거래일을 좁혔습니다.</p>
   <div class="chips">
     <span class="chip">기준일 {meta['asof']}</span>
     <span class="chip src">KRX · 한국은행 ECOS · 네이버 데이터랩</span>
@@ -266,14 +266,14 @@ if page == NAV[0]:
     <div class="grid3">
       <div class="fcard"><span class="no">1</span><h4>저금리 유지기에 5%p 잃은 KODEX 점유율, 11월 말에도 회복 못 했다</h4>
         <div class="big">56.5% → 51.5% → 52.2%</div><div class="bigsub">2025.6 말 → 2026.7.15 → 2026.11 말 (파킹형 전체 순자산 기준)</div><p>그사이 KB는 9.6% → 13.1%로 올랐습니다. 10월 54.2%까지 회복했지만 11월 52.2%로 되돌아왔습니다. 이전 고금리 유지기에는 오히려 올랐습니다.</p></div>
-      <div class="fcard"><span class="no">2</span><h4>저금리 유지기, 개인은 KODEX를 샀지만 KODEX 전체로는 자금이 빠졌다</h4>
-        <div class="big">개인 순매수의 82%가 KODEX</div><div class="bigsub">2025.7~2026.7.15 · 파킹형 28종목 개인 순매수 1.52조 중 1.25조</div><p>개인은 KODEX를 1.25조 순매수했지만 KODEX 전체로는 0.37조 순유출이었습니다. 개인의 거래소 매수로 설명되지 않는 돈(기관·법인·LP 등)이 1.62조 빠진 셈입니다. 같은 기간 KB(RISE)는 이 돈이 1.61조 들어와 점유율이 올랐습니다.</p></div>
+      <div class="fcard"><span class="no">2</span><h4>저금리 유지기, 개인은 KODEX를 순매수했지만 상품 전체에서는 자금이 빠졌다</h4>
+        <div class="big">개인 순매수의 82%가 KODEX</div><div class="bigsub">2025.7~2026.7.15 · 파킹형 28종목 개인 순매수 1.52조 중 1.25조</div><p>개인은 KODEX를 1.25조 순매수했지만 같은 기간 KODEX 파킹형 ETF 전체로는 0.37조 순유출이었습니다. 반대로 KB(RISE)는 개인이 0.14조 순매도했는데도 상품 전체로는 1.47조가 들어와 점유율이 올랐습니다.</p></div>
       <div class="fcard"><span class="no">3</span><h4>네이버에서 '파킹통장' 검색은 '파킹형 ETF'보다 59배 많았다</h4>
         <div class="big">59배</div><div class="bigsub">2026년 1~11월 · 네이버 데이터랩</div><p>2024년 이후 매년 50배 이상(2024년 54배, 2025년 53배, 2026년 59배). 상품명 검색(KODEX·TIGER·RISE, 최근 52주)은 92%가 KODEX입니다. '파킹통장' 검색자에게 ETF를 어떻게 설명해야 판매사 이동으로 이어질지는 실험으로 확인합니다(제안 ②).</p></div>
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown('<div class="bridge"><b>같은 점유율 하락이라도 개인 매수가 줄었는지, 개인 매수 밖의 큰 자금이 빠졌는지에 따라 확인할 일이 다릅니다.</b> 큰 자금의 움직임은 매주 점검해 확인할 상품·날짜를 찾고(제안 ①), 개인 쪽은 설명 방식 실험으로 판매사 이동을 늘립니다(제안 ②).</div>', unsafe_allow_html=True)
+    st.markdown('<div class="bridge"><b>점유율이 떨어지면 먼저 KODEX 상품에서 돈이 빠졌는지, 자금이 들어왔어도 경쟁 상품이 더 빠르게 커졌는지 확인하고, 같은 기간 개인이 순매수했는지 순매도했는지를 함께 봅니다(제안 ①).</b> 개인 쪽은 검색자 대상 설명 방식 실험으로 판단합니다(제안 ②).</div>', unsafe_allow_html=True)
     st.markdown('<div class="sec">마케팅 제안 <span class="secsub">「세부 계획」을 누르면 기준과 실행 방법이 펼쳐집니다</span></div>', unsafe_allow_html=True)
     st.markdown("""
     <div class="grid2">
