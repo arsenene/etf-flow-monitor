@@ -125,13 +125,43 @@ save("market_category", f"""
         FROM dim_etf e LEFT JOIN dim_brand b ON b.brand = e.brand),
     na AS (SELECT c.cat, c.mgr, SUM(d.net_asset) AS net_asset, COUNT(*) AS n
            FROM fact_etf_daily d JOIN c USING (isu_cd)
-           WHERE d.bas_dd = (SELECT MAX(bas_dd) FROM fact_etf_daily) GROUP BY 1, 2),
+           WHERE d.bas_dd = '2026-11-30' GROUP BY 1, 2),  -- 앱 ②는 2026.11.30 고정 사례 (주간 갱신과 무관)
     fl AS (SELECT c.cat, c.mgr, SUM(f.net_flow) AS flow_rehike
            FROM v_etf_flow_daily f JOIN c USING (isu_cd)
            WHERE f.bas_dd BETWEEN '2026-07-16' AND '2026-11-30' GROUP BY 1, 2)
     SELECT COALESCE(na.cat, fl.cat) AS cat, COALESCE(na.mgr, fl.mgr) AS mgr,
            COALESCE(na.n, 0) AS n, COALESCE(na.net_asset, 0) AS net_asset, COALESCE(fl.flow_rehike, 0) AS flow_rehike
     FROM na FULL JOIN fl ON fl.cat = na.cat AND fl.mgr = na.mgr ORDER BY 1, 2""")
+
+# 8-2) 국내 상장 ETF 전체 주간 점검: 종목별 주말 순자산·주간 추정 순유입(상장좌수 변화 × NAV) → 유형·운용사 주간 집계
+#      주말 = 그 주의 마지막 거래일(시장 전체 기준). 그날 행이 없는 종목(상장폐지 등)은 순자산 0으로 본다.
+CAT = f"""CASE WHEN e.sub_category IN {P} THEN '파킹형' WHEN e.category = '단기자금' THEN '단기채' ELSE e.category END"""
+ew_all = query(f"""
+    WITH wk AS (SELECT DATE_TRUNC('week', bas_dd)::date AS week, MAX(bas_dd) AS dd
+                FROM fact_etf_daily WHERE bas_dd >= '2025-06-02' GROUP BY 1),
+         na AS (SELECT wk.week, d.isu_cd, d.net_asset FROM fact_etf_daily d JOIN wk ON d.bas_dd = wk.dd),
+         fl AS (SELECT DATE_TRUNC('week', bas_dd)::date AS week, isu_cd, SUM(net_flow) AS net_flow
+                FROM v_etf_flow_daily WHERE bas_dd >= '2025-06-02' GROUP BY 1, 2)
+    SELECT COALESCE(na.week, fl.week) AS week, COALESCE(na.isu_cd, fl.isu_cd) AS isu_cd,
+           COALESCE(na.net_asset, 0)::float8 AS net_asset, COALESCE(fl.net_flow, 0)::float8 AS net_flow
+    FROM na FULL JOIN fl ON fl.week = na.week AND fl.isu_cd = na.isu_cd ORDER BY 1, 2""")
+dim_all = query(f"""SELECT e.isu_cd, e.isu_nm, {CAT} AS cat, {MGR} AS mgr
+                    FROM dim_etf e LEFT JOIN dim_brand b ON b.brand = e.brand ORDER BY 1""")
+dim_all = dim_all[dim_all["isu_cd"].isin(ew_all["isu_cd"])]
+dim_all.to_csv(OUT / "etf_dim_all.csv", index=False, encoding="utf-8")
+print(f"etf_dim_all.csv  {len(dim_all):,}행")
+mw = ew_all.merge(dim_all[["isu_cd", "cat", "mgr"]], on="isu_cd", how="left", validate="many_to_one")
+assert mw["cat"].notna().all(), "유형이 없는 종목이 있음"
+mw = mw.groupby(["week", "cat", "mgr"], as_index=False)[["net_asset", "net_flow"]].sum()
+wkd = query("SELECT DATE_TRUNC('week', bas_dd)::date AS week, MAX(bas_dd) AS dd FROM fact_etf_daily WHERE bas_dd >= '2025-06-02' GROUP BY 1")
+mw = mw.merge(wkd, on="week", how="left", validate="many_to_one")[["week", "dd", "cat", "mgr", "net_asset", "net_flow"]]
+mw.to_csv(OUT / "market_weekly.csv", index=False, encoding="utf-8", float_format="%.0f")
+print(f"market_weekly.csv  {len(mw):,}행")
+# 종목별 파일은 크기를 줄이려고 백만 원 단위로 반올림해 저장 (점유율 분해는 위 market_weekly의 원 단위 값으로 계산)
+ew_out = ew_all[(ew_all["net_asset"] != 0) | (ew_all["net_flow"] != 0)].copy()
+ew_out[["net_asset", "net_flow"]] = (ew_out[["net_asset", "net_flow"]] / 1e6).round().astype("int64")
+ew_out.rename(columns={"net_asset": "na_m", "net_flow": "flow_m"}).to_csv(OUT / "etf_weekly_all.csv", index=False, encoding="utf-8")
+print(f"etf_weekly_all.csv  {len(ew_out):,}행 (백만 원)")
 
 # 9) 부록: 해외주식 테마별 운용사 순자산·최근 12개월 순유입 (테마는 종목명 규칙)
 THEME = """CASE
