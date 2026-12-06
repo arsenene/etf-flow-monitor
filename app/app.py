@@ -1,7 +1,7 @@
 """국내 ETF 주간 점검 (Streamlit)
 
 국내 상장 ETF 시장에서 이번 주 KODEX는 어디부터 점검해야 하는가? 매주 최근 4주 변화 기준.
-① 국내 ETF 주간 점검 · ② 유형별 경쟁 현황 · ③ 데이터·SQL·검증. 데이터 기준일 2026-11-30, src/update_weekly.py 로 갱신.
+국내 ETF 주간 점검 · 유형별 경쟁 현황 · 데이터·SQL·검증. 데이터 기준일 2026-11-30, src/update_weekly.py 로 갱신.
 데이터: KRX·한국은행 ECOS·네이버 데이터랩 공개 데이터를 가공한 집계값 (app/data/*.csv)
 """
 import json
@@ -326,7 +326,7 @@ def alert_backtest(th):
 BT = alert_backtest(abs(ALERT_DROP))
 
 
-NAV = ["① 국내 ETF 주간 점검", "② 유형별 경쟁 현황", "③ 데이터·SQL·검증"]
+NAV = ["국내 ETF 주간 점검", "유형별 경쟁 현황", "데이터·SQL·검증"]
 if "nav" not in st.session_state:
     st.session_state.nav = NAV[0]
 
@@ -393,7 +393,7 @@ def sec_parking(sel, sel_dd):
         n_w, n_on, n_ep = len(ao_), int(ao_.sum()), int(ae_.sum())
         head(ask, f"{d0:%m/%d}~{sel_dd:%m/%d} · 최근 4주",
              tip=[("점검 알림", f"파킹형 전체 KODEX 점유율이 4주간 {abs(ALERT_DROP):.0f}%p 이상 떨어지면 켜집니다(이 프로젝트에서 정한 운영 기준). "
-                              f"기준일까지 비교 가능한 {n_w}주 중 {n_on}주에 켜졌고, 연속된 주를 묶으면 {n_ep}건입니다. 기준이 알맞은지에 대한 사후 검증은 ③ 화면에 있습니다."),
+                              f"기준일까지 비교 가능한 {n_w}주 중 {n_on}주에 켜졌고, 연속된 주를 묶으면 {n_ep}건입니다. 기준이 알맞은지에 대한 사후 검증은 ‘데이터·SQL·검증’ 화면에 있습니다."),
                   ("파킹형 전체 영향(%p)", "세부 유형 안 KODEX 점유율 변화 × 그 세부 유형의 시장 비중(4주 전·현재 평균). 파킹형 전체 KODEX 점유율 변화 중 "
                                         "그 세부 유형 안에서 생긴 몫입니다(세부 유형 간 비중 변화 효과는 따로).")])
         if alert_now:
@@ -506,19 +506,13 @@ def sec_case11():
         largest = outflows.loc[outflows["net_flow"].idxmin()]
         st.caption(f"규모 비교 · 2025년 6월부터 2026년 11월 26일까지 이 상품의 하루 추정 순유출 최댓값은 "
                    f"{abs(largest['net_flow']) / 1e8:,.0f}억 원({largest['bas_dd']:%Y.%m.%d}, 상장좌수 기준)입니다.")
-    st.markdown("**개인 고객 대상 후속 실험** · ‘파킹통장 비교’ 검색 방문자에게 같은 상품 정보를 보여주되, "
-                "한쪽은 돈을 다시 쓸 시점부터, 다른 쪽은 상품 소개부터 설명합니다. 각 안에 배정된 고유 방문자 중 판매사 이동 버튼을 누른 비율을 비교합니다. "
-                "실험 설계와 검색 근거는 제출 보고서 4쪽에서 볼 수 있습니다.")
-    report_pdf = DATA.parents[1] / "report" / "report.pdf"
-    if report_pdf.is_file():
-        st.download_button("보고서 PDF 내려받기", data=report_pdf.read_bytes(), file_name="report.pdf", mime="application/pdf")
 
 
 # ── 메뉴별 머리말 (② ③) ──
 PAGE_HEAD = {
-    NAV[1]: ("KODEX는 어느 시장에서 앞서고, 어디에서 따라가고 있나?",
-             "11개 유형별로 KODEX의 순자산 순위와 최대 경쟁사와의 점유율 변화(2025.11 말 → 2026.11 말)를 보고, 더 조사할 시장을 고릅니다. 분기마다 새 기준일로 검토하는 화면입니다."),
-    NAV[2]: ("이 숫자들은 어떻게 만들었나?",
+    NAV[1]: ("유형별 KODEX 경쟁 위치",
+             "11개 ETF 유형별 KODEX 순자산 순위와 최대 경쟁사와의 점유율 격차를 전년과 비교합니다."),
+    NAV[2]: ("데이터 산출 과정과 검증",
              "한 종목의 하루 기록에서 월간 자금 흐름을 계산하고, 매주 점검할 숫자를 갱신·검증하는 과정입니다."),
 }
 
@@ -534,8 +528,8 @@ cat_tot["na_rank"] = cat_tot["net_asset"].rank(ascending=False, method="min").as
 cat_tot["fl_rank"] = cat_tot["flow_rehike"].rank(ascending=False, method="min").astype(int)
 OV = "해외주식"
 
-# ── 헤더: 세 메뉴 같은 형식 (메뉴 이름 → 질문 → 한 줄 설명) ──
-PAGE_HEAD[NAV[0]] = ("이번 주 KODEX 점유율, 어디부터 점검할까?",
+# ── 헤더: 세 메뉴 같은 형식 (메뉴 이름 → 제목 → 한 줄 설명) ──
+PAGE_HEAD[NAV[0]] = ("KODEX 점유율 주간 점검",
                      "국내 상장 ETF 전체의 최근 4주 KODEX 점유율 변화를 유형별로 나눠, 먼저 살펴볼 유형과 상품을 찾습니다.")
 q, desc = PAGE_HEAD[page]
 st.markdown(f"""
@@ -581,12 +575,12 @@ if page == NAV[0]:
     order = mk["within"].sort_values().index
     cats = list(order)
     wv = mk["within"][worst]
-    # 첫 화면의 답: "이번 주 우선 점검은 ○○입니다"를 가장 크게, 근거 두 문장은 그 아래
+    # 첫 화면의 답: "이번 주 우선 점검 대상은 ○○입니다"를 가장 크게, 근거 두 문장은 그 아래
     move = "올랐습니다" if dS > 0.005 else "내렸습니다" if dS < -0.005 else "거의 변하지 않았습니다"
     live = f"({sel_dd.month}월 {sel_dd.day}일 현재, 진행 중인 주 포함) " if sel == WEEKS[-1] else ""
     s1 = f"최근 4주간 {live}국내 ETF 전체에서 KODEX 점유율은 <b>{mk['S0']:.2f}% → {mk['S1']:.2f}%</b>로 {move}."
     if wv < 0:
-        headline = f"<span class='bang'>!</span>이번 주 우선 점검은 <span class='hl'>{worst}</span>입니다."
+        headline = f"<span class='bang'>!</span>이번 주 우선 점검 대상은 <span class='hl'>{worst}</span>입니다."
         s2 = (f"같은 기간 {worst}에서는 <b>{mk['s0'][worst]:.1f}% → {mk['s1'][worst]:.1f}%</b>로 떨어져, "
               f"{len(cats)}개 유형 중 전체 점유율을 가장 크게 끌어내렸습니다.")
     else:
@@ -659,11 +653,21 @@ if page == NAV[0]:
         k_s1 = k_n1 / g_now.sum() * 100 if g_now.sum() > 0 else 0
         nd = 2 if f"{k_s0:.1f}" == f"{k_s1:.1f}" else 1  # 반올림해 같은 숫자가 되면 소수 둘째 자리까지 (차이 %p는 쓰지 않음: 화면 숫자끼리 뺀 값과 어긋날 수 있어서)
         msg = f"{pick_c}에서 KODEX 점유율은 최근 4주간 <b>{k_s0:.{nd}f}% → {k_s1:.{nd}f}%</b>로 "
-        if dsh > -0.05:  # 상승·보합: 이 유형에서 가장 많이 들어온 KODEX 상품으로 마무리
+        if dsh > -0.05:  # 상승·보합: KODEX 전체 순유입액을 함께 쓰고, 상품은 아래 표 정렬 방향과 같은 쪽부터
             kin = kxp[kxp["flow"] > 0].sort_values("flow", ascending=False)
+            kout = kxp[kxp["flow"] < 0]
             msg += ("<b>거의 그대로였습니다</b>." if dsh < 0.05 else "<b>올랐습니다</b>.")
-            msg += (f" 같은 기간 KODEX 상품 중 추정 순유입액이 가장 컸던 상품은 <b>{kin.iloc[0]['isu_nm']}({kin.iloc[0]['flow'] / 100:+,.0f}억)</b>입니다." if not kin.empty
-                    else " 같은 기간 추정 순유입액이 플러스인 KODEX 상품은 없습니다.")
+            amt = "1억 미만" if abs(kf) < 0.5 else f"{abs(kf):,.0f}억"
+            nm = lambda r: f"<b>{r['isu_nm']}({r['flow'] / 100:+,.0f}억)</b>"
+            if kxp.empty:
+                msg += " 이 유형에는 KODEX 상품이 없습니다."
+            elif kf < 0:  # 점유율은 올랐어도 KODEX 전체로는 순유출: 표 첫 줄(가장 많이 빠진 상품)과 맞춤
+                msg += f" 다만 같은 기간 KODEX 상품 전체로는 <b>{amt}이 순유출</b>된 것으로 추정됩니다."
+                if not kout.empty:
+                    msg += f" 가장 많이 빠진 상품은 {nm(kout.iloc[0])}" + (f", 가장 많이 들어온 상품은 {nm(kin.iloc[0])}입니다." if not kin.empty else "입니다.")
+            else:
+                msg += f" 같은 기간 KODEX 상품 전체에 <b>{amt}이 순유입</b>된 것으로 추정되고, "
+                msg += f"가장 많이 들어온 상품은 {nm(kin.iloc[0])}입니다." if not kin.empty else "추정 순유입액이 플러스인 상품은 없습니다."
         else:
             msg += "<b>떨어졌습니다</b>. "
             if kf < 0 and not kxp.empty:
@@ -694,14 +698,14 @@ if page == NAV[0]:
                                        "점유율": [f"{o / sum(v_old) * 100:.{nd}f}% → {n / sum(v_now) * 100:.{nd}f}%" if sum(v_old) > 0 else "-" for o, n in zip(v_old, v_now)],
                                        "추정 순유입액(억)": [f"{f / 1e8:+,.0f}" for f in v_fl]}), hide_index=True, width=W)
         with c2:
-            st.markdown("**KODEX 상품**")
+            st.markdown(f"**KODEX 상품 {len(kxp)}개** ({'순유출이 큰 순' if kf < 0 else '순유입이 큰 순'}, 억 원)")
             products = kxp.sort_values("flow", ascending=kf < 0)
             flows = pd.DataFrame({"상품": products["isu_nm"], "4주 추정 순유입액(억)": products["flow"] / 100})
             st.dataframe(flows.style.format({"4주 추정 순유입액(억)": "{:+,.0f}"}),
                          height=36 + 35 * min(6, max(1, len(flows))), hide_index=True, width=W,
                          key=f"kodex_products_{sel:%Y%m%d}_{pick_c}")
         with c3:
-            st.markdown("**경쟁사 상품** (추정 순유입액이 큰 순, 억 원)")
+            st.markdown(f"**경쟁사 상품** (순유입 상위 {min(6, len(cpp))}개, 억 원)")
             st.dataframe(pd.DataFrame({"상품": cpp["isu_nm"].head(6).values, "4주 추정 순유입액": [f"{v / 100:+,.0f}" for v in cpp["flow"].head(6)]}), hide_index=True, width=W)
         note("상품은 4주 추정 순유입액(상장좌수 변화 × NAV, 설정·환매가 상계된 순액)으로 정렬. 주식형은 상품 간 가격 변화로도 점유율이 달라질 수 있음. 같은 고객의 이동인지, 누가 설정·환매했는지는 공개 데이터로 알 수 없음")
 
@@ -904,7 +908,7 @@ if page == NAV[2]:
         head("검증 사례 · 왜 11월 25일과 26일을 함께 볼까?")
         st.markdown("KODEX 머니마켓액티브의 **순자산은 11월 25일에 5,187억 원** 줄었습니다. **상장좌수 감소는 26일** 기록에 잡혔습니다. "
                     "줄어든 좌수를 26일 가격으로 환산하면 약 5,201억 원입니다. "
-                    "그래서 ① 화면에는 26일을 ‘상장좌수 반영일’로 표시하고, 경위를 확인할 때 두 거래일을 함께 봅니다.")
+                    "그래서 ‘국내 ETF 주간 점검’ 화면에는 26일을 ‘상장좌수 반영일’로 표시하고, 경위를 확인할 때 두 거래일을 함께 봅니다.")
         with st.expander("원천 데이터와 검증 방법"):
             st.markdown("""
 | 자료 | 출처 | 분석에서 확인한 것 |
@@ -952,6 +956,9 @@ if page == NAV[2]:
 | ① KODEX 점유율 하락 주간 점검 | 판매사별 설정·환매 이력 (설정 주체·채널) | 알림 건의 실제 원인, 영업팀 경위 확인 비율, 환매 법인의 재설정 여부 |
 | ② 검색자 대상 설명 방식 실험 | 검색광고 유입 → 두 안 중 하나에 무작위 배정 → 판매사 이동 버튼 → 매수 | 배정된 고유 방문자 중 판매사 이동 버튼을 누른 비율, 클릭당 비용, 매수 전환율 |
 """)
+        st.markdown("**‘파킹통장 비교’를 검색해 들어온 방문자에게 무엇부터 설명할까?** 같은 상품 정보를 한 그룹에는 ‘돈을 다시 쓸 시점’부터, "
+                    "다른 그룹에는 ‘ETF 상품 소개’부터 보여줍니다. 방문자를 두 그룹에 무작위로 배정하고, 판매사 이동 버튼을 누른 방문자 비율을 비교합니다. "
+                    "검색 근거와 상세 설계는 제출 보고서 4쪽에 있습니다.")
         note("위 표는 분석 결과가 아니라 제안입니다. 이 앱의 숫자는 모두 공개 데이터로 계산한 결과입니다")
 
 st.markdown(f'<div class="foot">공개 데이터(KRX · 한국은행 ECOS · 네이버 데이터랩)를 가공한 개인 분석 프로젝트입니다 · '
