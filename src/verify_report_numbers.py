@@ -26,7 +26,7 @@ LIVE = f"e.last_seen = DATE '{END}'"
 def text(*paths):
     for path in paths:  # 작업 폴더와 공개 저장소의 경로가 달라 후보를 차례로 찾는다
         if (ROOT / path).exists():
-            return re.sub(r"<[^>]+>", "", (ROOT / path).read_text(encoding="utf-8"))  # HTML 태그 제거
+            return re.sub(r"</?[A-Za-z][A-Za-z0-9]*\b[^<>]*>", "", (ROOT / path).read_text(encoding="utf-8"))  # HTML 태그 제거
     return None
 
 
@@ -96,13 +96,13 @@ def at(before=None, upto=None):
 lo0, lo1 = at(before="2025-07-01"), at(upto="2026-07-15")
 re1 = at(upto=END)
 check("정체기 삼성 점유율", (round(lo0["삼성자산운용"], 1), round(lo1["삼성자산운용"], 1)),
-      f"{lo0['삼성자산운용']:.1f}% → {lo1['삼성자산운용']:.1f}%", ("보고서", "앱"))
+      f"{lo0['삼성자산운용']:.1f}% → {lo1['삼성자산운용']:.1f}%", ("보고서",))
 check("정체기 삼성 점유율 하락폭", round(lo0["삼성자산운용"] - lo1["삼성자산운용"], 1),
-      f"−{lo0['삼성자산운용'] - lo1['삼성자산운용']:.1f}%p", ("보고서", "앱"))
+      f"−{lo0['삼성자산운용'] - lo1['삼성자산운용']:.1f}%p", ("보고서",))
 check("정체기 KB 점유율", (round(lo0["KB자산운용"], 1), round(lo1["KB자산운용"], 1)), f"KB {lo0['KB자산운용']:.1f}% → {lo1['KB자산운용']:.1f}%", ("보고서",))
 pk_ = sw.loc["2026-07-16":, "삼성자산운용"]
 check("재인상기 삼성 최고·현재", (round(pk_.max(), 1), str(pk_.idxmax().date()), round(re1["삼성자산운용"], 1)),
-      f"10월 {pk_.max():.1f}%까지 회복했지만 11월 {re1['삼성자산운용']:.1f}%로", ("보고서", "앱"))
+      f"10월 {pk_.max():.1f}%까지 회복했지만 11월 {re1['삼성자산운용']:.1f}%로", ("보고서",))
 results.append(("재인상기 최고점 월", str(pk_.idxmax().date()), "10월", "-", "O" if pk_.idxmax().month == 10 else "X"))
 # 순유입 몫이 대형 설정에 민감하다는 근거: 재인상기 상위 5건(종목·일)
 top5 = one(f"""SELECT SUM(nf) / 1e12 FROM (SELECT f.net_flow AS nf FROM v_etf_flow_daily f JOIN dim_etf e USING (isu_cd)
@@ -133,7 +133,6 @@ r_ind = iv["ind"].sum() / iv["flow"].sum() * 100
 check("개인 장내 순매수액 ÷ 누적 순유입", r_ind, f"누적 순유입 {iv['flow'].sum() / 1e12:.1f}조의 {r_ind:.1f}% 규모")
 k_fs = iv.loc["삼성자산운용", "flow"] / iv["flow"].sum() * 100
 check("KODEX 상품 순유입 몫(보고서)", k_fs, f"상품 순유입에서는 {k_fs:.0f}%", ("보고서",))
-check("KODEX 상품 순유입 몫(앱)", k_fs, f"상품 순유입 {k_fs:.0f}%", ("앱",))
 rr = iv["ind"] / iv["flow"] * 100
 check("KB 순유입 대비 개인 순매수", rr["KB자산운용"], f"순유입 대비 개인 순매수가 {rr['KB자산운용']:.0f}%", ("보고서",))
 check("KB 순유입 대비 개인 순매수(3쪽 표)", rr["KB자산운용"], f"순유입 대비 개인 순매수가 {rr['KB자산운용']:.0f}%인 채로", ("보고서",))
@@ -162,17 +161,16 @@ lr = query(f"""
     FROM dim_etf e JOIN f USING (isu_cd) LEFT JOIN i USING (isu_cd) LEFT JOIN dim_brand b ON b.brand = e.brand
     WHERE e.sub_category IN {P} GROUP BY 1""").set_index("mgr").astype(float)
 lr_k = lr.loc["삼성자산운용", "ind"] / lr["ind"].sum() * 100
-ALL3 = ("보고서", "앱", "README")
-check("저금리 KODEX 개인 순매수 몫", round(lr_k, 1), f"개인 순매수의 {lr_k:.0f}%가 KODEX", ALL3)
+REPORT_README = ("보고서", "README")
+check("저금리 KODEX 개인 순매수 몫", round(lr_k, 1), f"개인 순매수의 {lr_k:.0f}%가 KODEX", REPORT_README)
 check("저금리 개인 순매수 합계·KODEX", (round(lr["ind"].sum() / 1e12, 2), round(lr.loc["삼성자산운용", "ind"] / 1e12, 2)),
-      f"{lr['ind'].sum() / 1e12:.2f}조 중 {lr.loc['삼성자산운용', 'ind'] / 1e12:.2f}조", ("보고서", "README", "앱"))
-check("저금리 KODEX 개인 순매수(앱)", round(lr.loc["삼성자산운용", "ind"] / 1e12, 2), f"KODEX를 {lr.loc['삼성자산운용', 'ind'] / 1e12:.2f}조 순매수", ("앱",))
-check("저금리 KODEX 전체 순유출", round(lr["flow"]["삼성자산운용"] / 1e12, 2), f"전체로는 {abs(lr['flow']['삼성자산운용']) / 1e12:.2f}조 순유출", ("앱", "README"))
+      f"{lr['ind'].sum() / 1e12:.2f}조 중 {lr.loc['삼성자산운용', 'ind'] / 1e12:.2f}조", ("보고서", "README"))
+check("저금리 KODEX 전체 순유출", round(lr["flow"]["삼성자산운용"] / 1e12, 2), f"전체로는 {abs(lr['flow']['삼성자산운용']) / 1e12:.2f}조 순유출", ("README",))
 check("저금리 KODEX 전체 추정 순유출(보고서)", round(lr["flow"]["삼성자산운용"] / 1e12, 2), f"전체로는 {abs(lr['flow']['삼성자산운용']) / 1e12:.2f}조 추정 순유출", ("보고서",))
 check("저금리 KODEX 전체 순유출(소개)", round(lr["flow"]["삼성자산운용"] / 1e12, 2), f"{abs(lr['flow']['삼성자산운용']) / 1e12:.2f}조", ("프로젝트소개",))
 check("저금리 KB 개인 순매수", round(lr.loc["KB자산운용", "ind"] / 1e12, 2),
       f"개인이 {abs(lr.loc['KB자산운용', 'ind']) / 1e12:.2f}조" if lr.loc["KB자산운용", "ind"] < 0 else "(KB 개인 순매수)", ("보고서", "README", "프로젝트소개"))
-check("저금리 KB 상품 전체 순유입", round(lr["flow"]["KB자산운용"] / 1e12, 2), f"상품 전체로는 {lr['flow']['KB자산운용'] / 1e12:.2f}조가 들어", ALL3 + ("프로젝트소개",))
+check("저금리 KB 상품 전체 순유입", round(lr["flow"]["KB자산운용"] / 1e12, 2), f"상품 전체로는 {lr['flow']['KB자산운용'] / 1e12:.2f}조가 들어", REPORT_README + ("프로젝트소개",))
 
 # ── 월별 흐름, 분기말 ──
 mf = query(f"""SELECT month, SUM(net_flow) AS f FROM v_monthly WHERE sub_category IN {P} GROUP BY 1""").set_index("month")["f"].astype(float)
@@ -208,17 +206,17 @@ check("TIGER CD1년 인하 전 3개월", cd.loc["475630", "pre"] / 1e12, f"{cd.l
 check("TIGER CD1년 인하 후 3개월", cd.loc["475630", "post"] / 1e12, f"{cd.loc['475630', 'post'] / 1e12:.2f}조")
 check("KODEX CD1년플러스 같은 기간", cd.loc["481050", "post"] / 1e12, f"{cd.loc['481050', 'post'] / 1e12:.2f}조")
 nfee = int(one("SELECT COUNT(*) FROM dim_etf WHERE total_fee_bp IS NOT NULL AND sub_category IN ('머니마켓','CD금리','KOFR')"))
-check("총보수 확인 종목 수", nfee, f"{nfee}종목", ("보고서", "앱"))
+check("총보수 확인 종목 수", nfee, f"{nfee}종목", ("보고서",))
 
 # ── 검색 관심 (네이버 데이터랩) ──
 sw = query("SELECT query, term, dt, value FROM fact_search WHERE freq = 'W' AND dt <= '2026-11-23'")
 sw["value"] = sw["value"].astype(float); sw["dt"] = pd.to_datetime(sw["dt"])
 b = sw[sw["query"] == "brand"].pivot(index="dt", columns="term", values="value").iloc[-52:]
-check("KODEX 상품명 검색 점유율", b["KODEX 파킹형"].sum() / b.sum().sum() * 100, f"{b['KODEX 파킹형'].sum() / b.sum().sum() * 100:.0f}%", ("보고서", "앱"))
+check("KODEX 상품명 검색 점유율", b["KODEX 파킹형"].sum() / b.sum().sum() * 100, f"{b['KODEX 파킹형'].sum() / b.sum().sum() * 100:.0f}%", ("보고서",))
 NINE = "('488770','0043B0','455890','459580','357870','477080','423160','449170','479520')"
 ind9 = query(f"""SELECT b.manager AS m, SUM(i.net_val) AS v FROM fact_etf_investor i JOIN dim_etf e USING (isu_cd) JOIN dim_brand b ON b.brand = e.brand
                  WHERE i.investor = '개인' AND i.isu_cd IN {NINE} AND i.bas_dd > DATE '{END}' - 364 GROUP BY 1""").set_index("m")["v"].astype(float)
-check("최근 1년 KODEX 개인 순매수 몫(9종목)", ind9["삼성자산운용"] / ind9.sum() * 100, f"{ind9['삼성자산운용'] / ind9.sum() * 100:.0f}%", ("보고서", "앱"))
+check("최근 1년 KODEX 개인 순매수 몫(9종목)", ind9["삼성자산운용"] / ind9.sum() * 100, f"{ind9['삼성자산운용'] / ind9.sum() * 100:.0f}%", ("보고서",))
 na9 = query(f"""SELECT b.manager AS m, SUM(d.net_asset) AS v FROM fact_etf_daily d JOIN dim_etf e USING (isu_cd) JOIN dim_brand b ON b.brand = e.brand
                 WHERE d.bas_dd = '{END}' AND d.isu_cd IN {NINE} GROUP BY 1""").set_index("m")["v"].astype(float)
 check("9종목 중 KODEX 순자산 점유율", na9["삼성자산운용"] / na9.sum() * 100, f"순자산 점유율 {na9['삼성자산운용'] / na9.sum() * 100:.0f}%")
@@ -226,9 +224,9 @@ c = sw[sw["query"] == "category"].pivot(index="dt", columns="term", values="valu
 yr = c.groupby(c.index.year).mean()
 for y in [2023, 2024, 2025, 2026]:
     v = yr.loc[y, "파킹통장"] / yr.loc[y, "파킹형 ETF"]
-    check(f"파킹통장÷파킹형ETF {y}", round(v, 1), f"{y}년 {round(v)}배" if y >= 2024 else f"{round(v)}배", (("앱", "README") if y == 2025 else ("보고서", "앱", "README")) if y >= 2024 else ("보고서",))  # 보고서 1쪽은 2024·2026만 남김
+    check(f"파킹통장÷파킹형ETF {y}", round(v, 1), f"{y}년 {round(v)}배" if y >= 2024 else f"{round(v)}배", (("README",) if y == 2025 else ("보고서", "README")) if y >= 2024 else ("보고서",))  # 보고서 1쪽은 2024·2026만 남김
 v_ = [yr.loc[y, "파킹통장"] / yr.loc[y, "파킹형 ETF"] for y in (2024, 2025, 2026)]
-check("2024년 이후 매년 50배 이상", round(min(v_), 1), "2024년 이후 매년 50배 이상" if min(v_) >= 50 else "(50배 미만인 해 있음)", ("보고서", "앱", "README"))
+check("2024년 이후 매년 50배 이상", round(min(v_), 1), "2024년 이후 매년 50배 이상" if min(v_) >= 50 else "(50배 미만인 해 있음)", ("보고서", "README"))
 
 # ── 데이터 규모 ──
 rows = one("SELECT COUNT(*) FROM fact_etf_daily")
@@ -264,7 +262,8 @@ results.append(("② 앱 집계 = DB (해외주식 순자산·추정 순유입�
                 f"{mk.loc['해외주식', 'na'] / 1e12:.2f} / {mk.loc['해외주식', 'flow'] / 1e12:.2f}조", "-",
                 "O" if abs(appc.loc["해외주식", "net_asset"] - mk.loc["해외주식", "na"]) < 1e4 and abs(appc.loc["해외주식", "flow_rehike"] - mk.loc["해외주식", "flow"]) < 1e4 else "X"))
 ref("② 해외주식 순자산·KODEX 점유율·추정 순유입액", (round(mk.loc["해외주식", "na"] / 1e12, 1), round(ov_s, 1), round(mk.loc["해외주식", "flow"] / 1e12, 1)))
-check("② 해외주식 순위 문구", "", "순자산 순위와 추정 순유입액 순위는 다른 지표", ("앱",))
+check("② 요약 제목(KODEX 1위 유형 수)", "", "11개 유형 중 {n1}개에서 순자산 1위", ("앱",))
+check("② 요약 %p는 화면 숫자와 맞을 때만", "", 'if all(f"{t:.1f}" == f"{d:.1f}" for t, d in zip(g_true, g_disp))', ("앱",))
 # 미국 대표지수 ETF 비교 (2025.12~2026.11 개인 장내 순매수액)
 r1 = query("""SELECT isu_cd, SUM(net_val)::float8 AS v FROM fact_etf_investor_appx
               WHERE investor = '개인' AND bas_dd > DATE '2026-11-30' - 365 GROUP BY 1""").set_index("isu_cd")["v"]
@@ -280,6 +279,93 @@ check("② 해외주식 사례 결론", "", "S&P500에서는 TIGER, 나스닥100
 check("② 사례 제목", "", "미국 대표지수 ETF 비교 · 2025.12~2026.11", ("앱",))
 check("② 표 마지막 열", "", "두 상품 개인 순매수액 중 KODEX 비중", ("앱",))
 
+
+# ── 앱 ② 최근 1년 경쟁 현황: 11개 유형의 KODEX·최대 경쟁사(삼성 외 개별 운용사) 월말 점유율, 앱 파일 = DB 직접 계산 ──
+sys.path.insert(0, str(ROOT / "src"))
+from export_app_data import BRAND_EXTRA  # noqa: E402  (내보내기와 같은 보완 매핑)
+y1 = query(f"""
+    WITH c AS (SELECT e.isu_cd, COALESCE(b.manager, x.manager, '미확인') AS manager,
+                      CASE WHEN e.sub_category IN {P} THEN '파킹형' WHEN e.category = '단기자금' THEN '단기채' ELSE e.category END AS cat
+               FROM dim_etf e LEFT JOIN dim_brand b ON b.brand = e.brand LEFT JOIN (VALUES {BRAND_EXTRA}) AS x(brand, manager) ON x.brand = e.brand)
+    SELECT d.bas_dd::text AS dd, c.cat, c.manager, SUM(d.net_asset)::float8 AS na
+    FROM fact_etf_daily d JOIN c USING (isu_cd) WHERE d.bas_dd IN ('2025-11-28', '{END}') GROUP BY 1, 2, 3""")
+ysh = y1.pivot_table(index=["cat", "dd"], columns="manager", values="na", aggfunc="sum").fillna(0)
+ysh = ysh.div(ysh.sum(axis=1), axis=0) * 100
+mm_ = pd.read_csv(ROOT / "app" / "data" / "market_monthly_mgr.csv")
+ash = mm_.pivot_table(index=["cat", "dd"], columns="manager", values="net_asset", aggfunc="sum").fillna(0)
+ash = ash.div(ash.sum(axis=1), axis=0) * 100
+results.append(("② 1년 전 기준일 = 2025년 11월 마지막 거래일", mm_["dd"].min(), "2025-11-28", "-",
+                "O" if mm_["dd"].min() == str(query("SELECT MAX(bas_dd) FROM fact_etf_daily WHERE bas_dd < '2025-12-01'").iloc[0, 0]) == "2025-11-28" else "X"))
+results.append(("② 운용사 미확인 비중(2026.11 말)", f"{(y1[(y1.manager == '미확인') & (y1.dd == END)].na.sum() / y1[y1.dd == END].na.sum() * 100):.3f}%", "< 0.1%", "-",
+                "O" if y1[(y1.manager == "미확인") & (y1.dd == END)].na.sum() / y1[y1.dd == END].na.sum() < 0.001 else "X"))
+for c_ in sorted(ysh.index.get_level_values(0).unique()):
+    comp_db = ysh.loc[(c_, END)].drop("삼성자산운용").idxmax()
+    comp_app = ash.loc[(c_, END)].drop("삼성자산운용").idxmax()
+    vals_db = [float(round(ysh.loc[(c_, d), m], 2)) for d in ("2025-11-28", END) for m in ("삼성자산운용", comp_db)]
+    vals_app = [float(round(ash.loc[(c_, d), m], 2)) for d in ("2025-11-28", END) for m in ("삼성자산운용", comp_app)]
+    results.append((f"② {c_}: 최대 경쟁사·KODEX/경쟁사 점유율(1년 전, 현재) 앱 = DB", f"{comp_app} {vals_app}", f"{comp_db} {vals_db}", "-",
+                    "O" if comp_db == comp_app and vals_db == vals_app else "X"))
+# 선두가 바뀐 유형: 1년 전과 지금 앞선 쪽이 다른 유형, 지금 선두가 처음 이어지기 시작한 월말
+ym = query(f"""
+    WITH c AS (SELECT e.isu_cd, COALESCE(b.manager, x.manager, '미확인') AS manager,
+                      CASE WHEN e.sub_category IN {P} THEN '파킹형' WHEN e.category = '단기자금' THEN '단기채' ELSE e.category END AS cat
+               FROM dim_etf e LEFT JOIN dim_brand b ON b.brand = e.brand LEFT JOIN (VALUES {BRAND_EXTRA}) AS x(brand, manager) ON x.brand = e.brand),
+         m AS (SELECT MAX(bas_dd) AS dd FROM fact_etf_daily WHERE bas_dd BETWEEN '2025-11-01' AND '{END}' GROUP BY date_trunc('month', bas_dd))
+    SELECT d.bas_dd::text AS dd, c.cat, c.manager, SUM(d.net_asset)::float8 AS na
+    FROM fact_etf_daily d JOIN c USING (isu_cd) JOIN m ON m.dd = d.bas_dd GROUP BY 1, 2, 3""")
+ymp = ym.pivot_table(index=["cat", "dd"], columns="manager", values="na", aggfunc="sum").fillna(0)
+flips = []
+for c_ in ymp.index.get_level_values(0).unique():
+    t_ = ymp.loc[c_]; comp_ = t_.loc[END].drop("삼성자산운용").idxmax()
+    lead = t_["삼성자산운용"] > t_[comp_]
+    if lead.iloc[0] != lead.iloc[-1]:
+        run = (lead == lead.iloc[-1])[::-1].cumprod()[::-1]
+        flips.append(f"{c_}:{'KODEX→경쟁사' if lead.iloc[0] else '경쟁사→KODEX'}:{run[run.astype(bool)].index.min()[:7]}:{int(lead.sum())}/{len(lead)}")
+# 리츠·인프라 선두 구간(월말, DB): 앱 해설의 "2026.03~04 말 미래에셋, 2026.05~06 말 KODEX, 2026.07 말부터 미래에셋"과 대조
+_t = ymp.loc["리츠·인프라"]; _ld = (_t["삼성자산운용"] > _t["미래에셋자산운용"]).map({True: "K", False: "T"})
+_runs = [f"{g.index[0][:7]}~{g.index[-1][:7]}:{g.iloc[0]}" for _, g in _ld.groupby((_ld != _ld.shift()).cumsum())]
+results.append(("② 리츠·인프라 선두 구간(월말)", " / ".join(_runs), "2025-11~2026-02:K / 2026-03~2026-04:T / 2026-05~2026-06:K / 2026-07~2026-11:T", "-",
+                "O" if _runs == ["2025-11~2026-02:K", "2026-03~2026-04:T", "2026-05~2026-06:K", "2026-07~2026-11:T"] else "X"))
+results.append(("② 1년 전과 지금 선두가 다른 유형·전환 월말·KODEX 앞선 달", "; ".join(flips), "리츠·인프라:KODEX→경쟁사:(앱 문장 대조)", "-", "O" if len(flips) == 1 and flips[0].startswith("리츠·인프라:KODEX→경쟁사") else "X"))
+print("선두 전환:", flips)
+# ② 시장 규모 차트: 2026.11 말 유형별 상위 3개사(앱 파일) = DB, 상위 3개사 + 그 외 = 유형 전체
+for c_ in sorted(ysh.index.get_level_values(0).unique()):
+    db_t = y1[(y1.cat == c_) & (y1.dd == END)].groupby("manager").na.sum().sort_values(ascending=False)
+    ap_t = mm_[(mm_.cat == c_) & (mm_.dd == END)].groupby("manager").net_asset.sum().sort_values(ascending=False)
+    ok = db_t.index[:3].tolist() == ap_t.index[:3].tolist() and abs(ap_t.iloc[:3].sum() + ap_t.iloc[3:].sum() - db_t.sum()) < 1e3
+    results.append((f"② {c_}: 상위 3개사 앱 = DB, 3개사 + 그 외 = 유형 전체", f"{ap_t.index[:3].tolist()} {ap_t.sum() / 1e12:.3f}조", f"{db_t.index[:3].tolist()} {db_t.sum() / 1e12:.3f}조", "-", "O" if ok else "X"))
+# ② 1년 추이 차트: 상위 3개사(2026.11 말 순위) + 그 외 4개 선의 양 끝값 앱 파일 = DB, 매달 4개 선 합 = 100%
+ymsh = ymp.div(ymp.sum(axis=1), axis=0) * 100
+for c_ in sorted(ymsh.index.get_level_values(0).unique()):
+    t_db = ymsh.loc[c_]; t_ap = ash.loc[c_]
+    m3_db = t_db.loc[END].sort_values(ascending=False).index[:3].tolist(); m3_ap = t_ap.loc[END].sort_values(ascending=False).index[:3].tolist()
+    def ends(t, m3):
+        ln = [t[m] for m in m3] + [100 - t[m3].sum(axis=1)]
+        return [float(round(v.iloc[i], 1)) for v in ln for i in (0, -1)], max(abs(sum(v.iloc[k] for v in ln) - 100) for k in range(len(t)))
+    e_db, s_db = ends(t_db, m3_db); e_ap, s_ap = ends(t_ap, m3_ap)
+    results.append((f"② {c_}: 1년 추이 4개 선 양 끝값 앱 = DB, 매달 합 100%", f"{e_ap}", f"{e_db}", "-",
+                    "O" if m3_db == m3_ap and e_db == e_ap and len(t_ap) == 13 and s_ap < 1e-9 else "X"))
+# ② KODEX 순위(개별 운용사 전체 기준, 2026.11 말): DB = 앱 파일, 1위 유형 수, 1위가 아닌 유형 중 최대 시장
+rk_db = {c_: int((ymsh.loc[(c_, END)] > ymsh.loc[(c_, END), "삼성자산운용"]).sum()) + 1 for c_ in ymsh.index.get_level_values(0).unique()}
+rk_ap = {c_: int((ash.loc[(c_, END)] > ash.loc[(c_, END), "삼성자산운용"]).sum()) + 1 for c_ in ash.index.get_level_values(0).unique()}
+na_end = y1[y1.dd == END].groupby("cat").na.sum()
+big_ = max((c_ for c_ in rk_db if rk_db[c_] > 1), key=lambda c_: na_end[c_])
+results.append(("② 유형별 KODEX 순위 앱 = DB", str(sorted(rk_ap.items())), str(sorted(rk_db.items())), "-", "O" if rk_ap == rk_db else "X"))
+results.append(("② KODEX 1위 유형 수 / 1위가 아닌 유형", f"{sum(v == 1 for v in rk_db.values())}개 / {sorted(c_ for c_ in rk_db if rk_db[c_] > 1)}", "7개 / 해외주식·원자재·리츠·인프라·외화단기자금", "-",
+                "O" if sum(v == 1 for v in rk_db.values()) == 7 and sorted(c_ for c_ in rk_db if rk_db[c_] > 1) == sorted(["해외주식", "원자재", "리츠·인프라", "외화단기자금"]) else "X"))
+_k = ash.loc[("해외주식", END), "삼성자산운용"], ash.loc[("해외주식", "2025-11-28"), "삼성자산운용"]
+_r = ash.loc[("해외주식", END), "미래에셋자산운용"], ash.loc[("해외주식", "2025-11-28"), "미래에셋자산운용"]
+_gt = (f"{_r[1] - _k[1]:.1f}", f"{_r[0] - _k[0]:.1f}"); _gd = (f"{round(_r[1], 1) - round(_k[1], 1):.1f}", f"{round(_r[0], 1) - round(_k[0], 1):.1f}")
+results.append(("② 요약 해외주식 격차(실제 = 화면 숫자 차이)", f"{_gt[0]}%p → {_gt[1]}%p", f"{_gd[0]}%p → {_gd[1]}%p (25.7 → 22.7)", "-", "O" if _gt == _gd == ("25.7", "22.7") else "X"))
+results.append(("② 1위가 아닌 유형 중 가장 큰 시장(요약 첫 항목)", f"{big_} {na_end[big_] / 1e12:.1f}조", "해외주식 108.5조", "-", "O" if big_ == "해외주식" and f"{na_end[big_] / 1e12:.1f}" == "108.5" else "X"))
+# ① 주요 경쟁사 표의 원천: 주간 개별 운용사 파일의 삼성·유형 합계 = 기존 주간 파일 (75주 전체)
+wmm = pd.read_csv(ROOT / "app" / "data" / "market_weekly_mgr.csv"); wk_ = pd.read_csv(ROOT / "app" / "data" / "market_weekly.csv")
+d_tot = (wmm.groupby(["week", "cat"])[["net_asset", "net_flow"]].sum() - wk_.groupby(["week", "cat"])[["net_asset", "net_flow"]].sum()).abs().max().max()
+d_sam = (wmm[wmm.manager == "삼성자산운용"].groupby(["week", "cat"])[["net_asset", "net_flow"]].sum() - wk_[wk_.mgr == "삼성자산운용"].groupby(["week", "cat"])[["net_asset", "net_flow"]].sum()).abs().max().max()
+results.append(("① 주간 개별 운용사 파일: 유형 합계·삼성 = 기존 주간 파일(전 주)", f"최대 차이 {d_tot:.0f}원 / {d_sam:.0f}원", "0 / 0", "-", "O" if d_tot < 1 and d_sam < 1 else "X"))
+k_now = ysh.xs(END, level=1)["삼성자산운용"]
+results.append(("② 현재 KODEX 점유율 = ① 1단계 (파킹형·국내주식·해외주식)", f"{k_now['파킹형']:.1f} / {k_now['국내주식']:.1f} / {k_now['해외주식']:.1f}", "52.2 / 44.6 / 25.4", "-",
+                "O" if (round(k_now['파킹형'], 1), round(k_now['국내주식'], 1), round(k_now['해외주식'], 1)) == (52.2, 44.6, 25.4) else "X"))
 
 # ── 제안 ①의 실제 사례: 2026년 11월 경보 (보고서 4쪽, 앱 ②) ──
 MO, MN = "2026-10-30", END
@@ -321,7 +407,16 @@ check("KODEX 머니마켓 11/26 상장좌수 감소", round(sh_drop), f"상장�
 check("11/26 좌수 감소 × 26일 NAV = 상장좌수 기준 추정 순유출", round(day[("488770", "2026-11-26")]), f"NAV로 환산 {abs(day[('488770', '2026-11-26')]):,.0f}억", ("앱",))
 check("11/26 좌수 감소 × 26일 NAV(보고서·README)", round(day[("488770", "2026-11-26")]), f"NAV 환산 {abs(day[('488770', '2026-11-26')]):,.0f}억", ("보고서", "README"))
 check("좌수 감소 × NAV 직접 계산", round(sh_drop * mmd.loc["2026-11-26", "nav"] / 1e8), f"{abs(day[('488770', '2026-11-26')]):,.0f}억", ("앱",))
-check("11/26 추정 순유출(앱 세부 계획)", round(day[("488770", "2026-11-26")]), f"11/26 추정 순유출({abs(day[('488770', '2026-11-26')]):,.0f}억, 상장좌수 기준)", ("앱",))
+# 앱 사례에 표시하는 역사적 최댓값을 전체 거래일 DB와 앱용 300억 이상 집계에서 별도로 계산한다.
+peak_sql = query("""SELECT bas_dd::text AS dd, net_flow::float8 AS nf FROM v_etf_flow_daily
+                    WHERE isu_cd = '488770' AND bas_dd BETWEEN '2025-06-01' AND '2026-11-26'
+                    ORDER BY net_flow ASC NULLS LAST, bas_dd LIMIT 1""").iloc[0]
+big = pd.read_csv(ROOT / "app/data/etf_bigdays.csv", dtype={"isu_cd": str})
+mm = big[(big["isu_cd"] == "488770") & big["bas_dd"].between("2025-06-01", "2026-11-26")]
+peak_app = mm.loc[mm["net_flow"].idxmin()]
+results.append(("11월 사례 비교 기간 최대 추정 순유출(날짜·원 단위)", (peak_sql.dd, round(peak_sql.nf)),
+                (peak_app.bas_dd, round(peak_app.net_flow)), "앱",
+                "O" if peak_sql.dd == peak_app.bas_dd and round(peak_sql.nf) == round(peak_app.net_flow) else "X"))
 ind25, ind26 = [one(f"""SELECT SUM(net_val) FROM fact_etf_investor WHERE isu_cd = '488770' AND investor = '개인' AND bas_dd = '{d}'""") / 1e8 for d in ("2026-11-25", "2026-11-26")]
 tv25, tv26 = mmd.loc["2026-11-25", "tv"] / 1e8, mmd.loc["2026-11-26", "tv"] / 1e8
 check("11/25·26 장내 총거래대금", (round(tv25), round(tv26)), f"장내 총거래대금({tv25:,.0f}억·{tv26:,.0f}억)", ("앱", "보고서", "README"))
@@ -334,10 +429,9 @@ tm["ds"] = tm.groupby("isu_cd")["s"].diff().fillna(0)
 tch = tm[(tm["ds"] != 0) & tm["sxn_next"].notna() & (tm["na"] > 1e10)]
 n_ok = int(((tch["na"] - tch["sxn_next"]).abs() / tch["na"] < 0.003).sum())
 check("반영 시점: 순자산 = 다음 날 좌수×NAV 일치 건수", (n_ok, len(tch)), f"상장좌수 변화일 {len(tch):,}건 중 {n_ok:,}건({n_ok / len(tch) * 100:.1f}%)", ("앱", "README"))
-check("TIGER 머니마켓 11월 순유입", round(mf["0043B0"]), f"+{mf['0043B0']:,.0f}억", ("보고서", "앱"))
-check("TIGER 머니마켓 11/19 추정 순유입(앱)", round(day[("0043B0", "2026-11-19")]), f"11/19 추정 순유입 {day[('0043B0', '2026-11-19')]:,.0f}억", ("앱",))
+check("TIGER 머니마켓 11월 순유입", round(mf["0043B0"]), f"+{mf['0043B0']:,.0f}억", ("보고서",))
 check("TIGER 머니마켓 11/19 추정 순유입(보고서)", round(day[("0043B0", "2026-11-19")]), f"11월 19일 추정 순유입 {day[('0043B0', '2026-11-19')]:,.0f}억", ("보고서",))
-check("RISE 머니마켓 11월 순유입", round(mf["455890"]), f"+{mf['455890']:,.0f}억", ("보고서", "앱"))
+check("RISE 머니마켓 11월 순유입", round(mf["455890"]), f"+{mf['455890']:,.0f}억", ("보고서",))
 # 머니마켓형: 시장 확대·KODEX 점유율 하락·개인 순매수가 겹친 달 (KODEX 머니마켓 상장 다음 달부터)
 mm = query("SELECT month, manager, SUM(net_asset)::float8 AS na FROM v_monthly WHERE sub_category = '머니마켓' GROUP BY 1, 2")
 mmp = mm.pivot_table(index="month", columns="manager", values="na", aggfunc="sum").fillna(0)
@@ -352,21 +446,20 @@ down = dd_[dd_.sh < 0]
 n_in = int((down.nf >= 0).sum())
 shrink = down[(down.nf < 0) & (down.mkt < 0)]
 grow_out = [str(x)[:7] for x in down[(down.nf < 0) & (down.mkt > 0)].index]
-ALL3 = ("보고서", "앱", "README")
-check("머니마켓 KODEX 점유율 하락 달", f"{len(down)}/{len(dd_)}", f"KODEX 점유율이 떨어진 달은 {len(dd_)}개월 중 {len(down)}번", ALL3)
-check("하락 달 중 KODEX 순유입", n_in, f"{n_in}번은 KODEX에도 돈이 들어왔지만 경쟁사가 더 빨리 컸", ALL3)
-check("하락 달 중 시장 축소·KODEX 유출", len(shrink), f"{len(shrink)}번은 분기말·반기말에 시장 전체가 줄며", ALL3)
+check("머니마켓 KODEX 점유율 하락 달", f"{len(down)}/{len(dd_)}", f"KODEX 점유율이 떨어진 달은 {len(dd_)}개월 중 {len(down)}번", REPORT_README)
+check("하락 달 중 KODEX 순유입", n_in, f"{n_in}번은 KODEX에도 돈이 들어왔지만 경쟁사가 더 빨리 컸", REPORT_README)
+check("하락 달 중 시장 축소·KODEX 유출", len(shrink), f"{len(shrink)}번은 분기말·반기말에 시장 전체가 줄며", REPORT_README)
 results.append(("시장 축소 달이 분기말·반기말 월", ", ".join(str(x)[:7] for x in shrink.index), "3·6·9·12월", "-",
                 "O" if all(pd.Timestamp(x).month in (3, 6, 9, 12) for x in shrink.index) else "X"))
 results.append(("시장 확대인데 KODEX 순유출 달", ", ".join(grow_out), "2026-11 하나", "-", "O" if grow_out == ["2026-11"] else "X"))
-check("하락 달 모두 개인 순매수", int((down.ind > 0).sum()), f"{len(down)}번 모두 개인은 KODEX 머니마켓을 순매수", ALL3)
+check("하락 달 모두 개인 순매수", int((down.ind > 0).sum()), f"{len(down)}번 모두 개인은 KODEX 머니마켓을 순매수", REPORT_README)
 check("하락 달 중 시장 확대·순유출(보고서 4쪽)", len(grow_out), f"하락한 {len(down)}개월 중 시장이 커졌는데 KODEX가 순유출된 달은 이번 한 번", ("보고서",))
 oth = query("""SELECT e.isu_nm, SUM(v.net_flow) AS f FROM v_etf_flow_daily v JOIN dim_etf e USING (isu_cd)
                WHERE e.sub_category = '머니마켓' AND v.bas_dd BETWEEN '2026-11-01' AND '2026-11-30'
                  AND e.isu_nm IN ('ACE 머니마켓액티브', '1Q 머니마켓액티브') GROUP BY 1""")
 results.append(("ACE·1Q 11월 순유출", ", ".join(f"{r.isu_nm} {float(r.f) / 1e8:,.0f}억" for r in oth.itertuples()), "둘 다 음수", "-",
                 "O" if len(oth) == 2 and (oth.f.astype(float) < 0).all() else "X"))
-check("ACE·1Q도 순유출 표기", "", "ACE·1Q도 순유출", ALL3)
+check("ACE·1Q도 순유출 표기", "", "ACE·1Q도 순유출", REPORT_README)
 # 조건을 줄이면 숫자가 달라짐(문장에 조건을 모두 적어야 하는 이유): 개인 순매수+점유율 하락만 / 시장 확대+순유출만
 ref("개인 순매수 + 점유율 하락만", int(((dd_.ind > 0) & (dd_.sh < 0)).sum()))
 ref("시장 확대 + KODEX 순유출만", ", ".join(str(x)[:7] for x in dd_[(dd_.mkt > 0) & (dd_.nf < 0)].index))
@@ -385,7 +478,6 @@ kep = kon & ~kon.shift(1, fill_value=False)
 eid = kep.cumsum()[kon]
 miss = sum(not (on[g.index]).any() for _, g in eid.groupby(eid))
 check("KODEX 알림 해당 주", f"{kon.sum()}/{len(k4)}", f"75주 중 {kon.sum()}주, 묶으면 {int(kep.sum())}건(그중 {miss}건은 'KB 4주 +0.5%p' 기준이면 놓침)", ("보고서",))
-check("KODEX 알림 해당 주(앱 요약)", f"{kon.sum()}/{len(k4)}", f"75주 중 {kon.sum()}주, 연속된 주를 묶으면 {int(kep.sum())}건이며 그중 {miss}건은", ("앱",))
 check("11/30 KODEX 4주 변화", round(k4.iloc[-1], 2), f"KODEX 점유율 4주간 {k4.iloc[-1]:.1f}%p로 알림".replace("-", "−"), ("보고서",))
 check("11/30 KB 4주 변화", round(kb4.iloc[-1], 2), f"KB 4주간 +{kb4.iloc[-1]:.1f}%p", ("보고서",))
 # 주식 급락 다음 달 유입 사례 (상관은 약함)
@@ -399,7 +491,7 @@ try:
     from analysis_06_age_search import load_all, summary
     ag = summary(load_all())
     for lab in ag.index:
-        check(f"{lab} 파킹통장÷파킹형ETF", round(ag.loc[lab, "파킹통장÷파킹형ETF"], 1), f"{lab} {ag.loc[lab, '파킹통장÷파킹형ETF']:.0f}배", ("보고서", "앱") if lab in ("20대", "50대 이상") else ("보고서",))
+        check(f"{lab} 파킹통장÷파킹형ETF", round(ag.loc[lab, "파킹통장÷파킹형ETF"], 1), f"{lab} {ag.loc[lab, '파킹통장÷파킹형ETF']:.0f}배", ("보고서",))
     check("CMA÷파킹통장 범위", (round(ag["CMA÷파킹통장"].min(), 2), round(ag["CMA÷파킹통장"].max(), 2)),
           f"파킹통장의 {ag['CMA÷파킹통장'].min():.2f}~{ag['CMA÷파킹통장'].max():.2f}배", ("보고서",))
 except (IndexError, FileNotFoundError):
@@ -412,7 +504,6 @@ try:
     check("유튜브 '파킹통장' 설명란에만 파킹형 ETF", yt["파킹통장"]["desc_only"], f'설명란에서만 파킹형 ETF를 언급한 영상은 "파킹통장" {yt["파킹통장"]["desc_only"]}건', ("보고서",))
     for q_ in ["파킹통장", "파킹통장 비교", "파킹형 ETF"]:
         check(f"유튜브 '{q_}' 상위 50건 중 파킹형 ETF 제목", yt[q_]["etf"], f'"{q_}" {yt[q_]["etf"]}건', ("보고서", "README"))
-        check(f"유튜브 '{q_}' 상위 50건 중 파킹형 ETF 제목(앱)", yt[q_]["etf"], f"'{q_}' {yt[q_]['etf']}건", ("앱",))
 except FileNotFoundError:
     results.append(("유튜브 검색", "-", "수집 결과 없음", "-", "건너뜀"))
 check("보고서 작성자 이름", "이승태", "이승태 · 2026.12", ("보고서",))
@@ -497,6 +588,37 @@ for nm_, a_, b_, docs_ in [("저금리 유지기", "2025-06-30", "2026-07-15", (
         check("앱 최근 4주(11/06→11/30) 파킹형 기여(2쪽 0단계)", round(wi4["파킹형"], 2), f"최근 4주(11/06 → 11/30)로는 파킹형 {mn_(wi4['파킹형'])}%p", ("보고서",))
     if nm_ == "최근 1년":
         check("전체 시장 최근 1년 파킹형 기여", round(wi["파킹형"], 2), f"최근 1년 {mn_(wi['파킹형'])}%p", ("보고서",))
+
+# ── ① 거래일 점검: 큰 날의 순자산 대비 비율·그날까지의 유출 비율 순위(앱 파일) = DB 일별 자료로 다시 계산 ──
+_dd = query("""SELECT f.bas_dd, f.isu_cd, f.net_flow::float8 AS fl, f.net_asset::float8 AS na
+               FROM v_etf_flow_daily f JOIN dim_etf e USING (isu_cd)
+               WHERE e.sub_category IN ('머니마켓','CD금리','KOFR') AND f.bas_dd >= '2025-05-01' ORDER BY 2, 1""")
+_dd["bas_dd"] = pd.to_datetime(_dd["bas_dd"])
+_dd["r"] = _dd["fl"] / _dd.groupby("isu_cd")["na"].shift(1)
+_dd = _dd[_dd["bas_dd"] >= "2025-06-01"].copy()
+_dd["rank"] = _dd.groupby("isu_cd")["r"].transform(lambda x: [int((x.iloc[:i + 1] <= v).sum()) for i, v in enumerate(x)])
+_dd["n"] = _dd.groupby("isu_cd").cumcount() + 1
+_bg = pd.read_csv(ROOT / "app" / "data" / "etf_bigdays.csv", dtype={"isu_cd": str}, parse_dates=["bas_dd"])
+_m = _bg.merge(_dd, on=["bas_dd", "isu_cd"], how="left")
+_ok = (len(_m) == int((_dd["fl"].abs() >= 3e10).sum()) and ((_m["pct_na"] - (_m["r"] * 100).round(2)).abs().fillna(0) < 0.011).all()
+       and (_m["out_rank"] == _m["rank"]).all() and (_m["n_hist"] == _m["n"]).all())
+_c = _m[(_m["isu_cd"] == "488770") & (_m["bas_dd"] == "2026-11-26")].iloc[0]
+results.append(("① 큰 날 순자산 대비 비율·유출 비율 순위(앱 파일 = DB 재계산, 전 행)", f"{len(_m)}행 · 11/26 {_c['pct_na']}% {_c['out_rank']}/{_c['n_hist']}",
+                f"11/26 {_c['r'] * 100:.2f}% {_c['rank']}/{_c['n']}", "-", "O" if _ok else "X"))
+
+# ── ③ 파킹형 알림 기준 사후 검증(1%p): DB 주말 순자산으로 다시 계산 ──
+_w = query("""WITH d AS (SELECT f.bas_dd, DATE_TRUNC('week', f.bas_dd)::date AS wk, b.manager, f.net_asset::float8 AS na
+                         FROM v_etf_flow_daily f JOIN dim_etf e USING (isu_cd) LEFT JOIN dim_brand b ON b.brand = e.brand
+                         WHERE e.sub_category IN ('머니마켓','CD금리','KOFR') AND f.bas_dd >= '2025-06-01'),
+                   l AS (SELECT wk, MAX(bas_dd) AS dd FROM d GROUP BY 1)
+              SELECT d.wk, SUM(na) FILTER (WHERE manager = '삼성자산운용') / SUM(na) * 100 AS s FROM d JOIN l ON l.wk = d.wk AND l.dd = d.bas_dd GROUP BY 1 ORDER BY 1""")
+_s = _w.set_index("wk")["s"].astype(float)
+_c4, _f4 = _s.diff(4), _s.shift(-4) - _s
+_on, _off = (_c4 <= -1) & _c4.notna(), (_c4 > -1) & _c4.notna()
+_a, _b = _f4[_on].dropna(), _f4[_off].dropna()
+_m3 = (int((_a < 0).sum()), len(_a), int((_b < 0).sum()), len(_b), round(_a.mean(), 2), round(_b.mean(), 2))
+results.append(("③ 알림 기준 사후 검증(1%p): 더 하락·건수·평균, 알림 없던 주 (DB 재계산)", str(_m3), "8/18, 35/53, +0.21, -0.30 (앱 화면)", "-",
+                "O" if _m3 == (8, 18, 35, 53, 0.21, -0.30) else "X"))
 
 # ── 옛 결론 문구가 남아 있는지 ──
 STALE = ["하루 순환매", "하루 순설정", "순환매일", "순설정일", "11월 26일은 왜", "그날도 개인은", "거의 같다", "최대 시장", "주간 점검에 안 걸", "개인 62%", "62%가 개인", "브랜드 경쟁이 승부처", "12월은 해외주식", "연금 계좌 적립 캠페인", "해외 대표 상품으로 앞세워", "선점사가 1위", "시장보다 덜 늘어남", "③ 자금 흐름과 금리", "④ 누가 넣나", "⑥ 부록", "KB 1%", "13~27%", "보수에 민감.", "법인 자금 방어에 가장 취약", "1위는 지키지만 격차는 정체",

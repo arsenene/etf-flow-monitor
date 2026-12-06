@@ -54,10 +54,23 @@ save("etf_weekly", f"""
                FROM fact_etf_investor i JOIN dim_etf e USING (isu_cd)
                WHERE e.sub_category IN {P} AND i.bas_dd >= '2025-06-01' AND i.investor = '개인' GROUP BY 1, 2)
     SELECT f.week, f.isu_cd, f.net_flow, i.ind FROM f LEFT JOIN i USING (week, isu_cd) ORDER BY 1, 2""")
+# 큰 날마다 그 상품의 평소 범위와 비교: 전 거래일 순자산 대비 비율, 2025.06.01부터 그날까지(그 시점에 알 수 있던 자료만) 하루 유출 비율 순위
 save("etf_bigdays", f"""
-    SELECT f.bas_dd, f.isu_cd, f.net_flow
-    FROM v_etf_flow_daily f JOIN dim_etf e USING (isu_cd)
-    WHERE e.sub_category IN {P} AND f.bas_dd >= '2025-06-01' AND ABS(f.net_flow) >= 3e10 ORDER BY 1, 2""")
+    WITH d AS (SELECT f.bas_dd, f.isu_cd, f.net_flow,
+                      LAG(f.net_asset) OVER (PARTITION BY f.isu_cd ORDER BY f.bas_dd) AS na_prev
+               FROM v_etf_flow_daily f JOIN dim_etf e USING (isu_cd)
+               WHERE e.sub_category IN {P} AND f.bas_dd >= '2025-05-01'),
+         r AS (SELECT bas_dd, isu_cd, net_flow, net_flow / NULLIF(na_prev, 0) AS ratio FROM d WHERE bas_dd >= '2025-06-01')
+    SELECT r.bas_dd, r.isu_cd, r.net_flow, ROUND((r.ratio * 100)::numeric, 2) AS pct_na,
+           (SELECT COUNT(*) FROM r r2 WHERE r2.isu_cd = r.isu_cd AND r2.bas_dd <= r.bas_dd AND r2.ratio <= r.ratio) AS out_rank,
+           (SELECT COUNT(*) FROM r r2 WHERE r2.isu_cd = r.isu_cd AND r2.bas_dd <= r.bas_dd) AS n_hist
+    FROM r WHERE ABS(r.net_flow) >= 3e10 ORDER BY 1, 2""")
+
+# 2-2) 거래일 점검 누적 흐름 차트: 세부 유형 × 운용사(4개 묶음) 일별 추정 순유입 합계 (종목별 일별 행은 내보내지 않음)
+save("daily_sub_mgr", f"""
+    SELECT f.bas_dd, e.sub_category, {MGR} AS mgr, SUM(f.net_flow) AS net_flow
+    FROM v_etf_flow_daily f JOIN dim_etf e USING (isu_cd) LEFT JOIN dim_brand b ON b.brand = e.brand
+    WHERE e.sub_category IN {P} AND f.bas_dd >= '2025-06-01' GROUP BY 1, 2, 3 ORDER BY 1, 2, 3""")
 
 # 3) 금리 월평균 + 코스피200(KODEX 200) 월말 종가
 save("rates", """
@@ -145,6 +158,23 @@ ew_all = query(f"""
     SELECT COALESCE(na.week, fl.week) AS week, COALESCE(na.isu_cd, fl.isu_cd) AS isu_cd,
            COALESCE(na.net_asset, 0)::float8 AS net_asset, COALESCE(fl.net_flow, 0)::float8 AS net_flow
     FROM na FULL JOIN fl ON fl.week = na.week AND fl.isu_cd = na.isu_cd ORDER BY 1, 2""")
+# dim_brand에 없는 브랜드의 운용사 (DB는 그대로 두고 ②의 개별 운용사 집계에서만 보완. 기존 분석은 이들을 '기타'로 묶으므로 영향 없음)
+BRAND_EXTRA = ", ".join(f"('{b}', '{m}')" for b, m in [
+    ("TIME", "타임폴리오자산운용"), ("MIDAS", "마이다스에셋자산운용"), ("IBK", "IBK자산운용"), ("HK", "흥국자산운용"),
+    ("파워", "교보악사자산운용"), ("마이티", "DB자산운용"), ("에셋플러스", "에셋플러스자산운용"), ("UNICORN", "현대자산운용"),
+    ("DAISHIN", "대신자산운용"), ("FOCUS", "브이아이자산운용"), ("DS", "DS자산운용"), ("아이엠에셋", "아이엠에셋자산운용"),
+    ("TREX", "유리자산운용"), ("KCGI", "KCGI자산운용"), ("더제이", "더제이자산운용")])
+
+# 8-3) ② 최근 1년 경쟁 현황: 월말(그 달 마지막 거래일) 유형 × 실제 운용사 순자산, 2025.11 ~ 2026.11 (13개 시점)
+#      '기타'로 묶지 않은 개별 운용사 단위 → 유형별 최대 경쟁사를 고르고 같은 회사를 과거까지 추적
+save("market_monthly_mgr", f"""
+    WITH me AS (SELECT MAX(bas_dd) AS dd FROM fact_etf_daily
+                WHERE bas_dd BETWEEN '2025-11-01' AND '2026-11-30' GROUP BY DATE_TRUNC('month', bas_dd))
+    SELECT d.bas_dd AS dd, {CAT} AS cat, COALESCE(b.manager, x.manager, '미확인') AS manager, SUM(d.net_asset)::float8 AS net_asset
+    FROM fact_etf_daily d JOIN me ON d.bas_dd = me.dd JOIN dim_etf e USING (isu_cd) LEFT JOIN dim_brand b ON b.brand = e.brand
+    LEFT JOIN (VALUES {BRAND_EXTRA}) AS x(brand, manager) ON x.brand = e.brand
+    GROUP BY 1, 2, 3 ORDER BY 1, 2, 3""")
+
 dim_all = query(f"""SELECT e.isu_cd, e.isu_nm, {CAT} AS cat, {MGR} AS mgr
                     FROM dim_etf e LEFT JOIN dim_brand b ON b.brand = e.brand ORDER BY 1""")
 dim_all = dim_all[dim_all["isu_cd"].isin(ew_all["isu_cd"])]
@@ -157,6 +187,16 @@ wkd = query("SELECT DATE_TRUNC('week', bas_dd)::date AS week, MAX(bas_dd) AS dd 
 mw = mw.merge(wkd, on="week", how="left", validate="many_to_one")[["week", "dd", "cat", "mgr", "net_asset", "net_flow"]]
 mw.to_csv(OUT / "market_weekly.csv", index=False, encoding="utf-8", float_format="%.0f")
 print(f"market_weekly.csv  {len(mw):,}행")
+# 8-4) ① 2단계 "KODEX와 주요 경쟁사": 같은 주간 종목 데이터를 '기타'로 묶지 않은 실제 운용사로 집계 (원 단위, 삼성 합계는 market_weekly와 같음)
+mgr_full = query(f"""SELECT e.isu_cd, COALESCE(b.manager, x.manager, '미확인') AS manager
+                     FROM dim_etf e LEFT JOIN dim_brand b ON b.brand = e.brand LEFT JOIN (VALUES {BRAND_EXTRA}) AS x(brand, manager) ON x.brand = e.brand""")
+mwm = ew_all.merge(dim_all[["isu_cd", "cat"]], on="isu_cd", how="left", validate="many_to_one").merge(mgr_full, on="isu_cd", how="left", validate="many_to_one")
+mwm = mwm.groupby(["week", "cat", "manager"], as_index=False)[["net_asset", "net_flow"]].sum()
+mwm = mwm[(mwm["net_asset"] != 0) | (mwm["net_flow"] != 0)]
+chk = mwm.groupby(["week", "cat"])[["net_asset", "net_flow"]].sum().sub(mw.groupby(["week", "cat"])[["net_asset", "net_flow"]].sum()).abs().max().max()
+assert chk < 1, f"운용사 전체 집계와 market_weekly 합계가 다름: {chk}"
+mwm.to_csv(OUT / "market_weekly_mgr.csv", index=False, encoding="utf-8", float_format="%.0f")
+print(f"market_weekly_mgr.csv  {len(mwm):,}행 (미확인 비중 {mwm.loc[mwm.manager == '미확인', 'net_asset'].sum() / mwm['net_asset'].sum() * 100:.3f}%)")
 # 종목별 파일은 크기를 줄이려고 백만 원 단위로 반올림해 저장 (점유율 분해는 위 market_weekly의 원 단위 값으로 계산)
 ew_out = ew_all[(ew_all["net_asset"] != 0) | (ew_all["net_flow"] != 0)].copy()
 ew_out[["net_asset", "net_flow"]] = (ew_out[["net_asset", "net_flow"]] / 1e6).round().astype("int64")
