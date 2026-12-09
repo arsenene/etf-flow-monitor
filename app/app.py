@@ -85,6 +85,7 @@ html, body, [class*="st-"], .stMarkdown, button, input { font-family: Pretendard
 .tipbox .tt { display: block; font-size: 11.5px; font-weight: 800; color: #8fc0f5; letter-spacing: .3px; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.14); }
 .tipbox .tt:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .tipbox .td { display: block; font-weight: 400; color: #e8eef7; margin-top: 3px; }
+.usual { font-size: 13.5px; color: #47546a; margin: -4px 0 12px 2px; line-height: 1.6; }
 .insight { background: #f1f6fd; border-left: 4px solid #257de0; border-radius: 8px; padding: 10px 14px;
            font-size: 14px; color: #1f2d45; margin: 4px 0 6px; }
 .note { font-size: 12.5px; color: #7a8599; margin-top: 2px; }
@@ -178,6 +179,34 @@ def load_dsm():
 
 
 @st.cache_data
+def load_fu():
+    """① 파킹형 평소 대비: 고른 주 4주 추정 순유입의 기간 시작 순자산 대비 비율과, 과거 같은 길이 구간 중 순위 (KODEX_PARK = KODEX 파킹형 합계)"""
+    return pd.read_csv(DATA / "flow_unusual.csv", dtype={"isu_cd": str}, parse_dates=["week", "dd"])
+
+
+FU_MIN_HIST = 60  # 비교 구간이 이보다 적으면(분석 초기 주) 순위를 보이지 않음
+
+
+def usual(sel, isu_cd):
+    """고른 주의 평소 대비 값 한 행(dict) 또는 None"""
+    fu = load_fu()
+    r = fu[(fu["week"] == sel) & (fu["isu_cd"] == isu_cd)]
+    return None if r.empty else r.iloc[0].to_dict()
+
+
+def usual_rank(u, short=False):
+    """'366개 중 6번째로 큰 유출 비율'(short: '366개 중 6번째 유출'). 비교 구간이 부족하면 빈 문자열"""
+    if u is None or u["n_hist"] < FU_MIN_HIST:
+        return ""
+    out = u["flow"] < 0
+    rk = int(u["out_rank"] if out else u["in_rank"])
+    kind = "유출" if out else "유입"
+    if short:
+        return f"{int(u['n_hist'])}개 중 {rk}번째 {kind}"
+    return f"{int(u['n_hist'])}개 중 {'가장' if rk == 1 else f'{rk}번째로'} 큰 {kind} 비율"
+
+
+@st.cache_data
 def load_mm():
     """② 최근 1년: 월말(그 달 마지막 거래일) 유형 × 개별 운용사 순자산 (2025.11 ~ 2026.11)"""
     return pd.read_csv(DATA / "market_monthly_mgr.csv", parse_dates=["dd"])
@@ -228,7 +257,7 @@ def load():
     meta = json.loads((DATA / "meta.json").read_text(encoding="utf-8"))
     market = pd.read_csv(DATA / "market_category.csv")
     appx = {"theme": pd.read_csv(DATA / "appx_theme.csv"),
-            "retail": pd.read_csv(DATA / "appx_retail.csv", dtype={"isu_cd": str})}
+            "gap": pd.read_csv(DATA / "appx_theme_gap.csv", parse_dates=["dd"])}
     ew = pd.read_csv(DATA / "etf_weekly.csv", dtype={"isu_cd": str}, parse_dates=["week"])
     big = pd.read_csv(DATA / "etf_bigdays.csv", dtype={"isu_cd": str}, parse_dates=["bas_dd"])
     mkt = pd.read_csv(DATA / "market_weekly.csv", parse_dates=["week", "dd"])
@@ -471,7 +500,8 @@ def sec_parking(sel, sel_dd):
                     fig.update_xaxes(tickformat="%m/%d")
                     st.markdown(f"**{top}형 4주 누적 추정 순유입** (거래일별, 억 원)")
                     st.plotly_chart(style(fig, 300), width=W, key=f"cum_{sel:%Y%m%d}")
-                st.caption("날짜는 상장좌수 반영일입니다. 하루 추정 순유입·순유출이 300억 원 이상인 날만 표시하고, KODEX 상품의 괄호는 전 거래일 순자산 대비 비율입니다.")
+                st.caption("날짜는 상장좌수 반영일입니다. 하루 추정 순유입·순유출이 300억 원 이상인 날만 표시하고, KODEX 상품의 괄호는 전 거래일 순자산 대비 비율입니다. "
+                           "‘시작 순자산 대비’는 4주 추정 순유입액 ÷ 기간 시작 전날 순자산, 괄호는 2025년 6월 이후 같은 거래일 수 구간 중 순위입니다(4주 합계 1억 원 미만은 -).")
                 st.markdown(f"**{top}형 KODEX 상품과 경쟁사** (억 원, 경쟁사는 운용사별 합계)")
 
                 def _days(d, show_brand, show_pct=False):  # 300억 이상인 날 중 순유출 최대일·순유입 최대일
@@ -483,13 +513,18 @@ def sec_parking(sel, sel_dd):
                 rows = []
                 for _, r in kx.iterrows():
                     out_, in_ = _days(kbd[kbd["isu_cd"] == r["isu_cd"]], False, True)
-                    rows.append({"운용사·상품": r["isu_nm"], "4주 추정 순유입액": f"{r['net_flow'] / 1e8:+,.0f}", "순유출 최대일": out_, "순유입 최대일": in_})
+                    u_ = usual(sel, r["isu_cd"])
+                    rk_ = usual_rank(u_, short=True)
+                    rows.append({"운용사·상품": r["isu_nm"], "4주 추정 순유입액": f"{r['net_flow'] / 1e8:+,.0f}",
+                                 "시작 순자산 대비 (과거 순위)": "-" if u_ is None else f"{u_['pct']:+.1f}%" + (f" ({rk_})" if rk_ else ""),
+                                 "순유출 최대일": out_, "순유입 최대일": in_})
                 for g_ in [m for m in MGRS if m != "삼성자산운용"]:
                     g = wk_[wk_["mgr"] == g_]
                     if g.empty:
                         continue
                     out_, in_ = _days(bd[bd["mgr"] == g_], g_ == "기타")
-                    rows.append({"운용사·상품": LABEL[g_], "4주 추정 순유입액": f"{g['net_flow'].sum() / 1e8:+,.0f}", "순유출 최대일": out_, "순유입 최대일": in_})
+                    rows.append({"운용사·상품": LABEL[g_], "4주 추정 순유입액": f"{g['net_flow'].sum() / 1e8:+,.0f}", "시작 순자산 대비 (과거 순위)": "-",
+                                 "순유출 최대일": out_, "순유입 최대일": in_})
                 st.dataframe(pd.DataFrame(rows), hide_index=True, width=W)
 
 
@@ -589,7 +624,7 @@ if page == NAV[0]:
     ttl.markdown(f"<div class='rh'>{headline}</div>", unsafe_allow_html=True)
     box.markdown(f"""<div class="rh mob">{headline}</div><div class="rb"><ul style="margin:0; padding-left:20px"><li>{s1}</li><li>{s2}</li></ul></div>""", unsafe_allow_html=True)
 
-    st.markdown('<div class="sec">1단계 · 국내 상장 ETF 전체에서 어디가 밀렸나 <span class="secsub">KRX 상장 전 종목 · 주말(그 주 마지막 거래일) 순자산 기준</span></div>', unsafe_allow_html=True)
+    st.markdown('<div class="sec">1단계 · 국내 상장 ETF 전체에서 어디가 밀렸나 <span class="secsub">KRX 상장 전 종목(통화선물 3종 제외) · 주말(그 주 마지막 거래일) 순자산 기준</span></div>', unsafe_allow_html=True)
 
 
     with st.container(border=True, key="card30"):
@@ -617,9 +652,12 @@ if page == NAV[0]:
                                "시장(조)": [round(mk["t1"][c] / 1e12, 1) for c in order],
                                "유형 안 KODEX 점유율": [f"{mk['s0'][c]:.1f}% → {mk['s1'][c]:.1f}%" for c in order],
                                "기여(%p)": [f"{mk['within'][c]:+.2f}" for c in order],
-                               "KODEX 추정 순유입액(억)": [f"{mf.loc[c, '삼성자산운용'] / 1e8:+,.0f}" if c in mf.index else "0" for c in order],
-                               "경쟁사 추정 순유입액(억)": [f"{comp[c] / 1e8:+,.0f}" if c in comp.index else "0" for c in order]})
-            st.dataframe(sign_color(tb, ["기여(%p)"]), hide_index=True, width=W, height=(len(order) + 1) * 35 + 3)  # 11개 유형이 스크롤 없이 모두 보이게
+                               "KODEX 추정 순유입": [f"{mf.loc[c, '삼성자산운용'] / 1e8:+,.0f}" if c in mf.index else "0" for c in order],
+                               "경쟁사 추정 순유입": [f"{comp[c] / 1e8:+,.0f}" if c in comp.index else "0" for c in order]})
+            # 열 폭 고정(합 588px): 1366px 화면에서도 마지막 열이 잘리지 않게. 단위(억 원)는 왼쪽 부제에 표기
+            cw1 = {"유형": 108, "시장(조)": 54, "유형 안 KODEX 점유율": 134, "기여(%p)": 62, "KODEX 추정 순유입": 116, "경쟁사 추정 순유입": 114}
+            st.dataframe(sign_color(tb, ["기여(%p)"]), hide_index=True, width=W, height=(len(order) + 1) * 35 + 3,  # 11개 유형이 스크롤 없이 모두 보이게
+                         column_config={k: st.column_config.Column(width=v) for k, v in cw1.items()})
 
     st.markdown('<div class="sec">2단계 · 선택한 유형의 운용사·상품 <span class="secsub">기본값은 우선 점검 대상 · 다른 유형도 고를 수 있음</span></div>', unsafe_allow_html=True)
     with st.container(border=True, key="card31"):
@@ -638,7 +676,10 @@ if page == NAV[0]:
             head(f"{pick_c} 운용사·상품별 4주 변화", f"점유율은 {old_dd.month}/{old_dd.day}{'와' if old_dd.day % 10 in (2, 4, 5, 9) else '과'} {sel_dd.month}/{sel_dd.day} 비교 · "
                  f"순유입액은 {WEEKS[sel_i - 3].month}/{WEEKS[sel_i - 3].day}~{sel_dd.month}/{sel_dd.day} 합계",
                  tip=[("유형 선택", f"오른쪽 선택 상자에서 {len(cats)}개 유형 중 어느 것이든 고를 수 있습니다(기본값: 이번 주 우선 점검 대상). 고르면 아래 판단과 운용사·상품 표가 그 유형으로 바뀝니다."),
-                      ("주요 경쟁사", "고른 주 마지막 날 순자산 상위 2곳(삼성 제외). 매주 다시 정하고, 그 외는 나머지 운용사 합계")])
+                      ("주요 경쟁사", "고른 주 마지막 날 순자산 상위 2곳(삼성 제외). 매주 다시 정하고, 그 외는 나머지 운용사 합계")]
+                 + ([("평소와 비교 (파킹형)", "4주 추정 순유입액 ÷ 기간 시작 전날 순자산. 2025년 6월부터 고른 주까지(그 시점에 알 수 있던 자료만) 같은 거래일 수의 구간을 "
+                                         "하루씩 밀며 모두 계산해 순위를 매깁니다. 마지막 주가 하루만 반영된 주도 같은 길이끼리 비교합니다. 이웃한 구간은 기간이 겹쳐 서로 독립된 사례가 아니며, "
+                                         f"비교 구간이 {FU_MIN_HIST}개 미만인 초기 주는 순위를 표시하지 않습니다.")] if pick_c == "파킹형" else []))
         prod = (ew_all[(ew_all["week"] > sel_old) & (ew_all["week"] <= sel)].groupby("isu_cd")["flow_m"].sum().rename("flow")
                 .to_frame().join(ew_all[ew_all["week"] == sel].set_index("isu_cd")["na_m"].rename("na"), how="outer").fillna(0)
                 .join(dim_all.set_index("isu_cd"), how="left"))
@@ -681,6 +722,20 @@ if page == NAV[0]:
                 lead = (f" → 살펴볼 상품: 경쟁 상품 중 가장 많이 들어온 <b>{c0['isu_nm']} {c0['flow'] / 100:+,.0f}억</b>" if c0 is not None else "")
                 msg += inflow_drop_msg(pick_c, kf, k_n0, k_n1, c_n0, c_n1, lead)
         insight(msg)
+        if pick_c == "파킹형":  # 금액 옆에 '그 상품에 이 정도가 흔한가'를 한 줄로: 기간 시작 순자산 대비 비율과 과거 같은 길이 구간 중 순위
+            u_t = usual(sel, "KODEX_PARK")
+            if u_t is not None:
+                pick = (kxp.iloc[0] if kf < 0 else kxp.iloc[-1]) if not kxp.empty else None  # kxp는 순유입 오름차순: 문장과 같은 방향의 최대 상품
+                u_p = usual(sel, pick.name) if pick is not None else None
+                rk_t = usual_rank(u_t)
+                line = (f"<b>평소와 비교</b> · KODEX 파킹형 전체 4주 추정 {'순유출' if u_t['flow'] < 0 else '순유입'}은 기간 시작 순자산의 <b>{abs(u_t['pct']):.1f}%</b>"
+                        + (f"(2025.06 이후 같은 {int(u_t['n_days'])}거래일 구간 {rk_t})" if rk_t else f"(같은 {int(u_t['n_days'])}거래일 기준, 비교 구간 부족으로 순위 생략)"))
+                if u_p is not None and (u_p["flow"] < 0) == (u_t["flow"] < 0):
+                    rk_p = usual_rank(u_p)
+                    line += f" · {pick['isu_nm']}는 <b>{abs(u_p['pct']):.1f}%</b>" + (f"({rk_p})" if rk_p else "")
+                st.markdown(f'<div class="usual">{line}</div>', unsafe_allow_html=True)
+        # 상품 표 열 폭 고정(합 298px): 상품명이 길어도 금액 열이 밀려나지 않게(1366px 화면 기준)
+        PROD_CW = {"상품": st.column_config.Column(width=198), "4주 추정 순유입": st.column_config.Column(width=100)}
         c1, c2, c3 = st.columns([1.15, 1.25, 1.25])
         with c1:
             # KODEX + 선택한 주 말 순자산 상위 경쟁사 2곳 + 그 외 합계 (순위는 매주 그 주 기준으로 다시 정함)
@@ -693,20 +748,23 @@ if page == NAV[0]:
                 return [ser.get(m, 0.0) for m in ms] + [ser.drop(ms, errors="ignore").sum()]
             ms = ["삼성자산운용"] + rivals
             v_now, v_old, v_fl = _grp(m_now, ms), _grp(m_old, ms), _grp(m_fl, ms)
-            st.markdown("**KODEX와 주요 경쟁사**")
+            st.markdown("**KODEX와 주요 경쟁사** (억 원)")
             st.dataframe(pd.DataFrame({"운용사": [short_mgr(m) for m in ms] + ["그 외"],
                                        "점유율": [f"{o / sum(v_old) * 100:.{nd}f}% → {n / sum(v_now) * 100:.{nd}f}%" if sum(v_old) > 0 else "-" for o, n in zip(v_old, v_now)],
-                                       "추정 순유입액(억)": [f"{f / 1e8:+,.0f}" for f in v_fl]}), hide_index=True, width=W)
+                                       "추정 순유입": [f"{f / 1e8:+,.0f}" for f in v_fl]}), hide_index=True, width=W,
+                         column_config={"운용사": st.column_config.Column(width=100), "점유율": st.column_config.Column(width=104),
+                                        "추정 순유입": st.column_config.Column(width=78)})
         with c2:
             st.markdown(f"**KODEX 상품 {len(kxp)}개** ({'순유출이 큰 순' if kf < 0 else '순유입이 큰 순'}, 억 원)")
             products = kxp.sort_values("flow", ascending=kf < 0)
-            flows = pd.DataFrame({"상품": products["isu_nm"], "4주 추정 순유입액(억)": products["flow"] / 100})
-            st.dataframe(flows.style.format({"4주 추정 순유입액(억)": "{:+,.0f}"}),
-                         height=36 + 35 * min(6, max(1, len(flows))), hide_index=True, width=W,
+            flows = pd.DataFrame({"상품": products["isu_nm"], "4주 추정 순유입": products["flow"] / 100})
+            st.dataframe(flows.style.format({"4주 추정 순유입": "{:+,.0f}"}),
+                         height=36 + 35 * min(6, max(1, len(flows))), hide_index=True, width=W, column_config=PROD_CW,
                          key=f"kodex_products_{sel:%Y%m%d}_{pick_c}")
         with c3:
             st.markdown(f"**경쟁사 상품** (순유입 상위 {min(6, len(cpp))}개, 억 원)")
-            st.dataframe(pd.DataFrame({"상품": cpp["isu_nm"].head(6).values, "4주 추정 순유입액": [f"{v / 100:+,.0f}" for v in cpp["flow"].head(6)]}), hide_index=True, width=W)
+            st.dataframe(pd.DataFrame({"상품": cpp["isu_nm"].head(6).values, "4주 추정 순유입": [f"{v / 100:+,.0f}" for v in cpp["flow"].head(6)]}),
+                         hide_index=True, width=W, column_config=PROD_CW)
         note("상품은 4주 추정 순유입액(상장좌수 변화 × NAV, 설정·환매가 상계된 순액)으로 정렬. 주식형은 상품 간 가격 변화로도 점유율이 달라질 수 있음. 같은 고객의 이동인지, 누가 설정·환매했는지는 공개 데이터로 알 수 없음")
 
     if pick_c == "파킹형":
@@ -791,7 +849,9 @@ if page == NAV[1]:
             sty = tb.style.format(precision=1).map(lambda v: "background-color: #e6f0fc; color: #1d4f91; font-weight: 700" if v == "1위" else "", subset=["순위"])  # KODEX 1위 칸만 연한 파란 배경
             st.dataframe(sty, hide_index=True, width=W, height=(len(tb) + 1) * 35 + 3,
                          column_config={k: st.column_config.Column(width=v) for k, v in cw.items()})
-            note("유형은 종목명·기초지수 규칙으로 나눈 참고용 분류(sql/20_classify.sql). 파킹형만 종목 단위로 검수. 단기자금은 파킹형(머니마켓·CD·KOFR)과 단기채로 나눠 표시")
+            note("유형은 종목명·기초지수 규칙으로 나눈 참고용 분류(sql/20_classify.sql). 파킹형만 종목 단위로 검수. 단기자금은 파킹형(머니마켓·CD·KOFR)과 단기채로 나눠 표시. "
+                 "2026.12.10 분류 보완(제출 보고서 이후): AI·전력 인프라 주식 ETF가 리츠·인프라로, 미국고배당 주식 ETF가 채권으로 잡히던 규칙 등을 고쳐 54종목 재분류 "
+                 "(해외주식 108.5조 → 110.1조, 리츠·인프라 4.9조 → 2.3조, 파킹형은 변화 없음). 통화선물 3종(약 0.1조)은 비교에서 제외")
 
     def _trend():
         st.markdown('<div class="sec">유형별 1년 추이 <span class="secsub">상위 3개사와 그 외의 월말 점유율 · 유형을 고르면 차트가 바뀜</span></div>', unsafe_allow_html=True)
@@ -861,22 +921,60 @@ if page == NAV[1]:
             _case()
 
     def _case():
-        # ── 해외주식 사례 ──
-        st.markdown('<div class="sec">해외주식 사례 <span class="secsub">미국 대표지수 ETF 비교 · 2025.12~2026.11</span></div>', unsafe_allow_html=True)
+        # ── 해외주식 사례: 테마별 KODEX·TIGER 순자산 점유율 격차 (격차 = TIGER − KODEX, %p) ──
+        g = appx["gap"]; d0, d1 = g["dd"].min(), g["dd"].max()
+        t0, t1 = (g[g["dd"] == d].set_index("theme") for d in (d0, d1))
+        t0 = t0.reindex(t1.index).fillna(0)
+        gap0, gap1 = (t0["tiger"] - t0["kodex"]) / t0["total"] * 100, (t1["tiger"] - t1["kodex"]) / t1["total"] * 100
+        w0, w1 = t0["total"] / t0["total"].sum(), t1["total"] / t1["total"].sum()
+        # ①과 같은 중간점 분해: 전체 격차 변화 = Σ 경쟁 효과(테마 안 격차 변화 × 평균 테마 비중) + Σ 비중 효과(테마 비중 변화 × 평균 테마 안 격차)
+        within, mix = (gap1 - gap0) * (w0 + w1) / 2, (w1 - w0) * (gap0 + gap1) / 2
+        G0 = (t0["tiger"].sum() - t0["kodex"].sum()) / t0["total"].sum() * 100
+        G1 = (t1["tiger"].sum() - t1["kodex"].sum()) / t1["total"].sum() * 100
+        # 화면에 쓰는 격차는 반올림한 점유율끼리 뺀 값(표의 KODEX·TIGER 칸, 위 추이 차트 숫자와 맞춤). 영향(분해)은 반올림 전 값
+        def _dg(t, k):
+            return round(round(t, 1) - round(k, 1), 1)
+        D0 = _dg(t0["tiger"].sum() / t0["total"].sum() * 100, t0["kodex"].sum() / t0["total"].sum() * 100)
+        D1 = _dg(t1["tiger"].sum() / t1["total"].sum() * 100, t1["kodex"].sum() / t1["total"].sum() * 100)
+        dgap0 = pd.Series({t: _dg(t0.loc[t, "tiger"] / t0.loc[t, "total"] * 100, t0.loc[t, "kodex"] / t0.loc[t, "total"] * 100) for t in t1.index})
+        dgap1 = pd.Series({t: _dg(t1.loc[t, "tiger"] / t1.loc[t, "total"] * 100, t1.loc[t, "kodex"] / t1.loc[t, "total"] * 100) for t in t1.index})
+        order = t1["total"].sort_values(ascending=False).index
+        top = order[0]
+        narrow = within[within < 0].sort_values().index[:2]
+        fl = appx["theme"].set_index(["theme", "mgr"])["flow_12m"]
+        st.markdown(f'<div class="sec">해외주식 사례 <span class="secsub">테마별 KODEX·TIGER 순자산 점유율 격차 · {d0:%Y.%m.%d} → {d1:%Y.%m.%d}</span></div>', unsafe_allow_html=True)
         with st.container(border=True, key="card20"):
-            head("미국 대표지수 ETF 비교 · 2025.12~2026.11", "같은 지수의 KODEX·TIGER 대표 상품 · 최근 12개월 개인 장내 순매수액 (조 원)")
-            rt = appx["retail"].set_index("isu_cd")
-            pairs = [("S&P500", "379800", "360750"), ("나스닥100", "379810", "133690")]
-            st.dataframe(pd.DataFrame({
-                "지수": [p[0] for p in pairs],
-                "KODEX 상품": [rt.loc[k, "isu_nm"] for _, k, _ in pairs],
-                "KODEX 개인 순매수액(조)": [f"{rt.loc[k, 'ind_1y'] / 1e12:.2f}" for _, k, _ in pairs],
-                "TIGER 상품": [rt.loc[t, "isu_nm"] for _, _, t in pairs],
-                "TIGER 개인 순매수액(조)": [f"{rt.loc[t, 'ind_1y'] / 1e12:.2f}" for _, _, t in pairs],
-                "두 상품 개인 순매수액 중 KODEX 비중": [f"{rt.loc[k, 'ind_1y'] / (rt.loc[k, 'ind_1y'] + rt.loc[t, 'ind_1y']) * 100:.0f}%" for _, k, t in pairs],
-            }), hide_index=True, width=W)
-            insight("S&P500에서는 TIGER, 나스닥100에서는 KODEX의 개인 순매수액이 더 컸다. 해외주식 전체에 같은 대응을 제안하기 전에 S&P500 상품 간 격차부터 조사한다")
-            note("개인 순매수액은 장내 매매 기준이라 상품 순유입(설정·환매)과 다른 값이고, 위 해외주식형 전체 순자산 점유율 격차의 원인을 설명하는 비교는 아님. 두 상품의 총보수·상장 시점·판매사 연금 계좌 편입 여부는 이 비교에 넣지 않았고, 다음 조사 항목으로 둠")
+            head("테마별 KODEX와 TIGER의 격차", f"테마 안 순자산 점유율 {d0:%Y.%m.%d} → {d1:%Y.%m.%d} · 격차 = 앞선 회사 점유율 − 뒤진 회사 점유율(%p) · 시장은 {d1:%Y.%m.%d} 순자산(조 원)",
+                 tip=[("전체 격차에 준 영향", f"해외주식 전체에서 TIGER 점유율 − KODEX 점유율({D0:.1f}%p → {D1:.1f}%p)이 그 테마 안 두 회사 격차 변화 때문에 얼마나 움직였는지(경쟁 효과). 테마 안 격차 변화(TIGER − KODEX) × 두 시점 평균 테마 비중. +는 전체 격차를 벌려 TIGER에 유리, −는 좁혀 KODEX에 유리. 큰 테마일수록 같은 격차 변화도 영향이 큼"),
+                      ("비중 효과", "테마 비중 변화 × 두 시점 평균 테마 안 격차. TIGER가 크게 앞선 테마가 커지면 +, 작아지면 −. 경쟁 효과와 합하면 전체 격차 변화와 정확히 같음(①의 유형 안·시장 구성 효과와 같은 방식)"),
+                      ("반올림", "격차는 화면에 보이는 점유율(소수 첫째 자리)끼리 뺀 값. 영향과 아래 합계는 반올림 전 값으로 계산해 격차 숫자끼리 뺀 값과 조금 다를 수 있음"),
+                      ("테마 분류", "종목명 규칙. S&P500·나스닥100은 지수 추종 상품만(환헤지·선물·액티브·ESG 포함), 배당·동일가중·섹터·스타일·버퍼 등 전략 상품은 각 테마나 기타 해외로 분류. 모든 상품은 한 테마에만 들어감")])
+            insight(f"해외주식 전체에서 TIGER와 KODEX의 격차는 <b>{D0:.1f}%p → {D1:.1f}%p</b>로 좁혀졌지만, "
+                    f"가장 큰 {top} 지수 상품에서는 <b>{dgap0[top]:.1f}%p → {dgap1[top]:.1f}%p</b>로 벌어졌습니다. "
+                    f"테마 안 격차 축소로 전체 격차를 가장 많이 줄인 테마는 " + "과 ".join(f"{t}({within[t]:+.2f}%p)" for t in narrow) + "입니다.")
+            ks0, ks1 = t0["kodex"] / t0["total"] * 100, t1["kodex"] / t1["total"] * 100
+            ts0, ts1 = t0["tiger"] / t0["total"] * 100, t1["tiger"] / t1["total"] * 100
+
+            def _gap(t):
+                """앞선 회사와 격차를 글로: 'TIGER 우위 19.7 → 23.9 확대', 앞선 쪽이 바뀌면 'TIGER 6.1 → KODEX 2.7 역전'"""
+                a, b = dgap0[t], dgap1[t]  # TIGER − KODEX (화면 점유율 기준)
+                if (a > 0) != (b > 0):
+                    return f"{'TIGER' if a > 0 else 'KODEX'} {abs(a):.1f} → {'TIGER' if b > 0 else 'KODEX'} {abs(b):.1f} 역전"
+                lead = "TIGER" if b > 0 else "KODEX"
+                return f"{lead} 우위 {abs(a):.1f} → {abs(b):.1f} {'확대' if abs(b) > abs(a) else '축소'}"
+            tb = pd.DataFrame({"테마": [f"{t} 지수" if t in ("S&P500", "나스닥100") else t for t in order],
+                               "시장(조)": [f"{t1.loc[t, 'total'] / 1e12:.1f}" for t in order],
+                               "KODEX(%)": [f"{ks0[t]:.1f} → {ks1[t]:.1f}" for t in order],
+                               "TIGER(%)": [f"{ts0[t]:.1f} → {ts1[t]:.1f}" for t in order],
+                               "앞선 회사와 격차(%p)": [_gap(t) for t in order],
+                               "해외주식 전체 격차에 준 영향(%p)": [f"{within[t]:+.2f} ({'TIGER에 유리' if within[t] > 0 else 'KODEX에 유리'})" for t in order]})
+            cw = {"테마": 118, "시장(조)": 62, "KODEX(%)": 100, "TIGER(%)": 100, "앞선 회사와 격차(%p)": 200, "해외주식 전체 격차에 준 영향(%p)": 230}
+            st.dataframe(tb, hide_index=True, width=W, height=(len(tb) + 1) * 35 + 3,
+                         column_config={k: st.column_config.Column(width=v) for k, v in cw.items()})
+            st.markdown(f"<div class='usual'>해외주식 전체 격차 변화 <b>{G1 - G0:+.2f}%p</b> = 테마별 영향 합 {within.sum():+.2f}%p + 테마 비중 효과 {mix.sum():+.2f}%p(테마 크기가 바뀌어 생긴 몫)</div>", unsafe_allow_html=True)
+            note(f"같은 기간({d0 + pd.Timedelta(days=3):%Y.%m}~{d1:%Y.%m}) {top} 지수 상품의 추정 순유입은 TIGER {fl[(top, '미래에셋자산운용')] / 1e12:.1f}조 원, "
+                 f"KODEX {fl[(top, '삼성자산운용')] / 1e12:.1f}조 원입니다. 순유입은 설정·환매 합계라 한 회사 고객이 다른 회사로 옮겨 갔다는 뜻은 아닙니다. "
+                 "점유율이 어느 운용사로 이동했는지, 격차의 원인(보수·상장 시점·연금 계좌 편입 등)은 이 표로 판단하지 않고 다음 조사 항목으로 둡니다")
 
 
     _overview()
@@ -944,7 +1042,8 @@ if page == NAV[2]:
 - **기여(%p)와 추정 순유입액(억 원)은 다른 값.** 기여는 점유율이 얼마나 움직였는지, 추정 순유입액은 돈이 얼마나 들어오고 나갔는지를 잼. 주식형처럼 가격이 크게 움직이는 유형은 상품 간 가격 차이도 점유율에 섞임
 - **주(週)** 월요일 시작, 주말 = 그 주 마지막 거래일. 4주 비교 = 4주 전 주말 → 기준 주 주말, 추정 순유입액은 그 사이 4주 합. 가장 최근 주는 진행 중인 주라 그날까지의 값
 - **자동 해석 규칙** 유형 안 KODEX 점유율이 떨어졌을 때 KODEX 추정 순유입액이 음수면 'KODEX 상품에서 돈이 빠짐', 0 이상이면 순자산 증감으로 나눠 '경쟁사가 더 빨리 큼'(둘 다 늘었는데 경쟁사가 더 빨리), 'KODEX·경쟁사 순자산이 모두 줄었고 KODEX 감소율이 더 큼', 'KODEX 순자산은 줄고 경쟁사는 늘었음'으로 표시
-- 전체 ETF를 종목명·기초지수 규칙으로 10개 유형으로 분류, 브랜드 변경(KBSTAR→RISE 등)은 운용사 매핑 테이블로 처리
+- 전체 ETF를 종목명·기초지수 규칙으로 11개 유형으로 분류(단기자금은 파킹형·단기채로 나눠 표시, 통화선물 3종 약 0.1조는 유형 비교에서 제외), 브랜드 변경(KBSTAR→RISE 등)은 운용사 매핑 테이블로 처리
+- **분류 보완(2026.12.10, 제출 보고서 이후)** 짧은 키워드가 다른 단어 안에 걸리던 규칙('인프라'→AI·전력 인프라 주식, '국고'→미국고배당, '채'→금채굴)과 어떤 규칙에도 안 걸려 국내주식으로 떨어지던 종목(유로스탁스50·금·은 액티브 등)을 고쳐 54종목 재분류. 리츠·인프라 4.9조 → 2.3조, 해외주식 108.5조 → 110.1조. 파킹형(세부유형 규칙)은 영향 없음
 - KRX API가 휴장일에도 반환하는 행(107일, 82,768행)을 찾아 제거하고 거래일 수를 교차검증
 - **한계** 투자자별 데이터는 장내 매매 기준이라 설정·환매의 실제 주체(어느 법인인지)는 알 수 없음. 개인 순매수와 순유입은 서로 다른 거래를 재므로 둘의 차이로 환매 주체를 추정하지 않음. 상관분석은 인과가 아닌 경향. 검색 지수는 조회 내 상대값
 """)

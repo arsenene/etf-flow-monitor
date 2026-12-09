@@ -11,11 +11,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from config import ROOT  # noqa: E402
 from q import query  # noqa: E402
+import pandas as pd  # noqa: E402
 
 OUT = ROOT / "app" / "data"
 OUT.mkdir(parents=True, exist_ok=True)
 P = "('머니마켓','CD금리','KOFR')"
 MGR = """CASE WHEN b.manager IN ('삼성자산운용','미래에셋자산운용','KB자산운용') THEN b.manager ELSE '기타' END"""
+# 유형 비교(②·① 1단계)에서 빼는 유형: 통화선물 3종(달러·엔, 11/30 약 0.13조). 0.1조 시장이 'KODEX 1위 유형 수'를 늘리지 않도록 11개 유형만 비교
+NO_CAT = "e.category <> '통화'"
 
 
 def save(name, sql):
@@ -135,7 +138,7 @@ save("market_category", f"""
                CASE WHEN e.sub_category IN {P} THEN '파킹형(머니마켓·CD·KOFR)'
                     WHEN e.category = '단기자금' THEN '단기채'
                     ELSE e.category END AS cat
-        FROM dim_etf e LEFT JOIN dim_brand b ON b.brand = e.brand),
+        FROM dim_etf e LEFT JOIN dim_brand b ON b.brand = e.brand WHERE {NO_CAT}),
     na AS (SELECT c.cat, c.mgr, SUM(d.net_asset) AS net_asset, COUNT(*) AS n
            FROM fact_etf_daily d JOIN c USING (isu_cd)
            WHERE d.bas_dd = '2026-11-30' GROUP BY 1, 2),  -- 앱 ②는 2026.11.30 고정 사례 (주간 갱신과 무관)
@@ -173,10 +176,12 @@ save("market_monthly_mgr", f"""
     SELECT d.bas_dd AS dd, {CAT} AS cat, COALESCE(b.manager, x.manager, '미확인') AS manager, SUM(d.net_asset)::float8 AS net_asset
     FROM fact_etf_daily d JOIN me ON d.bas_dd = me.dd JOIN dim_etf e USING (isu_cd) LEFT JOIN dim_brand b ON b.brand = e.brand
     LEFT JOIN (VALUES {BRAND_EXTRA}) AS x(brand, manager) ON x.brand = e.brand
+    WHERE {NO_CAT}
     GROUP BY 1, 2, 3 ORDER BY 1, 2, 3""")
 
 dim_all = query(f"""SELECT e.isu_cd, e.isu_nm, {CAT} AS cat, {MGR} AS mgr
-                    FROM dim_etf e LEFT JOIN dim_brand b ON b.brand = e.brand ORDER BY 1""")
+                    FROM dim_etf e LEFT JOIN dim_brand b ON b.brand = e.brand WHERE {NO_CAT} ORDER BY 1""")
+ew_all = ew_all[ew_all["isu_cd"].isin(dim_all["isu_cd"])]  # 통화 3종 제외
 dim_all = dim_all[dim_all["isu_cd"].isin(ew_all["isu_cd"])]
 dim_all.to_csv(OUT / "etf_dim_all.csv", index=False, encoding="utf-8")
 print(f"etf_dim_all.csv  {len(dim_all):,}행")
@@ -203,9 +208,46 @@ ew_out[["net_asset", "net_flow"]] = (ew_out[["net_asset", "net_flow"]] / 1e6).ro
 ew_out.rename(columns={"net_asset": "na_m", "net_flow": "flow_m"}).to_csv(OUT / "etf_weekly_all.csv", index=False, encoding="utf-8")
 print(f"etf_weekly_all.csv  {len(ew_out):,}행 (백만 원)")
 
+# 8-5) ① 파킹형 '평소 대비': 고른 주의 4주 추정 순유입액을 그 상품의 과거 같은 길이 구간과 비교
+#      구간 = 앱의 4주(기준 주 4주 전의 다음 주 ~ 기준 주)에 들어간 거래일 L일. 비율 = 순유입 합 ÷ 구간 시작 전날 순자산.
+#      과거 비교 = 2025.06.02 ~ 기준 주 마지막 거래일 사이에 끝나는 모든 L거래일 구간(하루씩 밀려 겹침, 그 시점에 알 수 있던 자료만).
+#      out_rank 1 = 가장 큰 유출 비율, in_rank 1 = 가장 큰 유입 비율. 'KODEX_PARK' = KODEX 파킹형 상품 합계
+pk = query(f"""SELECT f.bas_dd, f.isu_cd, COALESCE(f.net_flow, 0)::float8 AS net_flow, f.net_asset::float8 AS net_asset, b.manager
+               FROM v_etf_flow_daily f JOIN dim_etf e USING (isu_cd) LEFT JOIN dim_brand b ON b.brand = e.brand
+               WHERE e.sub_category IN {P} AND f.bas_dd >= '2025-04-01'""")
+pk["bas_dd"] = pd.to_datetime(pk["bas_dd"])
+days = pd.DatetimeIndex(sorted(query("SELECT DISTINCT bas_dd FROM fact_etf_daily WHERE bas_dd >= '2025-04-01'")["bas_dd"].pipe(pd.to_datetime)))
+F = pk.pivot_table(index="bas_dd", columns="isu_cd", values="net_flow", aggfunc="sum").reindex(days).fillna(0.0)
+NA = pk.pivot_table(index="bas_dd", columns="isu_cd", values="net_asset", aggfunc="sum").reindex(days).fillna(0.0)
+kx = pk.loc[pk["manager"] == "삼성자산운용", "isu_cd"].unique()
+F["KODEX_PARK"], NA["KODEX_PARK"] = F[kx].sum(axis=1), NA[kx].sum(axis=1)
+wk_days = pd.Series(days, index=days).groupby(days.to_period("W-SUN")).max()  # 주 → 그 주 마지막 거래일
+wk_days = wk_days[wk_days >= pd.Timestamp("2025-06-02")]
+rows, h0 = [], pd.Timestamp("2025-06-02")
+for i in range(4, len(wk_days)):
+    end, prev_end = wk_days.iloc[i], wk_days.iloc[i - 4]
+    L = int(((days > prev_end) & (days <= end)).sum())
+    roll = F.rolling(L).sum()
+    start = NA.shift(L)
+    pct = (roll / start.where(start > 0)) * 100
+    hist = pct[(pct.index >= h0) & (pct.index <= end)]
+    cur = pct.loc[end]
+    for cd in F.columns:
+        if pd.isna(cur[cd]) or abs(roll.at[end, cd]) < 1e8:  # 1억 원 미만 흐름은 비교하지 않음
+            continue
+        hcd = hist[cd].dropna()
+        rows.append(dict(week=end.to_period("W-SUN").start_time.date(), dd=end.date(), isu_cd=cd, n_days=L,
+                         flow=roll.at[end, cd], na_start=start.at[end, cd], pct=round(cur[cd], 2),
+                         out_rank=int((hcd <= cur[cd]).sum()), in_rank=int((hcd >= cur[cd]).sum()), n_hist=len(hcd)))
+fu = pd.DataFrame(rows)
+fu[["flow", "na_start"]] = fu[["flow", "na_start"]].round().astype("int64")
+fu.to_csv(OUT / "flow_unusual.csv", index=False, encoding="utf-8")
+print(f"flow_unusual.csv  {len(fu):,}행")
+
 # 9) 부록: 해외주식 테마별 운용사 순자산·최근 12개월 순유입 (테마는 종목명 규칙)
+#    S&P500 = 지수 추종 상품(환헤지·선물·액티브·ESG·엔화노출 포함). 배당·동일가중·섹터·스타일·모멘텀·버퍼 등 전략 상품은 제외
 THEME = """CASE
-    WHEN e.isu_nm ~ 'S&P500' AND e.isu_nm !~ '배당|커버드|레버|채권|혼합|TR|동일|성장|가치|에너지|헬스|금융|산업' THEN 'S&P500'
+    WHEN e.isu_nm ~ 'S&P500' AND e.isu_nm !~ '배당|커버드|레버|채권|혼합|TR|동일|성장|가치|에너지|헬스|금융|산업|테크놀로지|소비재|유틸리티|커뮤니케이션|모멘텀|GOLD|TOP10|버퍼' THEN 'S&P500'
     WHEN e.isu_nm ~ '나스닥100' AND e.isu_nm !~ '커버드|레버|채권|혼합' THEN '나스닥100'
     WHEN e.isu_nm ~ '배당' THEN '배당'
     WHEN e.isu_nm ~ '반도체|HBM|AI|인공지능|테크|TOP7|TOP10|매그니피센트' THEN '테크·반도체·AI'
@@ -220,6 +262,19 @@ save("appx_theme", f"""
          fl AS (SELECT isu_cd, SUM(net_flow) AS f12 FROM v_etf_flow_daily WHERE bas_dd >= '2025-12-01' GROUP BY 1)
     SELECT t.theme, t.mgr, COUNT(na.isu_cd) AS n, COALESCE(SUM(na.net_asset), 0) AS net_asset, COALESCE(SUM(fl.f12), 0) AS flow_12m
     FROM t LEFT JOIN na USING (isu_cd) LEFT JOIN fl USING (isu_cd) GROUP BY 1, 2 ORDER BY 1, 2""")
+
+# 9-2) ② 해외주식 사례: 테마별 KODEX·TIGER 순자산 (1년 전 월말·최근 월말, ② 경쟁 현황 표와 같은 두 날짜·같은 유형 분류)
+save("appx_theme_gap", f"""
+    WITH me AS (SELECT MAX(bas_dd) AS dd FROM fact_etf_daily
+                WHERE bas_dd BETWEEN '2025-11-01' AND '2026-11-30' GROUP BY DATE_TRUNC('month', bas_dd)),
+         two AS (SELECT MIN(dd) AS dd FROM me UNION SELECT MAX(dd) FROM me)
+    SELECT d.bas_dd AS dd, {THEME} AS theme, COUNT(*) AS n,
+           SUM(d.net_asset)::float8 AS total,
+           COALESCE(SUM(d.net_asset) FILTER (WHERE b.manager = '삼성자산운용'), 0)::float8 AS kodex,
+           COALESCE(SUM(d.net_asset) FILTER (WHERE b.manager = '미래에셋자산운용'), 0)::float8 AS tiger
+    FROM fact_etf_daily d JOIN two ON d.bas_dd = two.dd JOIN dim_etf e USING (isu_cd) LEFT JOIN dim_brand b ON b.brand = e.brand
+    WHERE ({CAT}) = '해외주식'
+    GROUP BY 1, 2 ORDER BY 1, 2""")
 
 # 10) 부록: 대표 상품 최근 1년 개인 장내 순매수 (해외주식 투자자 데이터는 fact_etf_investor_appx, 순자산 0.1조 이상 87종목)
 save("appx_retail", """
