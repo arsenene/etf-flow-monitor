@@ -14,6 +14,20 @@ import streamlit as st
 DATA = Path(__file__).parent / "data"
 st.set_page_config(page_title="국내 ETF 주간 점검", page_icon="📊", layout="wide")
 
+
+# 데이터 파일이 바뀌면 읽기 캐시를 비움. 배포 서버는 새 코드를 받아도 프로세스를 유지할 수 있어,
+# 함수 코드가 그대로인 읽기 함수가 옛 CSV를 계속 쓰는 일을 막는다 (파일 이름·크기·수정 시각으로 판단)
+@st.cache_resource
+def _data_sig_box():
+    return {"sig": None}
+
+
+_sig = tuple((f.name, f.stat().st_size, f.stat().st_mtime_ns) for f in sorted(DATA.iterdir()) if f.is_file())
+_box = _data_sig_box()
+if _box["sig"] != _sig:
+    st.cache_data.clear()
+    _box["sig"] = _sig
+
 # 운용사 색은 고정 (순위·필터와 무관하게 같은 회사 = 같은 색)
 MGRS = ["삼성자산운용", "미래에셋자산운용", "KB자산운용", "기타"]
 LABEL = {"삼성자산운용": "삼성(KODEX)", "미래에셋자산운용": "미래에셋(TIGER)", "KB자산운용": "KB(RISE)", "기타": "기타 운용사"}
